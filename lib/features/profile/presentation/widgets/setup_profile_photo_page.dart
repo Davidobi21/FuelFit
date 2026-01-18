@@ -1,0 +1,729 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+// Step 1: Confirm Name (First/Last)
+class ConfirmNamePage extends StatefulWidget {
+  const ConfirmNamePage({super.key});
+
+  @override
+  State<ConfirmNamePage> createState() => _ConfirmNamePageState();
+}
+
+class _ConfirmNamePageState extends State<ConfirmNamePage> {
+  final TextEditingController _firstNameController = TextEditingController();
+  final TextEditingController _lastNameController = TextEditingController();
+
+  @override
+  void dispose() {
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor =
+        isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFFFF9F0);
+    final textColor = isDark ? Color(0xFFE2E3DD) : Colors.black;
+    final cardColor = isDark ? Color(0xFF2A2D2A) : Colors.white;
+
+    return Scaffold(
+      backgroundColor: bgColor,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Back button
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  icon: Icon(Icons.arrow_back, color: textColor),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+
+              SizedBox(height: 48),
+
+              // Title
+              Text(
+                'Confirm your name',
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w900,
+                  color: textColor,
+                ),
+              ),
+
+              SizedBox(height: 12),
+
+              // Subtitle
+              Text(
+                'This is the name others will see in groups.',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+                ),
+              ),
+
+              SizedBox(height: 48),
+
+              // First Name field
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'First Name',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  TextField(
+                    controller: _firstNameController,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: textColor,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'David',
+                      hintStyle: TextStyle(
+                          color: isDark ? Color(0xFFB8C1B5) : Colors.grey[400]),
+                      filled: true,
+                      fillColor: cardColor,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                            color:
+                                isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                            color:
+                                isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                            color: isDark ? Color(0xFF69FF89) : Colors.black,
+                            width: 2),
+                      ),
+                      contentPadding: EdgeInsets.all(20),
+                    ),
+                  ),
+                ],
+              ),
+
+              SizedBox(height: 24),
+
+              // Last Name field
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Last Name',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  TextField(
+                    controller: _lastNameController,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: textColor,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Obiorah',
+                      hintStyle: TextStyle(
+                          color: isDark ? Color(0xFFB8C1B5) : Colors.grey[400]),
+                      filled: true,
+                      fillColor: cardColor,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                            color:
+                                isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                            color:
+                                isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                            color: isDark ? Color(0xFF69FF89) : Colors.black,
+                            width: 2),
+                      ),
+                      contentPadding: EdgeInsets.all(20),
+                    ),
+                  ),
+                ],
+              ),
+
+              Spacer(),
+
+              // Continue button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (_firstNameController.text.isNotEmpty &&
+                        _lastNameController.text.isNotEmpty) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => CreateUsernamePage(
+                            firstName: _firstNameController.text,
+                            lastName: _lastNameController.text,
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        isDark ? Color(0xFF69FF89) : Color(0xFF1C1C1C),
+                    foregroundColor: isDark ? Color(0xFF1A1C19) : Colors.white,
+                    padding: EdgeInsets.symmetric(vertical: 20),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(32),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    'Continue',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Step 2: Create Username
+class CreateUsernamePage extends StatefulWidget {
+  final String firstName;
+  final String lastName;
+
+  const CreateUsernamePage({
+    super.key,
+    required this.firstName,
+    required this.lastName,
+  });
+
+  @override
+  State<CreateUsernamePage> createState() => _CreateUsernamePageState();
+}
+
+class _CreateUsernamePageState extends State<CreateUsernamePage> {
+  final TextEditingController _usernameController = TextEditingController();
+  bool _isAvailable = true;
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    super.dispose();
+  }
+
+  void _checkUsernameAvailability(String username) {
+    // Simulate username check (will be replaced with API call later)
+    setState(() {
+      _isAvailable = username.length >= 3;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor =
+        isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFFFF9F0);
+    final textColor = isDark ? Color(0xFFE2E3DD) : Colors.black;
+    final cardColor = isDark ? Color(0xFF2A2D2A) : Colors.white;
+
+    return Scaffold(
+      backgroundColor: bgColor,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Back button
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  icon: Icon(Icons.arrow_back, color: textColor),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+
+              SizedBox(height: 48),
+
+              // Title
+              Text(
+                'Create a username',
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w900,
+                  color: textColor,
+                ),
+              ),
+
+              SizedBox(height: 12),
+
+              // Subtitle
+              Text(
+                'This helps others find you in groups',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+                ),
+              ),
+
+              SizedBox(height: 48),
+
+              // Username field
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Username',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  TextField(
+                    controller: _usernameController,
+                    onChanged: _checkUsernameAvailability,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: textColor,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'davidobi',
+                      hintStyle: TextStyle(
+                          color: isDark ? Color(0xFFB8C1B5) : Colors.grey[400]),
+                      filled: true,
+                      fillColor: cardColor,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _isAvailable
+                              ? (isDark ? Color(0xFF69FF89) : Colors.grey[300]!)
+                              : Colors.red,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _isAvailable
+                              ? (isDark ? Color(0xFF69FF89) : Colors.grey[300]!)
+                              : Colors.red,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _isAvailable
+                              ? (isDark ? Color(0xFF69FF89) : Colors.black)
+                              : Colors.red,
+                          width: 2,
+                        ),
+                      ),
+                      contentPadding: EdgeInsets.all(20),
+                    ),
+                  ),
+                  if (_usernameController.text.isNotEmpty) ...[
+                    SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(
+                          _isAvailable ? Icons.check_circle : Icons.error,
+                          color: _isAvailable ? Colors.green : Colors.red,
+                          size: 20,
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          _isAvailable
+                              ? 'This username is available'
+                              : 'This username is taken',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: _isAvailable ? Colors.green : Colors.red,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+
+              Spacer(),
+
+              // Continue button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _usernameController.text.isNotEmpty && _isAvailable
+                      ? () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => SetupProfilePhotoPage(
+                                firstName: widget.firstName,
+                                lastName: widget.lastName,
+                                username: _usernameController.text,
+                              ),
+                            ),
+                          );
+                        }
+                      : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        isDark ? Color(0xFF69FF89) : Color(0xFF1C1C1C),
+                    foregroundColor: isDark ? Color(0xFF1A1C19) : Colors.white,
+                    disabledBackgroundColor:
+                        isDark ? Color(0xFF3A3D3A) : Colors.grey[300],
+                    padding: EdgeInsets.symmetric(vertical: 20),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(32),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    'Continue',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Step 3: Setup Profile Photo
+class SetupProfilePhotoPage extends StatefulWidget {
+  final String firstName;
+  final String lastName;
+  final String username;
+
+  const SetupProfilePhotoPage({
+    super.key,
+    required this.firstName,
+    required this.lastName,
+    required this.username,
+  });
+
+  @override
+  State<SetupProfilePhotoPage> createState() => _SetupProfilePhotoPageState();
+}
+
+class _SetupProfilePhotoPageState extends State<SetupProfilePhotoPage> {
+  int _selectedColorIndex = 5; // Default to blue gradient
+
+  final List<dynamic> _avatarColors = [
+    Color(0xFFFF8A65), // Orange
+    Color(0xFFEC407A), // Pink
+    LinearGradient(
+        colors: [Color(0xFFE91E63), Color(0xFFF48FB1)]), // Pink gradient
+    Color(0xFFFFB74D), // Yellow
+    Color(0xFFEF5350), // Red
+    LinearGradient(colors: [
+      Color(0xFF5C6BC0),
+      Color(0xFF9FA8DA)
+    ]), // Blue gradient (default)
+    LinearGradient(
+        colors: [Color(0xFF26C6DA), Color(0xFF80DEEA)]), // Cyan gradient
+    Color(0xFF66BB6A), // Green
+    LinearGradient(
+        colors: [Color(0xFFAB47BC), Color(0xFFCE93D8)]), // Purple gradient
+    Color(0xFF8D6E63), // Brown
+    LinearGradient(
+        colors: [Color(0xFFFF7043), Color(0xFFFFAB91)]), // Orange gradient
+    Color(0xFF42A5F5), // Light Blue
+    LinearGradient(
+        colors: [Color(0xFFFFA726), Color(0xFFFFD54F)]), // Amber gradient
+    Color(0xFF78909C), // Blue Grey
+    LinearGradient(
+        colors: [Color(0xFF66BB6A), Color(0xFFA5D6A7)]), // Green gradient
+  ];
+
+  Color _getColorValue(dynamic colorOrGradient) {
+    if (colorOrGradient is Color) {
+      return colorOrGradient;
+    } else if (colorOrGradient is LinearGradient) {
+      return colorOrGradient.colors.first;
+    }
+    return Colors.grey;
+  }
+
+  Future<void> _saveProfile() async {
+    // TODO: Save to backend when ready
+    // For now, save locally using SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('firstName', widget.firstName);
+    await prefs.setString('lastName', widget.lastName);
+    await prefs.setString('username', widget.username);
+    await prefs.setInt('avatarColor',
+        _getColorValue(_avatarColors[_selectedColorIndex]).value);
+
+    if (mounted) {
+      // Pop back to profile page
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor =
+        isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFFFF9F0);
+    final textColor = isDark ? Color(0xFFE2E3DD) : Colors.black;
+    final cardColor = isDark ? Color(0xFF2A2D2A) : Colors.white;
+
+    return Scaffold(
+      backgroundColor: bgColor,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Back button
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  icon: Icon(Icons.arrow_back, color: textColor),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+
+              SizedBox(height: 48),
+
+              // Title
+              Text(
+                'Add a profile photo',
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w900,
+                  color: textColor,
+                ),
+              ),
+
+              SizedBox(height: 12),
+
+              // Subtitle
+              Text(
+                'Your profile photo helps others recognize you\nin groups',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+                  height: 1.5,
+                ),
+              ),
+
+              SizedBox(height: 48),
+
+              // Avatar color selector with fade edges
+              SizedBox(
+                height: 90,
+                child: ShaderMask(
+                  shaderCallback: (Rect bounds) {
+                    return LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        bgColor,
+                        Colors.transparent,
+                        Colors.transparent,
+                        bgColor,
+                      ],
+                      stops: [0.0, 0.05, 0.95, 1.0],
+                    ).createShader(bounds);
+                  },
+                  blendMode: BlendMode.dstOut,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _avatarColors.length,
+                    padding: EdgeInsets.symmetric(horizontal: 24),
+                    itemBuilder: (context, index) {
+                      final isSelected = _selectedColorIndex == index;
+                      final colorOrGradient = _avatarColors[index];
+
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _selectedColorIndex = index;
+                          });
+                        },
+                        child: Container(
+                          width: 70,
+                          height: 70,
+                          margin: EdgeInsets.only(right: 12),
+                          decoration: BoxDecoration(
+                            color: colorOrGradient is Color
+                                ? colorOrGradient
+                                : null,
+                            gradient: colorOrGradient is LinearGradient
+                                ? colorOrGradient
+                                : null,
+                            shape: BoxShape.circle,
+                            border: isSelected
+                                ? Border.all(
+                                    color: isDark
+                                        ? Color(0xFF69FF89)
+                                        : Colors.black,
+                                    width: 3)
+                                : null,
+                          ),
+                          child: Center(
+                            child: Text(
+                              'DO',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 32),
+
+              // Swipe instruction
+              Center(
+                child: Text(
+                  '<< Swipe to select a photo >>',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: isDark ? Color(0xFFB8C1B5) : Colors.grey[500],
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 24),
+
+              // OR divider
+              Center(
+                child: Text(
+                  'OR',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 24),
+
+              // Upload photo button
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(vertical: 20),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(32),
+                  border: Border.all(
+                      color: isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.image_outlined, size: 24, color: textColor),
+                    SizedBox(width: 12),
+                    Text(
+                      'Upload a photo',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: textColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              Spacer(),
+
+              // Continue button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _saveProfile,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        isDark ? Color(0xFF69FF89) : Color(0xFF1C1C1C),
+                    foregroundColor: isDark ? Color(0xFF1A1C19) : Colors.white,
+                    padding: EdgeInsets.symmetric(vertical: 20),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(32),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    'Continue',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
