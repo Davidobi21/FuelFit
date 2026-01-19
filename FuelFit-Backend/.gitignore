@@ -1,0 +1,48 @@
+# Supabase
+.branches
+.temp
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Deno
+.deno/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Supabase local development
+supabase/.branches
+supabase/.temp
+
+# API Keys and Secrets
+*.key
+*.pem
+secrets.json

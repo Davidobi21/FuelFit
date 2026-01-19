@@ -26,6 +26,7 @@ import 'package:opennutritracker/features/profile/presentation/widgets/logout_co
 import 'package:opennutritracker/features/settings/settings_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ProfilePage extends StatefulWidget {
   final VoidCallback? onProfileUpdated;
@@ -350,8 +351,25 @@ class _ProfilePageState extends State<ProfilePage> {
                 context: context,
                 builder: (context) => const LogoutConfirmationDialog(),
               );
-              if (result == true) {
-                // TODO: Implement logout logic
+              if (result == true && mounted) {
+                try {
+                  // Sign out from Supabase
+                  await Supabase.instance.client.auth.signOut();
+
+                  // Show success message
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Logged out successfully')),
+                    );
+                  }
+                } catch (error) {
+                  // Show error message
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Error logging out: $error')),
+                    );
+                  }
+                }
               }
             },
           ),

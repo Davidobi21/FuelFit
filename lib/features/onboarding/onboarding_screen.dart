@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:introduction_screen/introduction_screen.dart';
@@ -22,6 +23,7 @@ import 'package:opennutritracker/features/onboarding/presentation/widgets/onboar
 import 'package:opennutritracker/features/onboarding/presentation/widgets/onboarding_loading_page.dart';
 import 'package:opennutritracker/features/onboarding/presentation/widgets/onboarding_save_progress_page.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -273,13 +275,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 _scrollToPage(12);
               },
               onAppleSignIn: () {
-                // TODO: Implement Apple Sign In
-                _scrollToPage(12);
+                // Apple Sign In not implemented yet
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Apple Sign-In coming soon!')),
+                );
               },
-              onGoogleSignIn: () {
-                // TODO: Implement Google Sign In
-                _scrollToPage(12);
-              },
+              onGoogleSignIn: () => _handleGoogleSignIn(context),
             ),
             footer: SizedBox.shrink()),
         PageViewModel(
@@ -474,6 +475,109 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(S.of(context).onboardingSaveUserError)));
       _scrollToPage(1);
+    }
+  }
+
+  Future<void> _handleGoogleSignIn(BuildContext context) async {
+    try {
+      // Show loading indicator
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+
+      // Sign in with Google - platform-specific redirect
+      final response = await Supabase.instance.client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: kIsWeb
+            ? null // Web uses default redirect
+            : 'io.supabase.flutterquickstart://login-callback/',
+      );
+
+      // Close loading dialog
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+
+      // For web, the OAuth flow opens in a new window and returns here
+      // For mobile, we need to wait for the deep link callback
+      if (kIsWeb) {
+        // Wait a bit for the auth state to update
+        await Future.delayed(const Duration(seconds: 1));
+      }
+
+      // Get the current user
+      final user = Supabase.instance.client.auth.currentUser;
+
+      if (user != null) {
+        // Create user profile in database
+        await _createUserProfile(user);
+
+        // Save onboarding data
+        final userEntity = _onboardingBloc.userSelection.toUserEntity();
+        final hasAcceptedDataCollection =
+            _onboardingBloc.userSelection.acceptDataCollection;
+        final usesImperialUnits =
+            _onboardingBloc.userSelection.usesImperialUnits;
+
+        if (userEntity != null) {
+          _onboardingBloc.saveOnboardingData(context, userEntity,
+              hasAcceptedDataCollection, usesImperialUnits);
+        }
+
+        // Show success message
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Signed in as ${user.email}')),
+          );
+
+          // Go to overview page
+          _scrollToPage(12);
+        }
+      }
+    } on AuthException catch (error) {
+      // Close loading dialog
+      if (mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Sign-in failed: ${error.message}')),
+        );
+      }
+    } catch (error) {
+      // Close loading dialog
+      if (mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $error')),
+        );
+      }
+    }
+  }
+
+  Future<void> _createUserProfile(User user) async {
+    try {
+      // Check if profile already exists
+      final existingProfile = await Supabase.instance.client
+          .from('profiles')
+          .select()
+          .eq('id', user.id)
+          .maybeSingle();
+
+      if (existingProfile == null) {
+        // Create new profile
+        await Supabase.instance.client.from('profiles').insert({
+          'id': user.id,
+          'email': user.email,
+          'name': user.userMetadata?['name'] ?? user.email?.split('@')[0] ?? '',
+          'avatar_url': user.userMetadata?['avatar_url'] ?? '',
+        });
+      }
+    } catch (error) {
+      // Profile creation failed, but continue anyway
+      print('Error creating profile: $error');
     }
   }
 }
