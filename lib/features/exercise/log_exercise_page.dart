@@ -3,12 +3,15 @@ import 'package:opennutritracker/features/exercise/run_workout_page.dart';
 import 'package:opennutritracker/features/exercise/weight_lifting_page.dart';
 import 'package:opennutritracker/features/exercise/describe_workout_page.dart';
 import 'package:opennutritracker/features/exercise/manual_calories_page.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class LogExercisePage extends StatelessWidget {
   const LogExercisePage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Scaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.light
           ? Color(0xFFFFF9F0)
@@ -44,7 +47,7 @@ class LogExercisePage extends StatelessWidget {
             child: Text(
               'Exercise',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                 fontWeight: FontWeight.w800,
                 color: Theme.of(context).textTheme.bodyLarge?.color,
               ),
@@ -55,21 +58,21 @@ class LogExercisePage extends StatelessWidget {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(24),
+          padding: context.responsive.paddingAll(24, min: 18, max: 27),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 20),
+              context.responsive.heightBox(20, min: 16, max: 23),
               Text(
                 'Log Exercise',
                 style: TextStyle(
-                  fontSize: 36,
+                  fontSize: context.responsive.fontSize(36, min: 27, max: 41),
                   fontWeight: FontWeight.w900,
                   color: Theme.of(context).textTheme.bodyLarge?.color,
                   letterSpacing: -1.0,
                 ),
               ),
-              SizedBox(height: 32),
+              context.responsive.heightBox(32, min: 28, max: 36),
               _buildExerciseOption(
                 context,
                 Icons.directions_run,
@@ -84,7 +87,7 @@ class LogExercisePage extends StatelessWidget {
                   );
                 },
               ),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
               _buildExerciseOption(
                 context,
                 Icons.fitness_center,
@@ -99,7 +102,7 @@ class LogExercisePage extends StatelessWidget {
                   );
                 },
               ),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
               _buildExerciseOption(
                 context,
                 Icons.edit,
@@ -114,7 +117,7 @@ class LogExercisePage extends StatelessWidget {
                   );
                 },
               ),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
               _buildExerciseOption(
                 context,
                 Icons.local_fire_department,
@@ -146,12 +149,12 @@ class LogExercisePage extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.all(20),
+        padding: context.responsive.paddingAll(20, min: 15, max: 23),
         decoration: BoxDecoration(
           color: Theme.of(context).brightness == Brightness.light
               ? Colors.white
               : Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(context.responsive.radius(20, min: 18, max: 22)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.04),
@@ -169,7 +172,7 @@ class LogExercisePage extends StatelessWidget {
                 color: Theme.of(context).brightness == Brightness.light
                     ? Color(0xFFF5F5F5)
                     : Color(0xFF3A3D3A),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
               ),
               child: Icon(
                 icon,
@@ -187,16 +190,16 @@ class LogExercisePage extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                       fontWeight: FontWeight.w700,
                       color: Theme.of(context).textTheme.bodyLarge?.color,
                     ),
                   ),
-                  SizedBox(height: 4),
+                  context.responsive.heightBox(4, min: 3, max: 4),
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                       color: Theme.of(context)
                           .textTheme
                           .bodyMedium

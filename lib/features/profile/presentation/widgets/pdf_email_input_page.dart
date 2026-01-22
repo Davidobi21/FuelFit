@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class PDFEmailInputPage extends StatefulWidget {
   final String dateRange;
@@ -31,6 +32,8 @@ class _PDFEmailInputPageState extends State<PDFEmailInputPage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
         isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFFFF9F0);
@@ -63,7 +66,7 @@ class _PDFEmailInputPageState extends State<PDFEmailInputPage> {
             child: Text(
               'Enter an email',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                 fontWeight: FontWeight.w800,
                 color: textColor,
               ),
@@ -79,7 +82,7 @@ class _PDFEmailInputPageState extends State<PDFEmailInputPage> {
             child: Text(
               'We\'ll send your summary report here. You can send it to yourself or someone else.',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                 color: subtitleColor,
               ),
             ),
@@ -91,7 +94,7 @@ class _PDFEmailInputPageState extends State<PDFEmailInputPage> {
               keyboardType: TextInputType.emailAddress,
               onChanged: _validateEmail,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                 color: textColor,
               ),
               decoration: InputDecoration(
@@ -102,28 +105,28 @@ class _PDFEmailInputPageState extends State<PDFEmailInputPage> {
                 filled: true,
                 fillColor: isDark ? Color(0xFF2A2D2A) : Colors.white,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                   borderSide: BorderSide.none,
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                   borderSide: BorderSide.none,
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                   borderSide: BorderSide(
                     color: isDark ? Color(0xFF69FF89) : Color(0xFF1C1C1C),
                     width: 2,
                   ),
                 ),
                 contentPadding:
-                    EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                    context.responsive.paddingSymmetric(horizontal: 20, vertical: 20, minH: 16, maxH: 23, minV: 16, maxV: 23),
               ),
             ),
           ),
           Spacer(),
           Padding(
-            padding: const EdgeInsets.all(24),
+            padding: context.responsive.paddingAll(24, min: 18, max: 27),
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -151,14 +154,14 @@ class _PDFEmailInputPageState extends State<PDFEmailInputPage> {
                       : (isDark ? Color(0xFF8B9389) : Colors.grey[500]),
                   padding: EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(context.responsive.radius(28, min: 26, max: 30)),
                   ),
                   elevation: 0,
                 ),
                 child: Text(
                   'Send',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                     fontWeight: FontWeight.w600,
                   ),
                 ),

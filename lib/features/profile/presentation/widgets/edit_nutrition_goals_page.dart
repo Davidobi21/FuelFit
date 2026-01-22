@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class EditNutritionGoalsPage extends StatefulWidget {
   const EditNutritionGoalsPage({super.key});
@@ -32,6 +33,8 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
         isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFFFF9F0);
@@ -64,7 +67,7 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
             child: Text(
               'Edit nutrition goals',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                 fontWeight: FontWeight.w800,
                 color: textColor,
               ),
@@ -74,9 +77,9 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
         ),
       ),
       body: ListView(
-        padding: EdgeInsets.all(16),
+        padding: context.responsive.paddingAll(16, min: 12, max: 18),
         children: [
-          SizedBox(height: 32),
+          context.responsive.heightBox(32, min: 28, max: 36),
           _buildGoalField(
             icon: '🔥',
             label: 'Calorie goal',
@@ -86,7 +89,7 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
             textColor: textColor,
             isDark: isDark,
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           _buildGoalField(
             icon: '🍖',
             label: 'Protein goal',
@@ -96,7 +99,7 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
             textColor: textColor,
             isDark: isDark,
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           _buildGoalField(
             icon: '🌾',
             label: 'Carb goal',
@@ -106,7 +109,7 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
             textColor: textColor,
             isDark: isDark,
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           _buildGoalField(
             icon: '💧',
             label: 'Fat goal',
@@ -116,7 +119,7 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
             textColor: textColor,
             isDark: isDark,
           ),
-          SizedBox(height: 24),
+          context.responsive.heightBox(24, min: 20, max: 27),
           TextButton(
             onPressed: () {
               setState(() {
@@ -131,7 +134,7 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
                       ? 'Hide micronutrients'
                       : 'View micronutrients',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                     fontWeight: FontWeight.w600,
                     color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                   ),
@@ -148,7 +151,7 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
             ),
           ),
           if (_showMicronutrients) ...[
-            SizedBox(height: 16),
+            context.responsive.heightBox(16, min: 12, max: 18),
             _buildGoalField(
               icon: '🍇',
               label: 'Fiber goal',
@@ -158,7 +161,7 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
               textColor: textColor,
               isDark: isDark,
             ),
-            SizedBox(height: 16),
+            context.responsive.heightBox(16, min: 12, max: 18),
             _buildGoalField(
               icon: '🍬',
               label: 'Sugar goal',
@@ -168,7 +171,7 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
               textColor: textColor,
               isDark: isDark,
             ),
-            SizedBox(height: 16),
+            context.responsive.heightBox(16, min: 12, max: 18),
             _buildGoalField(
               icon: '🧂',
               label: 'Sodium goal',
@@ -179,7 +182,7 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
               isDark: isDark,
             ),
           ],
-          SizedBox(height: 80),
+          context.responsive.heightBox(80, min: 76, max: 84),
         ],
       ),
       floatingActionButton: Container(
@@ -192,7 +195,7 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
             foregroundColor: textColor,
             padding: EdgeInsets.symmetric(vertical: 20),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(32),
+              borderRadius: BorderRadius.circular(context.responsive.radius(32, min: 30, max: 34)),
             ),
             side: BorderSide(
               color: isDark ? Color(0xFF3A3D3A) : Colors.grey[300]!,
@@ -208,7 +211,7 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
               Text(
                 'Auto Generate Goals',
                 style: TextStyle(
-                  fontSize: 17,
+                  fontSize: context.responsive.fontSize(17, min: 12, max: 19),
                   fontWeight: FontWeight.w700,
                   color: textColor,
                 ),
@@ -243,17 +246,17 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
           child: Center(
             child: Text(
               icon,
-              style: TextStyle(fontSize: 24),
+              style: TextStyle(fontSize: context.responsive.fontSize(24, min: 18, max: 27)),
             ),
           ),
         ),
         SizedBox(width: 16),
         Expanded(
           child: Container(
-            padding: EdgeInsets.all(20),
+            padding: context.responsive.paddingAll(20, min: 15, max: 23),
             decoration: BoxDecoration(
               color: cardColor,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -261,16 +264,16 @@ class _EditNutritionGoalsPageState extends State<EditNutritionGoalsPage> {
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                     color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                   ),
                 ),
-                SizedBox(height: 4),
+                context.responsive.heightBox(4, min: 3, max: 4),
                 TextField(
                   controller: controller,
                   keyboardType: TextInputType.number,
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                     fontWeight: FontWeight.w700,
                     color: textColor,
                   ),

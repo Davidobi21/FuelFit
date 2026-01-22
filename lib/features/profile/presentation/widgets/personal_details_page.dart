@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class PersonalDetailsPage extends StatelessWidget {
   const PersonalDetailsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
         isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFFFF9F0);
@@ -29,7 +32,7 @@ class PersonalDetailsPage extends StatelessWidget {
             child: Text(
               'Personal Details',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                 fontWeight: FontWeight.w800,
                 color: textColor,
               ),
@@ -43,10 +46,10 @@ class PersonalDetailsPage extends StatelessWidget {
         children: [
           // Goal Weight Card
           Container(
-            padding: EdgeInsets.all(20),
+            padding: context.responsive.paddingAll(20, min: 15, max: 23),
             decoration: BoxDecoration(
               color: cardColor,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -57,16 +60,16 @@ class PersonalDetailsPage extends StatelessWidget {
                     Text(
                       'Goal Weight',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                         fontWeight: FontWeight.w600,
                         color: textColor,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    context.responsive.heightBox(4, min: 3, max: 4),
                     Text(
                       '110 lbs',
                       style: TextStyle(
-                        fontSize: 24,
+                        fontSize: context.responsive.fontSize(24, min: 18, max: 27),
                         fontWeight: FontWeight.w700,
                         color: textColor,
                       ),
@@ -79,15 +82,15 @@ class PersonalDetailsPage extends StatelessWidget {
                     _showEditDialog(context, 'Goal Weight', '110 lbs');
                   },
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    padding: context.responsive.paddingSymmetric(horizontal: 24, vertical: 12, minH: 20, maxH: 27, minV: 9, maxV: 13),
                     decoration: BoxDecoration(
                       color: isDark ? Color(0xFF69FF89) : Color(0xFF1C1C1C),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(context.responsive.radius(20, min: 18, max: 22)),
                     ),
                     child: Text(
                       'Change Goal',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                         fontWeight: FontWeight.w600,
                         color: isDark ? Color(0xFF1A1C19) : Colors.white,
                       ),
@@ -97,13 +100,13 @@ class PersonalDetailsPage extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
 
           // Details Card
           Container(
             decoration: BoxDecoration(
               color: cardColor,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
             ),
             child: Column(
               children: [
@@ -146,14 +149,14 @@ class PersonalDetailsPage extends StatelessWidget {
       },
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        padding: context.responsive.paddingSymmetric(horizontal: 16, vertical: 16, minH: 12, maxH: 18, minV: 12, maxV: 18),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
               label,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                 fontWeight: FontWeight.w600,
                 color: Theme.of(context).brightness == Brightness.dark
                     ? Color(0xFFE2E3DD)
@@ -165,7 +168,7 @@ class PersonalDetailsPage extends StatelessWidget {
                 Text(
                   value,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                     fontWeight: FontWeight.w600,
                     color: Theme.of(context).brightness == Brightness.dark
                         ? Color(0xFFB8C1B5)
@@ -214,22 +217,22 @@ class PersonalDetailsPage extends StatelessWidget {
       builder: (context) => Dialog(
         backgroundColor: isDark ? Color(0xFF2A2D2A) : Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
         ),
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: context.responsive.paddingAll(24, min: 18, max: 27),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 'Select Gender',
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                   fontWeight: FontWeight.w700,
                   color: isDark ? Color(0xFFE2E3DD) : Colors.black,
                 ),
               ),
-              SizedBox(height: 20),
+              context.responsive.heightBox(20, min: 16, max: 23),
               SizedBox(
                 height: 200,
                 child: CupertinoPicker(
@@ -244,7 +247,7 @@ class PersonalDetailsPage extends StatelessWidget {
                             child: Text(
                               gender,
                               style: TextStyle(
-                                fontSize: 18,
+                                fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                                 fontWeight: FontWeight.w600,
                                 color:
                                     isDark ? Color(0xFFE2E3DD) : Colors.black,
@@ -254,7 +257,7 @@ class PersonalDetailsPage extends StatelessWidget {
                       .toList(),
                 ),
               ),
-              SizedBox(height: 24),
+              context.responsive.heightBox(24, min: 20, max: 27),
               Row(
                 children: [
                   Expanded(
@@ -263,13 +266,13 @@ class PersonalDetailsPage extends StatelessWidget {
                       style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
                         ),
                         side: BorderSide(color: Colors.grey[300]!),
                       ),
                       child: Text('Cancel',
                           style: TextStyle(
-                              fontSize: 16,
+                              fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                               fontWeight: FontWeight.w600,
                               color:
                                   isDark ? Color(0xFFE2E3DD) : Colors.black)),
@@ -289,12 +292,12 @@ class PersonalDetailsPage extends StatelessWidget {
                             isDark ? Color(0xFF1A1C19) : Colors.white,
                         padding: EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13))),
                         elevation: 0,
                       ),
                       child: Text('Save',
                           style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w600)),
+                              fontSize: context.responsive.fontSize(16, min: 12, max: 18), fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ],
@@ -315,18 +318,18 @@ class PersonalDetailsPage extends StatelessWidget {
       context: context,
       builder: (context) => Dialog(
         backgroundColor: isDark ? Color(0xFF2A2D2A) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26))),
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: context.responsive.paddingAll(24, min: 18, max: 27),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('Select Height',
                   style: TextStyle(
-                      fontSize: 20,
+                      fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                       fontWeight: FontWeight.w700,
                       color: isDark ? Color(0xFFE2E3DD) : Colors.black)),
-              SizedBox(height: 20),
+              context.responsive.heightBox(20, min: 16, max: 23),
               Row(
                 children: [
                   Expanded(
@@ -342,7 +345,7 @@ class PersonalDetailsPage extends StatelessWidget {
                             (i) => Center(
                                 child: Text('${i + 3} ft',
                                     style: TextStyle(
-                                        fontSize: 18,
+                                        fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                                         fontWeight: FontWeight.w600)))),
                       ),
                     ),
@@ -360,14 +363,14 @@ class PersonalDetailsPage extends StatelessWidget {
                             (i) => Center(
                                 child: Text('$i in',
                                     style: TextStyle(
-                                        fontSize: 18,
+                                        fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                                         fontWeight: FontWeight.w600)))),
                       ),
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 24),
+              context.responsive.heightBox(24, min: 20, max: 27),
               Row(
                 children: [
                   Expanded(
@@ -376,11 +379,11 @@ class PersonalDetailsPage extends StatelessWidget {
                       style: OutlinedButton.styleFrom(
                           padding: EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
+                              borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13))),
                           side: BorderSide(color: Colors.grey[300]!)),
                       child: Text('Cancel',
                           style: TextStyle(
-                              fontSize: 16,
+                              fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                               fontWeight: FontWeight.w600,
                               color:
                                   isDark ? Color(0xFFE2E3DD) : Colors.black)),
@@ -397,11 +400,11 @@ class PersonalDetailsPage extends StatelessWidget {
                               isDark ? Color(0xFF1A1C19) : Colors.white,
                           padding: EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
+                              borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13))),
                           elevation: 0),
                       child: Text('Save',
                           style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w600)),
+                              fontSize: context.responsive.fontSize(16, min: 12, max: 18), fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ],
@@ -421,18 +424,18 @@ class PersonalDetailsPage extends StatelessWidget {
       context: context,
       builder: (context) => Dialog(
         backgroundColor: isDark ? Color(0xFF2A2D2A) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26))),
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: context.responsive.paddingAll(24, min: 18, max: 27),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('Select Date of Birth',
                   style: TextStyle(
-                      fontSize: 20,
+                      fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                       fontWeight: FontWeight.w700,
                       color: isDark ? Color(0xFFE2E3DD) : Colors.black)),
-              SizedBox(height: 20),
+              context.responsive.heightBox(20, min: 16, max: 23),
               SizedBox(
                 height: 200,
                 child: CupertinoDatePicker(
@@ -443,7 +446,7 @@ class PersonalDetailsPage extends StatelessWidget {
                   onDateTimeChanged: (date) => selectedDate = date,
                 ),
               ),
-              SizedBox(height: 24),
+              context.responsive.heightBox(24, min: 20, max: 27),
               Row(
                 children: [
                   Expanded(
@@ -452,11 +455,11 @@ class PersonalDetailsPage extends StatelessWidget {
                       style: OutlinedButton.styleFrom(
                           padding: EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
+                              borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13))),
                           side: BorderSide(color: Colors.grey[300]!)),
                       child: Text('Cancel',
                           style: TextStyle(
-                              fontSize: 16,
+                              fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                               fontWeight: FontWeight.w600,
                               color:
                                   isDark ? Color(0xFFE2E3DD) : Colors.black)),
@@ -473,11 +476,11 @@ class PersonalDetailsPage extends StatelessWidget {
                               isDark ? Color(0xFF1A1C19) : Colors.white,
                           padding: EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
+                              borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13))),
                           elevation: 0),
                       child: Text('Save',
                           style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w600)),
+                              fontSize: context.responsive.fontSize(16, min: 12, max: 18), fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ],
@@ -498,25 +501,25 @@ class PersonalDetailsPage extends StatelessWidget {
       context: context,
       builder: (context) => Dialog(
         backgroundColor: isDark ? Color(0xFF2A2D2A) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26))),
         elevation: 8,
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: context.responsive.paddingAll(24, min: 18, max: 27),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Edit $field',
                   style: TextStyle(
-                      fontSize: 20,
+                      fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                       fontWeight: FontWeight.w700,
                       color: isDark ? Color(0xFFE2E3DD) : Colors.black)),
-              SizedBox(height: 20),
+              context.responsive.heightBox(20, min: 16, max: 23),
               TextField(
                 controller: controller,
                 autofocus: true,
                 style: TextStyle(
-                    fontSize: 16,
+                    fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                     fontWeight: FontWeight.w600,
                     color: isDark ? Color(0xFFE2E3DD) : Colors.black),
                 decoration: InputDecoration(
@@ -526,21 +529,21 @@ class PersonalDetailsPage extends StatelessWidget {
                   filled: true,
                   fillColor: isDark ? Color(0xFF1A1C19) : Colors.grey[50],
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
                       borderSide: BorderSide.none),
                   enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
                       borderSide: BorderSide.none),
                   focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
                       borderSide: BorderSide(
                           color: isDark ? Color(0xFF69FF89) : Color(0xFF1C1C1C),
                           width: 2)),
                   contentPadding:
-                      EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                      context.responsive.paddingSymmetric(horizontal: 16, vertical: 16, minH: 12, maxH: 18, minV: 12, maxV: 18),
                 ),
               ),
-              SizedBox(height: 24),
+              context.responsive.heightBox(24, min: 20, max: 27),
               Row(
                 children: [
                   Expanded(
@@ -549,11 +552,11 @@ class PersonalDetailsPage extends StatelessWidget {
                       style: OutlinedButton.styleFrom(
                           padding: EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
+                              borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13))),
                           side: BorderSide(color: Colors.grey[300]!, width: 1)),
                       child: Text('Cancel',
                           style: TextStyle(
-                              fontSize: 16,
+                              fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                               fontWeight: FontWeight.w600,
                               color:
                                   isDark ? Color(0xFFE2E3DD) : Colors.black)),
@@ -570,11 +573,11 @@ class PersonalDetailsPage extends StatelessWidget {
                               isDark ? Color(0xFF1A1C19) : Colors.white,
                           padding: EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
+                              borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13))),
                           elevation: 0),
                       child: Text('Save',
                           style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w600)),
+                              fontSize: context.responsive.fontSize(16, min: 12, max: 18), fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/pdf_email_input_page.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class PDFDateRangePage extends StatefulWidget {
   const PDFDateRangePage({super.key});
@@ -13,6 +14,8 @@ class _PDFDateRangePageState extends State<PDFDateRangePage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
         isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFFFF9F0);
@@ -45,7 +48,7 @@ class _PDFDateRangePageState extends State<PDFDateRangePage> {
             child: Text(
               'Select date range',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                 fontWeight: FontWeight.w800,
                 color: textColor,
               ),
@@ -61,7 +64,7 @@ class _PDFDateRangePageState extends State<PDFDateRangePage> {
             child: Text(
               'Choose the time range for your report.',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                 color: subtitleColor,
               ),
             ),
@@ -72,18 +75,18 @@ class _PDFDateRangePageState extends State<PDFDateRangePage> {
               child: Column(
                 children: [
                   _buildRangeOption('Last 7 Days'),
-                  SizedBox(height: 16),
+                  context.responsive.heightBox(16, min: 12, max: 18),
                   _buildRangeOption('Last 30 Days'),
-                  SizedBox(height: 16),
+                  context.responsive.heightBox(16, min: 12, max: 18),
                   _buildRangeOption('All Time'),
-                  SizedBox(height: 16),
+                  context.responsive.heightBox(16, min: 12, max: 18),
                   _buildRangeOption('Custom Date Range'),
                 ],
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(24),
+            padding: context.responsive.paddingAll(24, min: 18, max: 27),
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -105,14 +108,14 @@ class _PDFDateRangePageState extends State<PDFDateRangePage> {
                   foregroundColor: isDark ? Colors.black : Colors.white,
                   padding: EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(context.responsive.radius(28, min: 26, max: 30)),
                   ),
                   elevation: 0,
                 ),
                 child: Text(
                   'Next',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -142,7 +145,7 @@ class _PDFDateRangePageState extends State<PDFDateRangePage> {
           color: isSelected
               ? (isDark ? Color(0xFF1C1C1C) : Color(0xFF1C1C1C))
               : (isDark ? Color(0xFF2A2D2A) : Colors.white),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
           border: isSelected
               ? null
               : Border.all(
@@ -154,7 +157,7 @@ class _PDFDateRangePageState extends State<PDFDateRangePage> {
           range,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 18,
+            fontSize: context.responsive.fontSize(18, min: 13, max: 20),
             fontWeight: FontWeight.w700,
             color: isSelected ? Colors.white : textColor,
           ),

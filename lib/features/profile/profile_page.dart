@@ -27,6 +27,7 @@ import 'package:opennutritracker/features/settings/settings_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class ProfilePage extends StatefulWidget {
   final VoidCallback? onProfileUpdated;
@@ -79,6 +80,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return BlocBuilder<ProfileBloc, ProfileState>(
       bloc: _profileBloc,
       builder: (context, state) {
@@ -119,7 +122,7 @@ class _ProfilePageState extends State<ProfilePage> {
           child: Text(
             'Profile',
             style: TextStyle(
-              fontSize: 36,
+              fontSize: context.responsive.fontSize(36, min: 27, max: 41),
               fontWeight: FontWeight.w800,
               color: textColor,
             ),
@@ -129,7 +132,7 @@ class _ProfilePageState extends State<ProfilePage> {
         // Name Card
         _buildNameCard(),
 
-        SizedBox(height: 24),
+        context.responsive.heightBox(24, min: 20, max: 27),
 
         // Account Section
         _buildSectionHeader('Account'),
@@ -178,7 +181,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ]),
 
-        SizedBox(height: 24),
+        context.responsive.heightBox(24, min: 20, max: 27),
 
         // Goals & Tracking Section
         _buildSectionHeader('Goals & Tracking'),
@@ -235,7 +238,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ]),
 
-        SizedBox(height: 24),
+        context.responsive.heightBox(24, min: 20, max: 27),
 
         // Widgets Section
         _buildSectionHeaderWithAction(
@@ -245,7 +248,7 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
         // Widget preview could go here
 
-        SizedBox(height: 24),
+        context.responsive.heightBox(24, min: 20, max: 27),
 
         // Support & Legal Section
         _buildSectionHeader('Support & Legal'),
@@ -308,7 +311,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ]),
 
-        SizedBox(height: 24),
+        context.responsive.heightBox(24, min: 20, max: 27),
 
         // Follow Us Section
         _buildSectionHeader('Follow Us'),
@@ -338,7 +341,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ]),
 
-        SizedBox(height: 24),
+        context.responsive.heightBox(24, min: 20, max: 27),
 
         // Account Actions Section
         _buildSectionHeader('Account Actions'),
@@ -392,7 +395,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ]),
 
-        SizedBox(height: 32),
+        context.responsive.heightBox(32, min: 28, max: 36),
       ],
     );
   }
@@ -404,7 +407,7 @@ class _ProfilePageState extends State<ProfilePage> {
       child: Text(
         title,
         style: TextStyle(
-          fontSize: 16,
+          fontSize: context.responsive.fontSize(16, min: 12, max: 18),
           fontWeight: FontWeight.w600,
           color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
         ),
@@ -423,7 +426,7 @@ class _ProfilePageState extends State<ProfilePage> {
           Text(
             title,
             style: TextStyle(
-              fontSize: 16,
+              fontSize: context.responsive.fontSize(16, min: 12, max: 18),
               fontWeight: FontWeight.w600,
               color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
             ),
@@ -433,7 +436,7 @@ class _ProfilePageState extends State<ProfilePage> {
             child: Text(
               actionText,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                 fontWeight: FontWeight.w600,
                 color: isDark ? Color(0xFF69FF89) : Colors.blue,
               ),
@@ -449,7 +452,7 @@ class _ProfilePageState extends State<ProfilePage> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? Color(0xFF2A2D2A) : Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
@@ -473,7 +476,7 @@ class _ProfilePageState extends State<ProfilePage> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? Color(0xFF2A2D2A) : Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
@@ -483,7 +486,7 @@ class _ProfilePageState extends State<ProfilePage> {
         ],
       ),
       child: ListTile(
-        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: context.responsive.paddingSymmetric(horizontal: 16, vertical: 12, minH: 12, maxH: 18, minV: 9, maxV: 13),
         leading: hasName && _avatarColor != null
             ? Container(
                 width: 56,
@@ -496,7 +499,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   child: Text(
                     '${_firstName![0]}${_lastName![0]}'.toUpperCase(),
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                       fontWeight: FontWeight.w900,
                       color: Colors.white,
                     ),
@@ -511,7 +514,7 @@ class _ProfilePageState extends State<ProfilePage> {
         title: Text(
           hasName ? '$_firstName $_lastName' : 'Tap to set name',
           style: TextStyle(
-            fontSize: 18,
+            fontSize: context.responsive.fontSize(18, min: 13, max: 20),
             fontWeight: FontWeight.w700,
             color: textColor,
           ),
@@ -522,7 +525,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: Text(
                   '@$_username',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                     color: subtitleColor,
                   ),
                 ),
@@ -530,7 +533,7 @@ class _ProfilePageState extends State<ProfilePage> {
             : Text(
                 'and username',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                   color: subtitleColor,
                 ),
               ),
@@ -554,7 +557,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final subtitleColor = isDark ? Color(0xFFB8C1B5) : Colors.grey[600]!;
 
     return ListTile(
-      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      contentPadding: context.responsive.paddingSymmetric(horizontal: 16, vertical: 8, minH: 12, maxH: 18, minV: 6, maxV: 9),
       leading: Icon(
         icon,
         size: 24,
@@ -563,7 +566,7 @@ class _ProfilePageState extends State<ProfilePage> {
       title: Text(
         title,
         style: TextStyle(
-          fontSize: 16,
+          fontSize: context.responsive.fontSize(16, min: 12, max: 18),
           fontWeight: FontWeight.w700,
           color: textColor,
         ),
@@ -574,7 +577,7 @@ class _ProfilePageState extends State<ProfilePage> {
               child: Text(
                 subtitle,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                   color: subtitleColor,
                 ),
               ),

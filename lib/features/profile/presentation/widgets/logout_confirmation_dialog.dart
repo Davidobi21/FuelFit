@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class LogoutConfirmationDialog extends StatelessWidget {
   const LogoutConfirmationDialog({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? Color(0xFF2A2D2A) : Colors.white;
     final textColor = isDark ? Color(0xFFE2E3DD) : Colors.black;
@@ -16,10 +19,10 @@ class LogoutConfirmationDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: bgColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: context.responsive.paddingAll(24, min: 18, max: 27),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,7 +33,7 @@ class LogoutConfirmationDialog extends StatelessWidget {
                 Text(
                   'Log out?',
                   style: TextStyle(
-                    fontSize: 24,
+                    fontSize: context.responsive.fontSize(24, min: 18, max: 27),
                     fontWeight: FontWeight.w700,
                     color: textColor,
                   ),
@@ -38,7 +41,7 @@ class LogoutConfirmationDialog extends StatelessWidget {
                 GestureDetector(
                   onTap: () => Navigator.pop(context, false),
                   child: Container(
-                    padding: EdgeInsets.all(8),
+                    padding: context.responsive.paddingAll(8, min: 6, max: 9),
                     decoration: BoxDecoration(
                       color: closeButtonBg,
                       shape: BoxShape.circle,
@@ -52,15 +55,15 @@ class LogoutConfirmationDialog extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 16),
+            context.responsive.heightBox(16, min: 12, max: 18),
             Text(
               'Are you sure you want to log out?',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                 color: subtitleColor,
               ),
             ),
-            SizedBox(height: 24),
+            context.responsive.heightBox(24, min: 20, max: 27),
             Row(
               children: [
                 Expanded(
@@ -69,7 +72,7 @@ class LogoutConfirmationDialog extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(28, min: 26, max: 30)),
                       ),
                       side: BorderSide(color: borderColor),
                       foregroundColor: textColor,
@@ -77,7 +80,7 @@ class LogoutConfirmationDialog extends StatelessWidget {
                     child: Text(
                       'Cancel',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -92,14 +95,14 @@ class LogoutConfirmationDialog extends StatelessWidget {
                       backgroundColor: Color(0xFFEF5350),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(28, min: 26, max: 30)),
                       ),
                       elevation: 0,
                     ),
                     child: Text(
                       'Log out',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -130,10 +133,10 @@ class DeleteAccountConfirmationDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: bgColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: context.responsive.paddingAll(24, min: 18, max: 27),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,7 +147,7 @@ class DeleteAccountConfirmationDialog extends StatelessWidget {
                 Text(
                   'Delete Account?',
                   style: TextStyle(
-                    fontSize: 24,
+                    fontSize: context.responsive.fontSize(24, min: 18, max: 27),
                     fontWeight: FontWeight.w700,
                     color: textColor,
                   ),
@@ -152,7 +155,7 @@ class DeleteAccountConfirmationDialog extends StatelessWidget {
                 GestureDetector(
                   onTap: () => Navigator.pop(context, false),
                   child: Container(
-                    padding: EdgeInsets.all(8),
+                    padding: context.responsive.paddingAll(8, min: 6, max: 9),
                     decoration: BoxDecoration(
                       color: closeButtonBg,
                       shape: BoxShape.circle,
@@ -166,15 +169,15 @@ class DeleteAccountConfirmationDialog extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 16),
+            context.responsive.heightBox(16, min: 12, max: 18),
             Text(
               'Are you sure you want to permanently delete your account? This action cannot be undone.',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                 color: subtitleColor,
               ),
             ),
-            SizedBox(height: 24),
+            context.responsive.heightBox(24, min: 20, max: 27),
             Row(
               children: [
                 Expanded(
@@ -183,7 +186,7 @@ class DeleteAccountConfirmationDialog extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(28, min: 26, max: 30)),
                       ),
                       side: BorderSide(color: borderColor),
                       foregroundColor: textColor,
@@ -191,7 +194,7 @@ class DeleteAccountConfirmationDialog extends StatelessWidget {
                     child: Text(
                       'Cancel',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -206,14 +209,14 @@ class DeleteAccountConfirmationDialog extends StatelessWidget {
                       backgroundColor: Color(0xFFEF5350),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(28, min: 26, max: 30)),
                       ),
                       elevation: 0,
                     ),
                     child: Text(
                       'Delete',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                         fontWeight: FontWeight.w600,
                       ),
                     ),

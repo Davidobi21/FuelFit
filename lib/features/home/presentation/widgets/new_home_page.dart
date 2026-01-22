@@ -10,9 +10,20 @@ import 'package:opennutritracker/features/exercise/log_exercise_page.dart';
 import 'package:opennutritracker/features/food/scan_food_page.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_screen.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
+import 'package:opennutritracker/features/daily_tracking/data/daily_tracking_data_source.dart';
+import 'package:opennutritracker/features/daily_tracking/domain/entity/logged_item_entity.dart';
+import 'package:opennutritracker/features/daily_tracking/presentation/widgets/recently_uploaded_widget.dart';
 import 'dart:ui';
 import 'dart:math' as math;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
+// New redesign components
+import 'package:opennutritracker/features/home/presentation/widgets/painters/cut_circle_progress_painter.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/calorie_breakdown_modal.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/metric_card.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/macro_card.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/nutrition_pager.dart';
+import 'package:opennutritracker/features/water_tracking/presentation/widgets/water_logging_widget.dart';
 
 class NewHomePage extends StatefulWidget {
   const NewHomePage({super.key});
@@ -22,7 +33,7 @@ class NewHomePage extends StatefulWidget {
 }
 
 class _NewHomePageState extends State<NewHomePage>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late HomeBloc _homeBloc;
   int _currentPage = 0;
   int _streakDays = 0;
@@ -31,17 +42,28 @@ class _NewHomePageState extends State<NewHomePage>
   AnimationController? _navAnimationController;
   Animation<double>? _navAnimation;
   bool _isActionSheetOpen = false;
+  late PageController _pageController;
+  int _currentSlide = 0;
 
   // Profile data for avatar in nav bar
   String? _firstName;
   String? _lastName;
   dynamic _avatarColor;
 
+  // Daily tracking
+  final _dailyTrackingDataSource = locator<DailyTrackingDataSource>();
+  List<LoggedItemEntity>? _recentlyLoggedItems;
+  bool _isLoadingRecentItems = false;
+
+  // Water tracking
+  double _waterIntake = 0.0; // in fl oz
+  double _waterGoal = 64.0; // 8 cups = 64 fl oz
+
   @override
   void initState() {
     super.initState();
     _homeBloc = locator<HomeBloc>();
-    _calculateStreak();
+    _pageController = PageController();
     _navAnimationController = AnimationController(
       duration: Duration(milliseconds: 300),
       vsync: this,
@@ -51,6 +73,79 @@ class _NewHomePageState extends State<NewHomePage>
           parent: _navAnimationController!, curve: Curves.easeInOut),
     );
     _loadProfileData();
+    _loadRecentlyLoggedItems();
+    _calculateStreak(); // Calculate streak after other initializations
+    _loadWaterIntake(); // Load water intake data
+
+    // Add observer to detect when app comes back to foreground
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  Future<void> _loadWaterIntake() async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = DateTime.now();
+    final dateKey = '${today.year}-${today.month}-${today.day}';
+
+    setState(() {
+      _waterIntake = prefs.getDouble('water_intake_$dateKey') ?? 0.0;
+      _waterGoal = prefs.getDouble('water_goal') ?? 64.0;
+    });
+  }
+
+  Future<void> _saveWaterIntake() async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = DateTime.now();
+    final dateKey = '${today.year}-${today.month}-${today.day}';
+
+    await prefs.setDouble('water_intake_$dateKey', _waterIntake);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // App came back to foreground, reload data
+      _loadRecentlyLoggedItems();
+      _calculateStreak(); // Recalculate streak when app resumes
+      setState(() {}); // Trigger rebuild to update calorie counts
+    }
+  }
+
+  Future<void> _loadRecentlyLoggedItems() async {
+    setState(() {
+      _isLoadingRecentItems = true;
+    });
+
+    try {
+      final items =
+          await _dailyTrackingDataSource.getRecentlyLoggedItems(limit: 5);
+      setState(() {
+        _recentlyLoggedItems = items;
+        _isLoadingRecentItems = false;
+      });
+      // Recalculate streak after loading items
+      await _calculateStreak();
+    } catch (e) {
+      print('Error loading recently logged items: $e');
+      setState(() {
+        _isLoadingRecentItems = false;
+      });
+    }
+  }
+
+  Future<Map<String, int>> _getDailyTotalsFromSupabase() async {
+    try {
+      return await _dailyTrackingDataSource.getDailyTotals(DateTime.now());
+    } catch (e) {
+      print('Error getting daily totals: $e');
+      return {
+        'calories': 0,
+        'protein': 0,
+        'carbs': 0,
+        'fats': 0,
+        'caloriesBurned': 0,
+        'caloriesConsumed': 0,
+      };
+    }
   }
 
   Future<void> _loadProfileData() async {
@@ -88,7 +183,9 @@ class _NewHomePageState extends State<NewHomePage>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _navAnimationController?.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -111,22 +208,76 @@ class _NewHomePageState extends State<NewHomePage>
     }
   }
 
-  void _calculateStreak() {
-    // TODO: Implement actual streak calculation from database
-    // For now using placeholder
-    setState(() {
-      _streakDays = 0;
-    });
+  Future<void> _calculateStreak() async {
+    try {
+      // Get all logged items from Supabase
+      final allItems =
+          await _dailyTrackingDataSource.getRecentlyLoggedItems(limit: 365);
+
+      print('DEBUG: Total logged items: ${allItems.length}');
+
+      if (allItems.isEmpty) {
+        print('DEBUG: No logged items found');
+        setState(() {
+          _streakDays = 0;
+        });
+        return;
+      }
+
+      // Group items by date
+      final loggedDates = <DateTime>{};
+      for (var item in allItems) {
+        final date = DateTime(
+          item.loggedAt.year,
+          item.loggedAt.month,
+          item.loggedAt.day,
+        );
+        loggedDates.add(date);
+        print('DEBUG: Logged date: ${date.year}-${date.month}-${date.day}');
+      }
+
+      // Calculate streak from today backwards
+      int streak = 0;
+      final today = DateTime.now();
+      final todayDate = DateTime(today.year, today.month, today.day);
+
+      print(
+          'DEBUG: Today date: ${todayDate.year}-${todayDate.month}-${todayDate.day}');
+      print('DEBUG: Unique logged dates: ${loggedDates.length}');
+
+      // Check if today has any logs
+      DateTime checkDate = todayDate;
+
+      while (loggedDates.contains(checkDate)) {
+        streak++;
+        print(
+            'DEBUG: Streak day ${streak}: ${checkDate.year}-${checkDate.month}-${checkDate.day}');
+        checkDate = checkDate.subtract(Duration(days: 1));
+      }
+
+      print('DEBUG: Final streak: $streak');
+
+      setState(() {
+        _streakDays = streak;
+        _loggedDays = loggedDates;
+      });
+    } catch (e) {
+      print('Error calculating streak: $e');
+      setState(() {
+        _streakDays = 0;
+      });
+    }
   }
 
   bool _isDayLogged(DateTime day) {
-    // TODO: Check from actual data if day has logged meals
-    // For now, only today is logged
-    return DateUtils.isSameDay(day, DateTime.now());
+    final dayDate = DateTime(day.year, day.month, day.day);
+    return _loggedDays.contains(dayDate);
   }
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return BlocBuilder<HomeBloc, HomeState>(
       bloc: _homeBloc,
       builder: (context, state) {
@@ -174,33 +325,73 @@ class _NewHomePageState extends State<NewHomePage>
                       // Scrollable content
                       Expanded(
                         child: SingleChildScrollView(
-                          child: Column(
-                            children: [
-                              // Week Calendar
-                              _buildWeekCalendar(),
-                              const SizedBox(height: 16),
-                              // Calories Card
-                              _buildCaloriesCard(
-                                state.totalKcalLeft,
-                                state.totalKcalSupplied,
-                                state.totalKcalBurned,
-                              ),
-                              const SizedBox(height: 16),
-                              // Macros Cards with PageView
-                              _buildMacrosSection(
-                                state.totalProteinsIntake,
-                                state.totalProteinsGoal,
-                                state.totalCarbsIntake,
-                                state.totalCarbsGoal,
-                                state.totalFatsIntake,
-                                state.totalFatsGoal,
-                              ),
-                              const SizedBox(height: 24),
-                              // Recently uploaded section
-                              _buildRecentlyUploaded(recentMeals),
-                              const SizedBox(
-                                  height: 120), // Space for bottom nav
-                            ],
+                          child: FutureBuilder<Map<String, int>>(
+                            future: _getDailyTotalsFromSupabase(),
+                            builder: (context, snapshot) {
+                              final supabaseTotals = snapshot.data ??
+                                  {
+                                    'calories': 0,
+                                    'protein': 0,
+                                    'carbs': 0,
+                                    'fats': 0,
+                                    'caloriesBurned': 0,
+                                    'caloriesConsumed': 0,
+                                  };
+
+                              // Combine Hive and Supabase data
+                              final totalSupplied = state.totalKcalSupplied +
+                                  supabaseTotals['caloriesConsumed']!
+                                      .toDouble();
+                              final totalBurned = state.totalKcalBurned +
+                                  supabaseTotals['caloriesBurned']!.toDouble();
+                              final totalLeft = state.totalKcalLeft -
+                                  supabaseTotals['caloriesConsumed']!
+                                      .toDouble() +
+                                  supabaseTotals['caloriesBurned']!.toDouble();
+
+                              final totalProtein = state.totalProteinsIntake +
+                                  supabaseTotals['protein']!.toDouble();
+                              final totalCarbs = state.totalCarbsIntake +
+                                  supabaseTotals['carbs']!.toDouble();
+                              final totalFats = state.totalFatsIntake +
+                                  supabaseTotals['fats']!.toDouble();
+
+                              return Column(
+                                children: [
+                                  // Week Calendar
+                                  _buildWeekCalendar(),
+                                  context.responsive
+                                      .heightBox(16, min: 12, max: 18),
+                                  // Horizontal PageView with calorie card, macros, and health info
+                                  NutritionPager(
+                                    caloriesLeft: totalLeft,
+                                    supplied: totalSupplied,
+                                    burned: totalBurned,
+                                    proteinIntake: totalProtein,
+                                    proteinGoal: state.totalProteinsGoal,
+                                    carbsIntake: totalCarbs,
+                                    carbsGoal: state.totalCarbsGoal,
+                                    fatIntake: totalFats,
+                                    fatGoal: state.totalFatsGoal,
+                                    waterIntake: _waterIntake,
+                                    waterGoal: _waterGoal,
+                                    onWaterLog: (amount) {
+                                      setState(() {
+                                        _waterIntake = (_waterIntake + amount)
+                                            .clamp(0, 1000);
+                                      });
+                                      _saveWaterIntake();
+                                    },
+                                  ),
+                                  context.responsive
+                                      .heightBox(16, min: 12, max: 18),
+                                  // Recently uploaded section - with combined data
+                                  _buildRecentlyUploaded(recentMeals),
+                                  const SizedBox(
+                                      height: 120), // Space for bottom nav
+                                ],
+                              );
+                            },
                           ),
                         ),
                       ),
@@ -216,7 +407,9 @@ class _NewHomePageState extends State<NewHomePage>
                             child: Text(
                               'Coming Soon',
                               style: TextStyle(
-                                  fontSize: 24, fontWeight: FontWeight.w700),
+                                  fontSize: context.responsive
+                                      .fontSize(24, min: 18, max: 27),
+                                  fontWeight: FontWeight.w700),
                             ),
                           ),
             // Navigation Bar and FAB
@@ -240,7 +433,8 @@ class _NewHomePageState extends State<NewHomePage>
             width: 64,
             height: 64,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(
+                  context.responsive.radius(12, min: 10, max: 13)),
               child: Image.asset(
                 'assets/icon/fuelfit_logo_square.png',
                 fit: BoxFit.cover,
@@ -252,7 +446,7 @@ class _NewHomePageState extends State<NewHomePage>
             child: Text(
               'FuelFit',
               style: TextStyle(
-                fontSize: 32,
+                fontSize: context.responsive.fontSize(32, min: 24, max: 36),
                 fontWeight: FontWeight.w900,
                 color: Theme.of(context).textTheme.bodyLarge?.color,
                 letterSpacing: -1.0,
@@ -262,10 +456,17 @@ class _NewHomePageState extends State<NewHomePage>
           Spacer(),
           // Streak counter
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: context.responsive.paddingSymmetric(
+                horizontal: 16,
+                vertical: 8,
+                minH: 12,
+                maxH: 18,
+                minV: 6,
+                maxV: 9),
             decoration: BoxDecoration(
               color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(
+                  context.responsive.radius(20, min: 18, max: 22)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.05),
@@ -276,12 +477,15 @@ class _NewHomePageState extends State<NewHomePage>
             ),
             child: Row(
               children: [
-                Text('🔥', style: TextStyle(fontSize: 20)),
+                Text('🔥',
+                    style: TextStyle(
+                        fontSize:
+                            context.responsive.fontSize(20, min: 15, max: 23))),
                 SizedBox(width: 4),
                 Text(
                   '$_streakDays',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                     fontWeight: FontWeight.w700,
                     color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
@@ -355,7 +559,7 @@ class _NewHomePageState extends State<NewHomePage>
           Text(
             dayName,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: context.responsive.fontSize(13, min: 9, max: 14),
               color: isToday
                   ? Theme.of(context).textTheme.bodyLarge?.color
                   : Theme.of(context)
@@ -366,17 +570,18 @@ class _NewHomePageState extends State<NewHomePage>
               fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
-          SizedBox(height: 8),
+          context.responsive.heightBox(8, min: 6, max: 9),
           Container(
             width: 64,
             height: 64,
-            padding: EdgeInsets.all(6),
+            padding: context.responsive.paddingAll(6, min: 4, max: 6),
             decoration: isToday
                 ? BoxDecoration(
                     color: Theme.of(context).brightness == Brightness.light
                         ? Colors.white
                         : Color(0xFF2C2C2E),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(
+                        context.responsive.radius(18, min: 16, max: 19)),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.08),
@@ -410,20 +615,16 @@ class _NewHomePageState extends State<NewHomePage>
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: isToday
-                                    ? (Theme.of(context).brightness ==
-                                            Brightness.dark
-                                        ? Color(0xFF69FF89)
-                                        : Color(0xFF1C1C1C))
+                                    ? Color(
+                                        0xFF69FF89) // Green for today (both modes)
                                     : (isFuture
                                         ? (Theme.of(context).brightness ==
                                                 Brightness.dark
                                             ? Colors.grey[600]!
                                             : Colors.grey[300]!)
                                         : (isLogged
-                                            ? (Theme.of(context).brightness ==
-                                                    Brightness.dark
-                                                ? Color(0xFF69FF89)
-                                                : Color(0xFF1C1C1C))
+                                            ? Color(
+                                                0xFF69FF89) // Green for logged days (both modes)
                                             : (Theme.of(context).brightness ==
                                                     Brightness.dark
                                                 ? Colors.grey[600]!
@@ -439,7 +640,8 @@ class _NewHomePageState extends State<NewHomePage>
                   child: Text(
                     '${day.day}',
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize:
+                          context.responsive.fontSize(22, min: 16, max: 25),
                       fontWeight: FontWeight.w700,
                       color: isToday
                           ? Theme.of(context).textTheme.bodyLarge?.color
@@ -465,262 +667,504 @@ class _NewHomePageState extends State<NewHomePage>
       double caloriesLeft, double supplied, double burned) {
     final total = caloriesLeft + supplied;
     final progress = total > 0 ? supplied / total : 0.0;
+    final r = context.responsive;
 
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16),
-      padding: EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Theme.of(context).brightness == Brightness.light
-            ? Colors.white
-            : Color(0xFF2A2D2A),
-        borderRadius: BorderRadius.circular(24),
+    return GestureDetector(
+      onTap: () {
+        showCalorieBreakdown(
+          context,
+          caloriesConsumed: supplied,
+          caloriesBurned: burned,
+          dailyGoal: total,
+        );
+      },
+      child: Container(
+        margin: EdgeInsets.symmetric(horizontal: 16),
+        padding: r.paddingAll(20, min: 16, max: 24),
+        decoration: BoxDecoration(
+          color: Theme.of(context).brightness == Brightness.light
+              ? Colors.white
+              : Color(0xFF2A2D2A),
+          borderRadius: BorderRadius.circular(r.radius(24, min: 22, max: 26)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 12,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            // Left side: Calorie number
+            Expanded(
+              flex: 2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${caloriesLeft.toInt()}',
+                      style: TextStyle(
+                        fontSize: r.fontSize(56, min: 42, max: 64),
+                        fontWeight: FontWeight.w900,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
+                        height: 1.0,
+                      ),
+                    ),
+                  ),
+                  r.heightBox(4, min: 2, max: 5),
+                  Text(
+                    'Calories left',
+                    style: TextStyle(
+                      fontSize: r.fontSize(14, min: 11, max: 16),
+                      color: Theme.of(context)
+                          .textTheme
+                          .bodyMedium
+                          ?.color
+                          ?.withOpacity(0.6),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            r.widthBox(16, min: 12, max: 20),
+            // Right side: Cut circle progress
+            SizedBox(
+              width: 120,
+              height: 120,
+              child: CustomPaint(
+                painter: CutCircleProgressPainter(
+                  progress: progress.clamp(0.0, 1.0),
+                  color: Color(0xFF69FF89),
+                  backgroundColor:
+                      Theme.of(context).brightness == Brightness.dark
+                          ? Colors.grey.withOpacity(0.3)
+                          : Colors.grey.withOpacity(0.2),
+                  cutPercentage: 0.25,
+                  strokeWidth: 10.0,
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${(progress * 100).toInt()}%',
+                        style: TextStyle(
+                          fontSize: r.fontSize(20, min: 16, max: 24),
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                        ),
+                      ),
+                      Text(
+                        'used',
+                        style: TextStyle(
+                          fontSize: r.fontSize(11, min: 9, max: 12),
+                          color: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.color
+                              ?.withOpacity(0.5),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+
+
+  Widget _buildNutritionSlide() {
+    final r = context.responsive;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Three nutrition cards in a row
           Row(
             children: [
-              // Large circular progress with number inside on the left
-              SizedBox(
-                width: 140,
-                height: 140,
-                child: CustomPaint(
-                  painter: CircularProgressPainter(
-                    progress: progress.clamp(0.0, 1.0),
-                    color: Color(0xFF69FF89),
+              Expanded(
+                child: _buildSmallMetricCard(
+                  emoji: '🧂',
+                  label: 'Sodium',
+                  value: '0',
+                  unit: 'mg',
+                  color: Color(0xFFBA68C8),
+                ),
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: _buildSmallMetricCard(
+                  emoji: '🥦',
+                  label: 'Fiber',
+                  value: '0',
+                  unit: 'g',
+                  color: Color(0xFF81C784),
+                ),
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: _buildSmallMetricCard(
+                  emoji: '🍬',
+                  label: 'Sugar',
+                  value: '0',
+                  unit: 'g',
+                  color: Color(0xFFFFB74D),
+                ),
+              ),
+            ],
+          ),
+          r.heightBox(16, min: 12, max: 18),
+          // Health Score card
+          Container(
+            width: double.infinity,
+            padding: r.paddingAll(20, min: 16, max: 24),
+            decoration: BoxDecoration(
+              color: isDark ? Color(0xFF2A2D2A) : Colors.white,
+              borderRadius:
+                  BorderRadius.circular(r.radius(20, min: 18, max: 22)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(isDark ? 0.2 : 0.06),
+                  blurRadius: 8,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Health Score',
+                      style: TextStyle(
+                        fontSize: r.fontSize(18, min: 14, max: 20),
+                        fontWeight: FontWeight.w700,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
+                      ),
+                    ),
+                    Text(
+                      'N/A',
+                      style: TextStyle(
+                        fontSize: r.fontSize(24, min: 20, max: 28),
+                        fontWeight: FontWeight.w900,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
+                      ),
+                    ),
+                  ],
+                ),
+                r.heightBox(8, min: 6, max: 10),
+                Container(
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                r.heightBox(12, min: 10, max: 14),
+                Text(
+                  'Track a few foods to generate your health score for today. Your score reflects nutritional content and how processed your meals are.',
+                  style: TextStyle(
+                    fontSize: r.fontSize(12, min: 10, max: 14),
+                    color: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.color
+                        ?.withOpacity(0.6),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHealthSlide() {
+    final r = context.responsive;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          // Apple Health connection card
+          Container(
+            width: double.infinity,
+            padding: r.paddingAll(20, min: 16, max: 24),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFFFF6B9D), Color(0xFFC06C84)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius:
+                  BorderRadius.circular(r.radius(20, min: 18, max: 22)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.15),
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '${caloriesLeft.toInt()}',
+                    child: Text('❤️',
                         style: TextStyle(
-                          fontSize: 48,
+                            fontSize: r.fontSize(24, min: 20, max: 28))),
+                  ),
+                ),
+                SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Connect Apple Health',
+                        style: TextStyle(
+                          fontSize: r.fontSize(16, min: 14, max: 18),
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      r.heightBox(4, min: 3, max: 5),
+                      Text(
+                        'to track your steps.',
+                        style: TextStyle(
+                          fontSize: r.fontSize(12, min: 10, max: 14),
+                          color: Colors.white.withOpacity(0.9),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          r.heightBox(16, min: 12, max: 18),
+          // Steps and Water cards
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: r.paddingAll(16, min: 12, max: 18),
+                  decoration: BoxDecoration(
+                    color: isDark ? Color(0xFF2A2D2A) : Colors.white,
+                    borderRadius:
+                        BorderRadius.circular(r.radius(20, min: 18, max: 22)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(isDark ? 0.2 : 0.06),
+                        blurRadius: 8,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Calories burned',
+                        style: TextStyle(
+                          fontSize: r.fontSize(12, min: 10, max: 14),
+                          color: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.color
+                              ?.withOpacity(0.6),
+                        ),
+                      ),
+                      r.heightBox(8, min: 6, max: 10),
+                      Text(
+                        '0 cal',
+                        style: TextStyle(
+                          fontSize: r.fontSize(20, min: 16, max: 24),
                           fontWeight: FontWeight.w900,
                           color: Theme.of(context).textTheme.bodyLarge?.color,
                         ),
                       ),
+                      r.heightBox(12, min: 10, max: 14),
+                      Row(
+                        children: [
+                          Text('🚶',
+                              style: TextStyle(
+                                  fontSize: r.fontSize(16, min: 14, max: 18))),
+                          SizedBox(width: 8),
+                          Text(
+                            'Steps\n0 cal',
+                            style: TextStyle(
+                              fontSize: r.fontSize(10, min: 8, max: 12),
+                              color: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.color
+                                  ?.withOpacity(0.6),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    showWaterLoggingSheet(
+                      context,
+                      currentIntake: _waterIntake,
+                      dailyGoal: _waterGoal,
+                      onLog: (amount) {
+                        setState(() {
+                          _waterIntake = (_waterIntake + amount).clamp(0, 1000);
+                        });
+                        _saveWaterIntake();
+                        Navigator.pop(context);
+                      },
+                    );
+                  },
+                  child: Container(
+                    padding: r.paddingAll(16, min: 12, max: 18),
+                    decoration: BoxDecoration(
+                      color: isDark ? Color(0xFF2A2D2A) : Colors.white,
+                      borderRadius:
+                          BorderRadius.circular(r.radius(20, min: 18, max: 22)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(isDark ? 0.2 : 0.06),
+                          blurRadius: 8,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text('💧',
+                                style: TextStyle(
+                                    fontSize:
+                                        r.fontSize(16, min: 14, max: 18))),
+                            SizedBox(width: 8),
+                            Text(
+                              'Water',
+                              style: TextStyle(
+                                fontSize: r.fontSize(12, min: 10, max: 14),
+                                color: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.color
+                                    ?.withOpacity(0.6),
+                              ),
+                            ),
+                          ],
+                        ),
+                        r.heightBox(8, min: 6, max: 10),
+                        Text(
+                          '${(_waterIntake / 8).toStringAsFixed(1)} fl oz (${(_waterIntake / 8).toStringAsFixed(0)} cups)',
+                          style: TextStyle(
+                            fontSize: r.fontSize(14, min: 12, max: 16),
+                            fontWeight: FontWeight.w700,
+                            color: Theme.of(context).textTheme.bodyLarge?.color,
+                          ),
+                        ),
+                        r.heightBox(8, min: 6, max: 10),
+                        Row(
+                          children: [
+                            Icon(Icons.remove_circle_outline,
+                                size: 24, color: Colors.grey),
+                            Spacer(),
+                            Icon(Icons.add_circle,
+                                size: 24, color: Colors.blue),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-              SizedBox(width: 32),
-              // Over and Calories for workout stacked on right
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Over',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.color
-                                ?.withOpacity(0.6),
-                          ),
-                        ),
-                        SizedBox(height: 2),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            '${supplied.toInt()}',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color:
-                                  Theme.of(context).textTheme.bodyLarge?.color,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 24),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Calories for\nworkout',
-                          maxLines: 2,
-                          style: TextStyle(
-                            fontSize: 11,
-                            height: 1.2,
-                            color: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.color
-                                ?.withOpacity(0.6),
-                          ),
-                        ),
-                        SizedBox(height: 2),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            '${burned.toInt()}',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color:
-                                  Theme.of(context).textTheme.bodyLarge?.color,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
             ],
-          ),
-          SizedBox(height: 12),
-          // Bottom: Calories left text - aligned under circle
-          Text(
-            'Calories left',
-            style: TextStyle(
-              fontSize: 16,
-              color: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.color
-                  ?.withOpacity(0.7),
-            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildMacrosSection(
-    double proteinIntake,
-    double proteinGoal,
-    double carbsIntake,
-    double carbsGoal,
-    double fatIntake,
-    double fatGoal,
-  ) {
-    return Column(
-      children: [
-        SizedBox(
-          height: 200,
-          child: PageView(
-            onPageChanged: (page) {
-              setState(() {
-                _currentPage = page;
-              });
-            },
-            children: [
-              _buildMacrosPage(proteinIntake, proteinGoal, carbsIntake,
-                  carbsGoal, fatIntake, fatGoal),
-              // Add more pages here if needed
-            ],
-          ),
-        ),
-        SizedBox(height: 16),
-        // Page dots
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(
-            1, // Number of pages
-            (index) => Container(
-              width: 8,
-              height: 8,
-              margin: EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                color: _currentPage == index
-                    ? Color(0xFF1C1C1C)
-                    : Colors.grey[300],
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMacrosPage(
-    double proteinIntake,
-    double proteinGoal,
-    double carbsIntake,
-    double carbsGoal,
-    double fatIntake,
-    double fatGoal,
-  ) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: _buildMacroCard('🍖', 'Protein left', proteinIntake,
-                proteinGoal, Color(0xFFE57373)),
-          ),
-          SizedBox(width: 12),
-          Expanded(
-            child: _buildMacroCard(
-                '🌾', 'Carbs left', carbsIntake, carbsGoal, Color(0xFFD4A373)),
-          ),
-          SizedBox(width: 12),
-          Expanded(
-            child: _buildMacroCard(
-                '💧', 'Fat left', fatIntake, fatGoal, Color(0xFF64B5F6)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMacroCard(
-      String emoji, String label, double intake, double goal, Color color) {
-    final left = (goal - intake).clamp(0, goal);
-    final progress = goal > 0 ? intake / goal : 0.0;
+  Widget _buildSmallMetricCard({
+    required String emoji,
+    required String label,
+    required String value,
+    required String unit,
+    required Color color,
+  }) {
+    final r = context.responsive;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: EdgeInsets.all(16),
+      padding: r.paddingAll(12, min: 10, max: 14),
       decoration: BoxDecoration(
-        color: Theme.of(context).brightness == Brightness.light
-            ? Colors.white
-            : Color(0xFF2A2D2A),
-        borderRadius: BorderRadius.circular(20),
+        color: isDark ? Color(0xFF2A2D2A) : Colors.white,
+        borderRadius: BorderRadius.circular(r.radius(20, min: 18, max: 22)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.2 : 0.06),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            '${left.toInt()}g',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              color: Theme.of(context).textTheme.bodyLarge?.color,
+            emoji,
+            style: TextStyle(fontSize: r.fontSize(24, min: 20, max: 28)),
+          ),
+          r.heightBox(8, min: 6, max: 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '$value$unit',
+              style: TextStyle(
+                fontSize: r.fontSize(16, min: 14, max: 18),
+                fontWeight: FontWeight.w900,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+              ),
             ),
           ),
-          SizedBox(height: 4),
+          r.heightBox(4, min: 3, max: 5),
           Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: r.fontSize(10, min: 8, max: 12),
               color: Theme.of(context)
                   .textTheme
                   .bodyMedium
                   ?.color
-                  ?.withOpacity(0.7),
-            ),
-          ),
-          SizedBox(height: 16),
-          SizedBox(
-            width: 80,
-            height: 80,
-            child: CustomPaint(
-              painter: CircularProgressPainter(
-                progress: progress.clamp(0.0, 1.0),
-                color: color,
-              ),
-              child: Center(
-                child: Text(emoji, style: TextStyle(fontSize: 32)),
-              ),
+                  ?.withOpacity(0.6),
             ),
           ),
         ],
@@ -737,36 +1181,142 @@ class _NewHomePageState extends State<NewHomePage>
           Text(
             'Recently uploaded',
             style: TextStyle(
-              fontSize: 24,
+              fontSize: context.responsive.fontSize(24, min: 18, max: 27),
               fontWeight: FontWeight.w900,
               color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
           ),
-          SizedBox(height: 16),
-          meals.isEmpty
-              ? _buildEmptyMealCard()
-              : Column(
-                  children: meals
+          context.responsive.heightBox(16, min: 12, max: 18),
+          // Show Supabase logged items if available, otherwise show Hive meals
+          _recentlyLoggedItems != null && _recentlyLoggedItems!.isNotEmpty
+              ? Column(
+                  children: _recentlyLoggedItems!
                       .take(3)
-                      .map((meal) => Padding(
+                      .map((item) => Padding(
                             padding: EdgeInsets.only(bottom: 12),
-                            child: _buildMealCard(meal),
+                            child: _buildLoggedItemCard(item),
                           ))
                       .toList(),
-                ),
+                )
+              : (meals.isEmpty
+                  ? _buildEmptyMealCard()
+                  : Column(
+                      children: meals
+                          .take(3)
+                          .map((meal) => Padding(
+                                padding: EdgeInsets.only(bottom: 12),
+                                child: _buildMealCard(meal),
+                              ))
+                          .toList(),
+                    )),
         ],
       ),
     );
   }
 
-  Widget _buildEmptyMealCard() {
+  Widget _buildLoggedItemCard(LoggedItemEntity item) {
+    final timeAgo = _getTimeAgo(item.loggedAt);
+
     return Container(
-      padding: EdgeInsets.all(24),
+      padding: context.responsive.paddingAll(16, min: 12, max: 18),
       decoration: BoxDecoration(
         color: Theme.of(context).brightness == Brightness.light
             ? Colors.white
             : Color(0xFF2A2D2A),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(
+            context.responsive.radius(16, min: 14, max: 17)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              color: item.isFood ? Color(0xFFFFF3E0) : Color(0xFFE3F2FD),
+              borderRadius: BorderRadius.circular(
+                  context.responsive.radius(12, min: 10, max: 13)),
+            ),
+            child: Center(
+              child: Text(
+                item.isFood ? '🍽️' : '💪',
+                style: TextStyle(
+                    fontSize:
+                        context.responsive.fontSize(28, min: 21, max: 32)),
+              ),
+            ),
+          ),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.itemName,
+                  style: TextStyle(
+                    fontSize: context.responsive.fontSize(16, min: 12, max: 18),
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                  ),
+                ),
+                context.responsive.heightBox(2, min: 1, max: 2),
+                Text(
+                  '$timeAgo • ${item.calories} cal',
+                  style: TextStyle(
+                    fontSize: context.responsive.fontSize(14, min: 10, max: 16),
+                    color: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.color
+                        ?.withOpacity(0.7),
+                  ),
+                ),
+                if (item.isFood) ...[
+                  context.responsive.heightBox(4, min: 3, max: 4),
+                  Text(
+                    '🍖 ${item.protein}g • 🌾 ${item.carbs}g • 💧 ${item.fats}g',
+                    style: TextStyle(
+                      fontSize:
+                          context.responsive.fontSize(12, min: 9, max: 13),
+                      color: Theme.of(context)
+                          .textTheme
+                          .bodyMedium
+                          ?.color
+                          ?.withOpacity(0.6),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _getTimeAgo(DateTime dateTime) {
+    final now = DateTime.now();
+    final difference = now.difference(dateTime);
+
+    if (difference.inMinutes < 1) {
+      return 'Just now';
+    } else if (difference.inMinutes < 60) {
+      return '${difference.inMinutes}m ago';
+    } else if (difference.inHours < 24) {
+      return '${difference.inHours}h ago';
+    } else {
+      return '${difference.inDays}d ago';
+    }
+  }
+
+  Widget _buildEmptyMealCard() {
+    return Container(
+      padding: context.responsive.paddingAll(24, min: 18, max: 27),
+      decoration: BoxDecoration(
+        color: Theme.of(context).brightness == Brightness.light
+            ? Colors.white
+            : Color(0xFF2A2D2A),
+        borderRadius: BorderRadius.circular(
+            context.responsive.radius(20, min: 18, max: 22)),
       ),
       child: Row(
         children: [
@@ -775,10 +1325,14 @@ class _NewHomePageState extends State<NewHomePage>
             height: 60,
             decoration: BoxDecoration(
               color: Colors.grey[100],
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(
+                  context.responsive.radius(12, min: 10, max: 13)),
             ),
             child: Center(
-              child: Text('🥗', style: TextStyle(fontSize: 32)),
+              child: Text('🥗',
+                  style: TextStyle(
+                      fontSize:
+                          context.responsive.fontSize(32, min: 24, max: 36))),
             ),
           ),
           SizedBox(width: 16),
@@ -786,7 +1340,7 @@ class _NewHomePageState extends State<NewHomePage>
             child: Text(
               'Tap + to add your first meal of the day',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                 color: Theme.of(context)
                     .textTheme
                     .bodyMedium
@@ -802,12 +1356,13 @@ class _NewHomePageState extends State<NewHomePage>
 
   Widget _buildMealCard(IntakeEntity meal) {
     return Container(
-      padding: EdgeInsets.all(16),
+      padding: context.responsive.paddingAll(16, min: 12, max: 18),
       decoration: BoxDecoration(
         color: Theme.of(context).brightness == Brightness.light
             ? Colors.white
             : Color(0xFF2A2D2A),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(
+            context.responsive.radius(16, min: 14, max: 17)),
       ),
       child: Row(
         children: [
@@ -816,11 +1371,14 @@ class _NewHomePageState extends State<NewHomePage>
             height: 50,
             decoration: BoxDecoration(
               color: Colors.grey[100],
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(
+                  context.responsive.radius(12, min: 10, max: 13)),
             ),
             child: Center(
               child: Text(_getMealEmoji(meal.type.name),
-                  style: TextStyle(fontSize: 28)),
+                  style: TextStyle(
+                      fontSize:
+                          context.responsive.fontSize(28, min: 21, max: 32))),
             ),
           ),
           SizedBox(width: 12),
@@ -831,16 +1389,16 @@ class _NewHomePageState extends State<NewHomePage>
                 Text(
                   meal.meal.name ?? 'Unknown meal',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                     fontWeight: FontWeight.w600,
                     color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
                 ),
-                SizedBox(height: 2),
+                context.responsive.heightBox(2, min: 1, max: 2),
                 Text(
                   '${_getMealTypeName(meal.type)} • ${meal.totalKcal.toInt()} cal',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                     color: Theme.of(context)
                         .textTheme
                         .bodyMedium
@@ -886,16 +1444,17 @@ class _NewHomePageState extends State<NewHomePage>
 
   Widget _buildBottomNavigation() {
     return Positioned(
-      left: 16,
-      right: 90,
-      bottom: 24,
+      left: context.responsive.spacing(32, min: 28, max: 36),
+      right: context.responsive.spacing(80, min: 76, max: 84),
+      bottom: context.responsive.spacing(24, min: 20, max: 28),
       child: Container(
-        height: 70,
+        height: context.responsive.spacing(50, min: 46, max: 54),
         decoration: BoxDecoration(
           color: Theme.of(context).brightness == Brightness.light
               ? Colors.white
               : Color(0xFF2C2C2E),
-          borderRadius: BorderRadius.circular(35),
+          borderRadius: BorderRadius.circular(
+              context.responsive.radius(25, min: 23, max: 27)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.15),
@@ -906,25 +1465,20 @@ class _NewHomePageState extends State<NewHomePage>
           ],
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: context.responsive.paddingSymmetric(
+              horizontal: 2, vertical: 6, minH: 2, maxH: 4, minV: 4, maxV: 8),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Flexible(child: _buildNavItem(Icons.home, 'Home', 0, null)),
-              Flexible(
-                  child: _buildNavItem(
-                      Icons.bar_chart_outlined, 'Progress', 1, null)),
-              Flexible(
-                  child:
-                      _buildNavItem(Icons.people_outline, 'Groups', 2, null)),
-              Flexible(
-                child: _buildNavItem(
-                  Icons.person_outline,
-                  'Profile',
-                  3,
-                  _buildProfileAvatar(),
-                ),
+              _buildNavItem(Icons.home, 'Home', 0, null),
+              _buildNavItem(Icons.bar_chart_outlined, 'Progress', 1, null),
+              _buildNavItem(Icons.people_outline, 'Groups', 2, null),
+              _buildNavItem(
+                Icons.person_outline,
+                'Profile',
+                3,
+                _buildProfileAvatar(),
               ),
             ],
           ),
@@ -935,11 +1489,11 @@ class _NewHomePageState extends State<NewHomePage>
 
   Widget _buildFloatingActionButton() {
     return Positioned(
-      right: 16,
-      bottom: 24,
+      right: context.responsive.spacing(20, min: 18, max: 22),
+      bottom: context.responsive.spacing(28, min: 24, max: 32),
       child: Container(
-        width: 70,
-        height: 70,
+        width: context.responsive.spacing(44, min: 40, max: 48),
+        height: context.responsive.spacing(44, min: 40, max: 48),
         decoration: BoxDecoration(
           color: Color(0xFF1C1C1C),
           shape: BoxShape.circle,
@@ -957,7 +1511,9 @@ class _NewHomePageState extends State<NewHomePage>
               : 0, // 45 degrees (1/8 turn) for X shape
           duration: Duration(milliseconds: 400),
           child: IconButton(
-            icon: Icon(Icons.add, color: Colors.white, size: 32),
+            icon: Icon(Icons.add,
+                color: Colors.white,
+                size: context.responsive.fontSize(22, min: 20, max: 24)),
             onPressed: () {
               if (_isActionSheetOpen) {
                 Navigator.pop(context);
@@ -976,8 +1532,8 @@ class _NewHomePageState extends State<NewHomePage>
       final initials = '${_firstName![0]}${_lastName![0]}'.toUpperCase();
 
       return Container(
-        width: 28,
-        height: 28,
+        width: 24,
+        height: 24,
         decoration: _avatarColor is LinearGradient
             ? BoxDecoration(
                 gradient: _avatarColor as LinearGradient,
@@ -992,7 +1548,7 @@ class _NewHomePageState extends State<NewHomePage>
             initials,
             style: TextStyle(
               color: Colors.white,
-              fontSize: 12,
+              fontSize: context.responsive.fontSize(10, min: 8, max: 11),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -1012,8 +1568,8 @@ class _NewHomePageState extends State<NewHomePage>
         duration: Duration(milliseconds: 250),
         curve: Curves.easeInOut,
         padding: EdgeInsets.symmetric(
-          horizontal: isActive ? 16 : 6,
-          vertical: 14,
+          horizontal: isActive ? 10 : 3,
+          vertical: 8,
         ),
         decoration: BoxDecoration(
           color: isActive
@@ -1021,7 +1577,8 @@ class _NewHomePageState extends State<NewHomePage>
                   ? Color(0xFFF0F0F0)
                   : Colors.white.withOpacity(0.15))
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(
+              context.responsive.radius(18, min: 16, max: 20)),
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -1039,19 +1596,19 @@ class _NewHomePageState extends State<NewHomePage>
                         : (Theme.of(context).brightness == Brightness.light
                             ? Color(0xFF9E9E9E)
                             : Colors.white.withOpacity(0.5)),
-                    size: 22,
+                    size: 20,
                   ),
               if (isActive) ...[
-                SizedBox(width: 6),
+                SizedBox(width: 4),
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: context.responsive.fontSize(11, min: 9, max: 12),
                     color: Theme.of(context).brightness == Brightness.light
                         ? Color(0xFF1C1C1C)
                         : Colors.white,
                     fontWeight: FontWeight.w600,
-                    letterSpacing: -0.4,
+                    letterSpacing: -0.5,
                   ),
                 ),
               ],
@@ -1080,12 +1637,19 @@ class _NewHomePageState extends State<NewHomePage>
   }
 
   Widget _buildActionSheet() {
+    final r = context.responsive;
     return Padding(
       padding: EdgeInsets.only(bottom: 110), // Position above FAB
       child: Container(
-        height: 270,
-        padding: EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        padding: r.paddingSymmetric(
+            horizontal: 24,
+            vertical: 16,
+            minH: 20,
+            maxH: 27,
+            minV: 12,
+            maxV: 18),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Row(
@@ -1118,16 +1682,16 @@ class _NewHomePageState extends State<NewHomePage>
                 ),
               ],
             ),
-            SizedBox(height: 16),
+            SizedBox(height: r.spacing(16, min: 12, max: 18)),
             Row(
               children: [
                 Expanded(
                   child: _buildActionCard(
                     Icons.search,
                     'Food Database',
-                    () {
+                    () async {
                       Navigator.pop(context);
-                      Navigator.push(
+                      final result = await Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const AddMealScreen(),
@@ -1139,6 +1703,12 @@ class _NewHomePageState extends State<NewHomePage>
                           ),
                         ),
                       );
+                      // Reload recently logged items if food was logged
+                      if (result == true) {
+                        _loadRecentlyLoggedItems();
+                        // Trigger rebuild to update calorie counts
+                        setState(() {});
+                      }
                     },
                   ),
                 ),
@@ -1178,13 +1748,14 @@ class _NewHomePageState extends State<NewHomePage>
 
   Widget _buildActionCard(IconData icon, String label, VoidCallback onTap) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final r = context.responsive;
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 110,
+        height: r.spacing(110, min: 100, max: 115),
         decoration: BoxDecoration(
           color: isDark ? Color(0xFF2A2D2A) : Colors.white,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(r.radius(28, min: 26, max: 30)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(isDark ? 0.2 : 0.06),
@@ -1194,22 +1765,27 @@ class _NewHomePageState extends State<NewHomePage>
           ],
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               icon,
-              size: 36,
+              size: r.iconSize(36, min: 32, max: 38),
               color: isDark ? Color(0xFFE2E3DD) : Color(0xFF1C1C1C),
             ),
-            SizedBox(height: 10),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: isDark ? Color(0xFFE2E3DD) : Color(0xFF1C1C1C),
-                letterSpacing: -0.2,
+            SizedBox(height: r.spacing(10, min: 7, max: 11)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: r.fontSize(14, min: 10, max: 16),
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? Color(0xFFE2E3DD) : Color(0xFF1C1C1C),
+                  letterSpacing: -0.2,
+                ),
+                maxLines: 1,
               ),
             ),
           ],

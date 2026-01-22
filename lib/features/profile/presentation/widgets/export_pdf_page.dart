@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/pdf_date_range_page.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class ExportPDFPage extends StatelessWidget {
   const ExportPDFPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
         isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFFFF9F0);
@@ -38,7 +41,7 @@ class ExportPDFPage extends StatelessWidget {
             child: Text(
               'Export PDF',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                 fontWeight: FontWeight.w800,
                 color: textColor,
               ),
@@ -49,11 +52,11 @@ class ExportPDFPage extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: context.responsive.paddingAll(24, min: 18, max: 27),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              SizedBox(height: 32),
+              context.responsive.heightBox(32, min: 28, max: 36),
 
               // PDF Illustration
               Container(
@@ -71,29 +74,29 @@ class ExportPDFPage extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(height: 40),
+              context.responsive.heightBox(40, min: 36, max: 44),
 
               Text(
                 'Get your PDF\nSummary Report',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 32,
+                  fontSize: context.responsive.fontSize(32, min: 24, max: 36),
                   fontWeight: FontWeight.w800,
                   color: textColor,
                   height: 1.2,
                 ),
               ),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
 
               Text(
                 'Here\'s what you\'ll get in your\nsummary report:',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                   color: subtitleColor,
                 ),
               ),
-              SizedBox(height: 32),
+              context.responsive.heightBox(32, min: 28, max: 36),
 
               _buildFeatureItem(
                 context,
@@ -101,7 +104,7 @@ class ExportPDFPage extends StatelessWidget {
                 'Meal history',
                 'All logged meals and nutrition details',
               ),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
 
               _buildFeatureItem(
                 context,
@@ -109,7 +112,7 @@ class ExportPDFPage extends StatelessWidget {
                 'Exercise history',
                 'Logged workouts and activity sessions',
               ),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
 
               _buildFeatureItem(
                 context,
@@ -117,7 +120,7 @@ class ExportPDFPage extends StatelessWidget {
                 'Weight progress',
                 'Weekly trend of recorded weight changes',
               ),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
 
               _buildFeatureItem(
                 context,
@@ -126,7 +129,7 @@ class ExportPDFPage extends StatelessWidget {
                 'Historical breakdown of calories\nand macros',
               ),
 
-              SizedBox(height: 40),
+              context.responsive.heightBox(40, min: 36, max: 44),
 
               SizedBox(
                 width: double.infinity,
@@ -145,20 +148,20 @@ class ExportPDFPage extends StatelessWidget {
                     foregroundColor: isDark ? Colors.black : Colors.white,
                     padding: EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(context.responsive.radius(28, min: 26, max: 30)),
                     ),
                     elevation: 0,
                   ),
                   child: Text(
                     'Next',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
             ],
           ),
         ),
@@ -183,16 +186,16 @@ class ExportPDFPage extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                   fontWeight: FontWeight.w700,
                   color: textColor,
                 ),
               ),
-              SizedBox(height: 4),
+              context.responsive.heightBox(4, min: 3, max: 4),
               Text(
                 subtitle,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                   color: subtitleColor,
                 ),
               ),

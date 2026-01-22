@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class OnboardingGeneratePlanPage extends StatelessWidget {
   final VoidCallback onContinue;
@@ -10,6 +11,8 @@ class OnboardingGeneratePlanPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Column(
@@ -41,13 +44,13 @@ class OnboardingGeneratePlanPage extends StatelessWidget {
                 child: Center(
                   child: Text(
                     '🤞❤️',
-                    style: TextStyle(fontSize: 80),
+                    style: TextStyle(fontSize: context.responsive.fontSize(80, min: 68, max: 88)),
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 48),
+          context.responsive.heightBox(48, min: 44, max: 52),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -60,19 +63,19 @@ class OnboardingGeneratePlanPage extends StatelessWidget {
               Text(
                 'All done!',
                 style: TextStyle(
-                  fontSize: 24,
+                  fontSize: context.responsive.fontSize(24, min: 18, max: 27),
                   fontWeight: FontWeight.w700,
                   color: Color(0xFF1C1C1C),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          context.responsive.heightBox(24, min: 20, max: 27),
           Text(
             'Time to generate\nyour custom plan!',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 42,
+              fontSize: context.responsive.fontSize(42, min: 31, max: 48),
               fontWeight: FontWeight.w900,
               color: Color(0xFF1C1C1C),
               height: 1.1,

@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/features/daily_tracking/data/daily_tracking_data_source.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class WorkoutSummaryPage extends StatefulWidget {
   final int caloriesBurned;
   final String workoutType;
+  final String? intensity;
+  final int? durationMinutes;
 
   const WorkoutSummaryPage({
     super.key,
     required this.caloriesBurned,
     required this.workoutType,
+    this.intensity,
+    this.durationMinutes,
   });
 
   @override
@@ -17,6 +24,8 @@ class WorkoutSummaryPage extends StatefulWidget {
 class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
   late int _caloriesBurned;
   final TextEditingController _caloriesController = TextEditingController();
+  final _dailyTrackingDataSource = locator<DailyTrackingDataSource>();
+  bool _isLogging = false;
 
   @override
   void initState() {
@@ -31,18 +40,60 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
     super.dispose();
   }
 
+  Future<void> _logWorkout() async {
+    setState(() {
+      _isLogging = true;
+    });
+
+    try {
+      await _dailyTrackingDataSource.logWorkout(
+        itemName: widget.workoutType,
+        calories: _caloriesBurned,
+        intensity: widget.intensity ?? 'Medium',
+        durationMinutes: widget.durationMinutes ?? 30,
+      );
+
+      if (mounted) {
+        // Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${widget.workoutType} logged successfully!'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+
+        // Navigate back to home and close all exercise screens
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error logging workout: $e'),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 3),
+          ),
+        );
+        setState(() {
+          _isLogging = false;
+        });
+      }
+    }
+  }
+
   void _editCalories() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(context.responsive.radius(20, min: 18, max: 22)),
         ),
         title: Text(
           'Edit Calories',
           style: TextStyle(
-            fontSize: 20,
+            fontSize: context.responsive.fontSize(20, min: 15, max: 23),
             fontWeight: FontWeight.w700,
             color: Color(0xFF1C1C1C),
           ),
@@ -52,32 +103,32 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
           keyboardType: TextInputType.number,
           autofocus: true,
           style: TextStyle(
-            fontSize: 24,
+            fontSize: context.responsive.fontSize(24, min: 18, max: 27),
             fontWeight: FontWeight.w600,
           ),
           decoration: InputDecoration(
             suffix: Text(
               'cals',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                 color: Colors.grey[600],
               ),
             ),
             filled: true,
             fillColor: Color(0xFFF5F5F5),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
               borderSide: BorderSide(color: Color(0xFF1C1C1C), width: 2),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
               borderSide: BorderSide(color: Color(0xFF1C1C1C), width: 2),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
               borderSide: BorderSide(color: Color(0xFF1C1C1C), width: 2),
             ),
-            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            contentPadding: context.responsive.paddingSymmetric(horizontal: 16, vertical: 16, minH: 12, maxH: 18, minV: 12, maxV: 18),
           ),
         ),
         actions: [
@@ -87,7 +138,7 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
               'Cancel',
               style: TextStyle(
                 color: Colors.grey[600],
-                fontSize: 16,
+                fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -103,15 +154,15 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: Color(0xFF1C1C1C),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
               ),
-              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              padding: context.responsive.paddingSymmetric(horizontal: 24, vertical: 12, minH: 20, maxH: 27, minV: 9, maxV: 13),
             ),
             child: Text(
               'Save',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 16,
+                fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -123,6 +174,8 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Scaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.light
           ? Color(0xFFFFF9F0)
@@ -153,7 +206,7 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
         title: Text(
           'Burned Calories',
           style: TextStyle(
-            fontSize: 18,
+            fontSize: context.responsive.fontSize(18, min: 13, max: 20),
             fontWeight: FontWeight.w600,
             color: Theme.of(context).textTheme.bodyLarge?.color,
           ),
@@ -201,23 +254,23 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
                         ],
                       ),
                     ),
-                    SizedBox(height: 48),
+                    context.responsive.heightBox(48, min: 44, max: 52),
                     Text(
                       'Your workout burned',
                       style: TextStyle(
-                        fontSize: 28,
+                        fontSize: context.responsive.fontSize(28, min: 21, max: 32),
                         fontWeight: FontWeight.w700,
                         color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
                     ),
-                    SizedBox(height: 16),
+                    context.responsive.heightBox(16, min: 12, max: 18),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
                           '$_caloriesBurned Cals',
                           style: TextStyle(
-                            fontSize: 48,
+                            fontSize: context.responsive.fontSize(48, min: 36, max: 55),
                             fontWeight: FontWeight.w900,
                             color: Theme.of(context).textTheme.bodyLarge?.color,
                           ),
@@ -238,29 +291,37 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.all(24),
+              padding: context.responsive.paddingAll(24, min: 18, max: 27),
               child: SizedBox(
                 width: double.infinity,
                 height: 60,
                 child: ElevatedButton(
-                  onPressed: () {
-                    // Navigate back to home and close all exercise screens
-                    Navigator.of(context).popUntil((route) => route.isFirst);
-                  },
+                  onPressed: _isLogging ? null : _logWorkout,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color(0xFF1C1C1C),
+                    disabledBackgroundColor: Colors.grey,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
+                      borderRadius: BorderRadius.circular(context.responsive.radius(30, min: 28, max: 32)),
                     ),
                   ),
-                  child: Text(
-                    'Log',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
+                  child: _isLogging
+                      ? SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : Text(
+                          'Log',
+                          style: TextStyle(
+                            fontSize: context.responsive.fontSize(18, min: 13, max: 20),
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
                 ),
               ),
             ),

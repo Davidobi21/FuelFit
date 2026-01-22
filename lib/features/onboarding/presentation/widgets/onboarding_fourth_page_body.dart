@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/features/onboarding/domain/entity/user_goal_selection_entity.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class OnboardingFourthPageBody extends StatefulWidget {
   final Function(bool active, UserGoalSelectionEntity? selectedGoal)
@@ -20,6 +21,8 @@ class _OnboardingFourthPageBodyState extends State<OnboardingFourthPageBody> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return SizedBox(
       width: double.infinity,
       child: Column(

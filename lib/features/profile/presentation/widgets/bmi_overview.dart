@@ -3,6 +3,7 @@ import 'package:opennutritracker/core/domain/entity/user_bmi_entity.dart';
 import 'package:opennutritracker/core/presentation/widgets/info_dialog.dart';
 import 'package:opennutritracker/core/utils/extensions.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class BMIOverview extends StatelessWidget {
   final double bmiValue;
@@ -13,6 +14,8 @@ class BMIOverview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Column(
       children: [
         Container(

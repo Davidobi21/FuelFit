@@ -57,6 +57,17 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Camera permission is required for barcode scanning.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-    <string>Used for exporting data.</string>
+	   <string>Used for exporting data.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.opennutritracker.ont.opennutritracker</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

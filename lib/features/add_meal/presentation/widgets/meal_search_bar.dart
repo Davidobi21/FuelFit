@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/utils/custom_icons.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class MealSearchBar extends StatelessWidget {
   final ValueNotifier<String> searchStringListener;
@@ -17,10 +18,12 @@ class MealSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
       ),
       child: TextField(
         controller: _searchTextController,
@@ -33,7 +36,7 @@ class MealSearchBar extends StatelessWidget {
           hintText: 'Describe what you ate',
           hintStyle: TextStyle(
             color: Colors.grey[500],
-            fontSize: 16,
+            fontSize: context.responsive.fontSize(16, min: 12, max: 18),
             fontWeight: FontWeight.w400,
           ),
           prefixIcon: Icon(
@@ -45,7 +48,7 @@ class MealSearchBar extends StatelessWidget {
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          contentPadding: context.responsive.paddingSymmetric(horizontal: 16, vertical: 16, minH: 12, maxH: 18, minV: 12, maxV: 18),
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class OnboardingWeightLossSpeedPage extends StatefulWidget {
   final double desiredWeightLoss;
@@ -52,6 +53,8 @@ class _OnboardingWeightLossSpeedPageState
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final unit = widget.isImperial ? 'lbs' : 'kg';
     final months = _getMonthsToGoal();
     final calories = _getDailyCalories();
@@ -67,50 +70,50 @@ class _OnboardingWeightLossSpeedPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 80),
+          context.responsive.heightBox(80, min: 76, max: 84),
           Text(
             titleText,
             style: TextStyle(
-              fontSize: 48,
+              fontSize: context.responsive.fontSize(48, min: 36, max: 55),
               fontWeight: FontWeight.w900,
               color: Color(0xFF1C1C1C),
               height: 1.1,
               letterSpacing: -1.0,
             ),
           ),
-          const SizedBox(height: 32),
+          context.responsive.heightBox(32, min: 28, max: 36),
           Center(
             child: Column(
               children: [
                 Text(
                   speedLabel,
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                     color: Colors.grey[600],
                   ),
                 ),
-                const SizedBox(height: 16),
+                context.responsive.heightBox(16, min: 12, max: 18),
                 Text(
                   '${_lossPerWeek.toStringAsFixed(1)} $unit',
                   style: TextStyle(
-                    fontSize: 48,
+                    fontSize: context.responsive.fontSize(48, min: 36, max: 55),
                     fontWeight: FontWeight.w900,
                     color: Color(0xFF1C1C1C),
                   ),
                 ),
-                const SizedBox(height: 32),
+                context.responsive.heightBox(32, min: 28, max: 36),
                 // Speed icons
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     Column(
                       children: [
-                        Text('🦥', style: TextStyle(fontSize: 40)),
-                        SizedBox(height: 8),
+                        Text('🦥', style: TextStyle(fontSize: context.responsive.fontSize(40, min: 30, max: 46))),
+                        context.responsive.heightBox(8, min: 6, max: 9),
                         Text(
                           'Slow',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -118,12 +121,12 @@ class _OnboardingWeightLossSpeedPageState
                     ),
                     Column(
                       children: [
-                        Text('🐇', style: TextStyle(fontSize: 40)),
-                        SizedBox(height: 8),
+                        Text('🐇', style: TextStyle(fontSize: context.responsive.fontSize(40, min: 30, max: 46))),
+                        context.responsive.heightBox(8, min: 6, max: 9),
                         Text(
                           'Recommend...',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                             fontWeight: FontWeight.w600,
                             color: Color(0xFFD4A373),
                           ),
@@ -132,12 +135,12 @@ class _OnboardingWeightLossSpeedPageState
                     ),
                     Column(
                       children: [
-                        Text('🐆', style: TextStyle(fontSize: 40)),
-                        SizedBox(height: 8),
+                        Text('🐆', style: TextStyle(fontSize: context.responsive.fontSize(40, min: 30, max: 46))),
+                        context.responsive.heightBox(8, min: 6, max: 9),
                         Text(
                           'Fast',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -145,7 +148,7 @@ class _OnboardingWeightLossSpeedPageState
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                context.responsive.heightBox(16, min: 12, max: 18),
                 // Slider
                 Slider(
                   value: _lossPerWeek,
@@ -161,13 +164,13 @@ class _OnboardingWeightLossSpeedPageState
                     });
                   },
                 ),
-                const SizedBox(height: 32),
+                context.responsive.heightBox(32, min: 28, max: 36),
                 // Goal timeline info
                 Container(
-                  padding: EdgeInsets.all(20),
+                  padding: context.responsive.paddingAll(20, min: 15, max: 23),
                   decoration: BoxDecoration(
                     color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,7 +178,7 @@ class _OnboardingWeightLossSpeedPageState
                       RichText(
                         text: TextSpan(
                           style: TextStyle(
-                            fontSize: 18,
+                            fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                             color: Color(0xFF1C1C1C),
                           ),
                           children: [
@@ -190,19 +193,19 @@ class _OnboardingWeightLossSpeedPageState
                           ],
                         ),
                       ),
-                      SizedBox(height: 12),
+                      context.responsive.heightBox(12, min: 9, max: 13),
                       Text(
                         'This is the most balanced pace, motivating and ideal for most users.',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                           color: Colors.grey[600],
                         ),
                       ),
-                      SizedBox(height: 8),
+                      context.responsive.heightBox(8, min: 6, max: 9),
                       Text(
                         'Daily calorie goal: ${calories} cal',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                           color: Colors.grey[600],
                         ),
                       ),

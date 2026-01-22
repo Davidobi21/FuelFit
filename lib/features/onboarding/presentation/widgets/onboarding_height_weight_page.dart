@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class OnboardingHeightWeightPage extends StatefulWidget {
   final Function(bool active, double? selectedHeight, double? selectedWeight,
@@ -53,39 +54,41 @@ class _OnboardingHeightWeightPageState
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 80),
+          context.responsive.heightBox(80, min: 76, max: 84),
           Text(
             'Height & weight',
             style: TextStyle(
-              fontSize: 48,
+              fontSize: context.responsive.fontSize(48, min: 36, max: 55),
               fontWeight: FontWeight.w900,
               color: Color(0xFF1C1C1C),
               height: 1.1,
               letterSpacing: -1.0,
             ),
           ),
-          const SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           Text(
             'This will be used to calibrate your custom plan.',
             style: TextStyle(
-              fontSize: 16,
+              fontSize: context.responsive.fontSize(16, min: 12, max: 18),
               color: Colors.grey[600],
               height: 1.5,
             ),
           ),
-          const SizedBox(height: 48),
+          context.responsive.heightBox(48, min: 44, max: 52),
           // Toggle between Imperial and Metric
           Center(
             child: Container(
               decoration: BoxDecoration(
                 color: Color(0xFF1C1C1C),
-                borderRadius: BorderRadius.circular(25),
+                borderRadius: BorderRadius.circular(context.responsive.radius(25, min: 23, max: 27)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -96,7 +99,7 @@ class _OnboardingHeightWeightPageState
               ),
             ),
           ),
-          const SizedBox(height: 32),
+          context.responsive.heightBox(32, min: 28, max: 36),
           // Height and Weight pickers
           Row(
             children: [
@@ -106,12 +109,12 @@ class _OnboardingHeightWeightPageState
                     Text(
                       'Height',
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF1C1C1C),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    context.responsive.heightBox(16, min: 12, max: 18),
                     SizedBox(
                       height: 200,
                       child: _isMetric
@@ -128,12 +131,12 @@ class _OnboardingHeightWeightPageState
                     Text(
                       'Weight',
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF1C1C1C),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    context.responsive.heightBox(16, min: 12, max: 18),
                     SizedBox(
                       height: 200,
                       child:
@@ -144,7 +147,7 @@ class _OnboardingHeightWeightPageState
               ),
             ],
           ),
-          const SizedBox(height: 32),
+          context.responsive.heightBox(32, min: 28, max: 36),
         ],
       ),
     );
@@ -159,15 +162,15 @@ class _OnboardingHeightWeightPageState
         });
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+        padding: context.responsive.paddingSymmetric(horizontal: 32, vertical: 8, minH: 28, maxH: 36, minV: 6, maxV: 9),
         decoration: BoxDecoration(
           color: isSelected ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(25),
+          borderRadius: BorderRadius.circular(context.responsive.radius(25, min: 23, max: 27)),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 16,
+            fontSize: context.responsive.fontSize(16, min: 12, max: 18),
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
             color: isSelected ? Color(0xFF1C1C1C) : Colors.grey[400],
           ),
@@ -195,7 +198,7 @@ class _OnboardingHeightWeightPageState
               (index) => Center(
                 child: Text(
                   '${index + 1} ft',
-                  style: TextStyle(fontSize: 20),
+                  style: TextStyle(fontSize: context.responsive.fontSize(20, min: 15, max: 23)),
                 ),
               ),
             ),
@@ -217,7 +220,7 @@ class _OnboardingHeightWeightPageState
               (index) => Center(
                 child: Text(
                   '$index in',
-                  style: TextStyle(fontSize: 20),
+                  style: TextStyle(fontSize: context.responsive.fontSize(20, min: 15, max: 23)),
                 ),
               ),
             ),
@@ -243,7 +246,7 @@ class _OnboardingHeightWeightPageState
         (index) => Center(
           child: Text(
             '${index + 100} cm',
-            style: TextStyle(fontSize: 20),
+            style: TextStyle(fontSize: context.responsive.fontSize(20, min: 15, max: 23)),
           ),
         ),
       ),
@@ -266,7 +269,7 @@ class _OnboardingHeightWeightPageState
         (index) => Center(
           child: Text(
             '${index + 50} lb',
-            style: TextStyle(fontSize: 20),
+            style: TextStyle(fontSize: context.responsive.fontSize(20, min: 15, max: 23)),
           ),
         ),
       ),
@@ -289,7 +292,7 @@ class _OnboardingHeightWeightPageState
         (index) => Center(
           child: Text(
             '${index + 30} kg',
-            style: TextStyle(fontSize: 20),
+            style: TextStyle(fontSize: context.responsive.fontSize(20, min: 15, max: 23)),
           ),
         ),
       ),

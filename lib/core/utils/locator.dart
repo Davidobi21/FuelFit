@@ -6,6 +6,9 @@ import 'package:opennutritracker/core/data/data_source/physical_activity_data_so
 import 'package:opennutritracker/core/data/data_source/tracked_day_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/user_activity_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/user_data_source.dart';
+import 'package:opennutritracker/features/nigerian_foods/data/nigerian_foods_data_source.dart';
+import 'package:opennutritracker/features/daily_tracking/data/daily_tracking_data_source.dart';
+import 'package:opennutritracker/features/water_tracking/data/water_tracking_data_source.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/data/repository/intake_repository.dart';
 import 'package:opennutritracker/core/data/repository/physical_activity_repository.dart';
@@ -70,7 +73,12 @@ Future<void> initLocator() async {
 
   // Backend
   await Supabase.initialize(
-      url: Env.supabaseProjectUrl, anonKey: Env.supabaseProjectAnonKey);
+    url: Env.supabaseProjectUrl,
+    anonKey: Env.supabaseProjectAnonKey,
+    authOptions: const FlutterAuthClientOptions(
+      authFlowType: AuthFlowType.pkce, // Use PKCE flow for better security
+    ),
+  );
   locator.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);
 
   // Cache manager
@@ -187,6 +195,12 @@ Future<void> initLocator() async {
   locator.registerLazySingleton<SpFdcDataSource>(() => SpFdcDataSource());
   locator.registerLazySingleton(
       () => TrackedDayDataSource(hiveDBProvider.trackedDayBox));
+  locator.registerLazySingleton<NigerianFoodsDataSource>(
+      () => NigerianFoodsDataSource(locator()));
+  locator.registerLazySingleton<DailyTrackingDataSource>(
+      () => DailyTrackingDataSource(locator()));
+  locator.registerLazySingleton<WaterTrackingDataSource>(
+      () => WaterTrackingDataSource(locator()));
 
   await _initializeConfig(locator());
 }

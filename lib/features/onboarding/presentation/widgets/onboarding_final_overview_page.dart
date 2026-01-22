@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 import 'dart:math' as math;
 
 class OnboardingFinalOverviewPage extends StatefulWidget {
@@ -40,12 +41,14 @@ class _OnboardingFinalOverviewPageState
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24.0),
         child: Column(
           children: [
-            const SizedBox(height: 60),
+            context.responsive.heightBox(60, min: 56, max: 64),
             // Checkmark icon
             Container(
               width: 64,
@@ -60,39 +63,39 @@ class _OnboardingFinalOverviewPageState
                 size: 40,
               ),
             ),
-            const SizedBox(height: 24),
+            context.responsive.heightBox(24, min: 20, max: 27),
             // Title
             Text(
               'Congratulations\nyour custom plan\nis ready!',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 42,
+                fontSize: context.responsive.fontSize(42, min: 31, max: 48),
                 fontWeight: FontWeight.w900,
                 color: Color(0xFF1C1C1C),
                 height: 1.1,
                 letterSpacing: -1.0,
               ),
             ),
-            const SizedBox(height: 48),
+            context.responsive.heightBox(48, min: 44, max: 52),
             // Goal section
             Text(
               'You should lose:',
               style: TextStyle(
-                fontSize: 24,
+                fontSize: context.responsive.fontSize(24, min: 18, max: 27),
                 fontWeight: FontWeight.w700,
                 color: Color(0xFF1C1C1C),
               ),
             ),
-            const SizedBox(height: 16),
+            context.responsive.heightBox(16, min: 12, max: 18),
             Text(
               widget.goalStatement,
               style: TextStyle(
-                fontSize: 20,
+                fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                 fontWeight: FontWeight.w600,
                 color: Color(0xFF1C1C1C),
               ),
             ),
-            const SizedBox(height: 48),
+            context.responsive.heightBox(48, min: 44, max: 52),
             // Daily recommendation header
             Align(
               alignment: Alignment.centerLeft,
@@ -102,23 +105,23 @@ class _OnboardingFinalOverviewPageState
                   Text(
                     'Daily recommendation',
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: context.responsive.fontSize(24, min: 18, max: 27),
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF1C1C1C),
                     ),
                   ),
-                  SizedBox(height: 8),
+                  context.responsive.heightBox(8, min: 6, max: 9),
                   Text(
                     'You can edit this anytime',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                       color: Colors.grey[600],
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 32),
+            context.responsive.heightBox(32, min: 28, max: 36),
             // Macro circles grid
             Row(
               children: [
@@ -145,7 +148,7 @@ class _OnboardingFinalOverviewPageState
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            context.responsive.heightBox(24, min: 20, max: 27),
             Row(
               children: [
                 Expanded(
@@ -171,7 +174,7 @@ class _OnboardingFinalOverviewPageState
                 ),
               ],
             ),
-            const SizedBox(height: 32),
+            context.responsive.heightBox(32, min: 28, max: 36),
           ],
         ),
       ),
@@ -240,19 +243,19 @@ class _OnboardingFinalOverviewPageState
       children: [
         Row(
           children: [
-            Text(emoji, style: TextStyle(fontSize: 20)),
+            Text(emoji, style: TextStyle(fontSize: context.responsive.fontSize(20, min: 15, max: 23))),
             SizedBox(width: 8),
             Text(
               label,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                 fontWeight: FontWeight.w600,
                 color: Color(0xFF1C1C1C),
               ),
             ),
           ],
         ),
-        SizedBox(height: 16),
+        context.responsive.heightBox(16, min: 12, max: 18),
         Stack(
           alignment: Alignment.center,
           children: [
@@ -269,7 +272,7 @@ class _OnboardingFinalOverviewPageState
             Text(
               value,
               style: TextStyle(
-                fontSize: 24,
+                fontSize: context.responsive.fontSize(24, min: 18, max: 27),
                 fontWeight: FontWeight.w700,
                 color: Color(0xFF1C1C1C),
               ),

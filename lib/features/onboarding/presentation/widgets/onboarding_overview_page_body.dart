@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class OnboardingOverviewPageBody extends StatelessWidget {
   final String calorieGoalDayString;
@@ -20,6 +21,8 @@ class OnboardingOverviewPageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return SizedBox(
       width: double.infinity,
       child: Column(

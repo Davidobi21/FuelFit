@@ -4,6 +4,7 @@ import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/utils/theme_mode_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:provider/provider.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class PreferencesPage extends StatefulWidget {
   const PreferencesPage({super.key});
@@ -75,6 +76,8 @@ class _PreferencesPageState extends State<PreferencesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
         isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFFFF9F0);
@@ -101,7 +104,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
             child: Text(
               'Preferences',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                 fontWeight: FontWeight.w800,
                 color: textColor,
               ),
@@ -115,10 +118,10 @@ class _PreferencesPageState extends State<PreferencesPage> {
         children: [
           // Appearance Section
           Container(
-            padding: EdgeInsets.all(20),
+            padding: context.responsive.paddingAll(20, min: 15, max: 23),
             decoration: BoxDecoration(
               color: cardColor,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,20 +129,20 @@ class _PreferencesPageState extends State<PreferencesPage> {
                 Text(
                   'Appearance',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                     fontWeight: FontWeight.w600,
                     color: textColor,
                   ),
                 ),
-                SizedBox(height: 8),
+                context.responsive.heightBox(8, min: 6, max: 9),
                 Text(
                   'Choose light, dark, or system appearance',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                     color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                   ),
                 ),
-                SizedBox(height: 16),
+                context.responsive.heightBox(16, min: 12, max: 18),
                 Row(
                   children: [
                     Expanded(
@@ -161,13 +164,13 @@ class _PreferencesPageState extends State<PreferencesPage> {
               ],
             ),
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
 
           // Settings Section
           Container(
             decoration: BoxDecoration(
               color: cardColor,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
             ),
             child: Column(
               children: [
@@ -227,14 +230,14 @@ class _PreferencesPageState extends State<PreferencesPage> {
     return GestureDetector(
       onTap: () => _saveThemePreference(value),
       child: Container(
-        padding: EdgeInsets.all(16),
+        padding: context.responsive.paddingAll(16, min: 12, max: 18),
         decoration: BoxDecoration(
           color: bgColor,
           border: Border.all(
             color: borderColor,
             width: isSelected ? 2 : 1,
           ),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
         ),
         child: Column(
           children: [
@@ -243,11 +246,11 @@ class _PreferencesPageState extends State<PreferencesPage> {
               size: 32,
               color: isSelected ? selectedColor : unselectedColor,
             ),
-            SizedBox(height: 8),
+            context.responsive.heightBox(8, min: 6, max: 9),
             Text(
               label,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 color: isSelected ? selectedColor : unselectedColor,
               ),
@@ -263,7 +266,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
       {bool isLast = false}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      padding: context.responsive.paddingSymmetric(horizontal: 20, vertical: 16, minH: 16, maxH: 23, minV: 12, maxV: 18),
       child: Row(
         children: [
           Expanded(
@@ -273,16 +276,16 @@ class _PreferencesPageState extends State<PreferencesPage> {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                     fontWeight: FontWeight.w600,
                     color: isDark ? Color(0xFFE2E3DD) : Colors.black,
                   ),
                 ),
-                SizedBox(height: 4),
+                context.responsive.heightBox(4, min: 3, max: 4),
                 Text(
                   subtitle,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                     color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                   ),
                 ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class HighlightButton extends StatefulWidget {
   final String buttonLabel;
@@ -18,6 +19,8 @@ class HighlightButton extends StatefulWidget {
 class _HighlightButtonState extends State<HighlightButton> {
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 24.0),
       child: SizedBox(
@@ -39,7 +42,7 @@ class _HighlightButtonState extends State<HighlightButton> {
           child: Text(
             widget.buttonLabel,
             style: TextStyle(
-              fontSize: 18,
+              fontSize: context.responsive.fontSize(18, min: 13, max: 20),
               fontWeight: FontWeight.w600,
             ),
           ),

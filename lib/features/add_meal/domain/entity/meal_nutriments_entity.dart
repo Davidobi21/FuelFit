@@ -5,6 +5,7 @@ import 'package:opennutritracker/core/utils/extensions.dart';
 import 'package:opennutritracker/features/add_meal/data/dto/fdc/fdc_const.dart';
 import 'package:opennutritracker/features/add_meal/data/dto/fdc/fdc_food_nutriment_dto.dart';
 import 'package:opennutritracker/features/add_meal/data/dto/off/off_product_nutriments_dto.dart';
+import 'package:opennutritracker/features/nigerian_foods/domain/entity/nigerian_food_entity.dart';
 
 class MealNutrimentsEntity extends Equatable {
   final double? energyKcal100;
@@ -127,6 +128,17 @@ class MealNutrimentsEntity extends Equatable {
         sugars100: sugarTotal,
         saturatedFat100: saturatedFatTotal,
         fiber100: fiberTotal);
+  }
+
+  factory MealNutrimentsEntity.fromNigerianFood(NigerianFoodEntity food) {
+    return MealNutrimentsEntity(
+        energyKcal100: food.calories,
+        carbohydrates100: food.carbohydrates,
+        fat100: food.fat,
+        proteins100: food.protein,
+        sugars100: food.sugar,
+        saturatedFat100: food.saturatedFat,
+        fiber100: food.fiber);
   }
 
   static double? _getValuePerUnit(double? valuePer100) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class LanguageSelectorPage extends StatefulWidget {
   const LanguageSelectorPage({super.key});
@@ -18,6 +19,8 @@ class _LanguageSelectorPageState extends State<LanguageSelectorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
@@ -37,20 +40,20 @@ class _LanguageSelectorPageState extends State<LanguageSelectorPage> {
             height: 4,
             decoration: BoxDecoration(
               color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(context.responsive.radius(2, min: 1, max: 2)),
             ),
           ),
 
           // Header
           Padding(
-            padding: EdgeInsets.all(16),
+            padding: context.responsive.paddingAll(16, min: 12, max: 18),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   'Select Language',
                   style: TextStyle(
-                    fontSize: 24,
+                    fontSize: context.responsive.fontSize(24, min: 18, max: 27),
                     fontWeight: FontWeight.w700,
                     color: isDark ? Color(0xFFE2E3DD) : Colors.black,
                   ),
@@ -58,7 +61,7 @@ class _LanguageSelectorPageState extends State<LanguageSelectorPage> {
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
                   child: Container(
-                    padding: EdgeInsets.all(8),
+                    padding: context.responsive.paddingAll(8, min: 6, max: 9),
                     decoration: BoxDecoration(
                       color: isDark ? Color(0xFF3A3D3A) : Colors.grey[200],
                       shape: BoxShape.circle,
@@ -88,15 +91,15 @@ class _LanguageSelectorPageState extends State<LanguageSelectorPage> {
 
               return ListTile(
                 contentPadding:
-                    EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    context.responsive.paddingSymmetric(horizontal: 24, vertical: 12, minH: 20, maxH: 27, minV: 9, maxV: 13),
                 leading: Text(
                   lang['flag']!,
-                  style: TextStyle(fontSize: 24),
+                  style: TextStyle(fontSize: context.responsive.fontSize(24, min: 18, max: 27)),
                 ),
                 title: Text(
                   lang['name']!,
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                     color: isDark ? Color(0xFFE2E3DD) : Colors.black,
                   ),
@@ -113,7 +116,7 @@ class _LanguageSelectorPageState extends State<LanguageSelectorPage> {
               );
             },
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
         ],
       ),
     );

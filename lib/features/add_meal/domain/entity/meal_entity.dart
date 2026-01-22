@@ -9,6 +9,7 @@ import 'package:opennutritracker/features/add_meal/data/dto/fdc/fdc_food_dto.dar
 import 'package:opennutritracker/features/add_meal/data/dto/fdc_sp/sp_fdc_food_dto.dart';
 import 'package:opennutritracker/features/add_meal/data/dto/off/off_product_dto.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
+import 'package:opennutritracker/features/nigerian_foods/domain/entity/nigerian_food_entity.dart';
 
 class MealEntity extends Equatable {
   static const liquidUnits = {'ml', 'l', 'dl', 'cl', 'fl oz', 'fl.oz'};
@@ -145,6 +146,21 @@ class MealEntity extends Equatable {
         source: MealSourceEntity.fdc);
   }
 
+  factory MealEntity.fromNigerianFood(NigerianFoodEntity food) {
+    return MealEntity(
+        code: food.id.toString(),
+        name: food.name,
+        brands: food.region,
+        url: null,
+        mealQuantity: '100',
+        mealUnit: 'g',
+        servingQuantity: food.servingSizeGrams ?? 100.0,
+        servingUnit: 'g',
+        servingSize: food.servingSize ?? '100g',
+        nutriments: MealNutrimentsEntity.fromNigerianFood(food),
+        source: MealSourceEntity.nigerianFoods);
+  }
+
   /// Value returned from OFF can either be String, int or double.
   /// Try casting it to a double value for calculation
   static double? _tryQuantityCast(dynamic value) {
@@ -187,7 +203,8 @@ enum MealSourceEntity {
   unknown,
   custom,
   off,
-  fdc;
+  fdc,
+  nigerianFoods;
 
   factory MealSourceEntity.fromMealSourceDBO(MealSourceDBO mealSourceDBO) {
     MealSourceEntity mealSourceEntity;

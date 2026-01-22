@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 enum WorkoutFrequency {
   low, // 0-2
@@ -24,46 +25,48 @@ class _OnboardingWorkoutFrequencyPageState
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 80),
+          context.responsive.heightBox(80, min: 76, max: 84),
           Text(
             'How many workouts\ndo you do per week?',
             style: TextStyle(
-              fontSize: 48,
+              fontSize: context.responsive.fontSize(48, min: 36, max: 55),
               fontWeight: FontWeight.w900,
               color: Color(0xFF1C1C1C),
               height: 1.1,
               letterSpacing: -1.0,
             ),
           ),
-          const SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           Text(
             'This will be used to calibrate your custom plan.',
             style: TextStyle(
-              fontSize: 16,
+              fontSize: context.responsive.fontSize(16, min: 12, max: 18),
               color: Colors.grey[600],
               height: 1.5,
             ),
           ),
-          const SizedBox(height: 48),
+          context.responsive.heightBox(48, min: 44, max: 52),
           _buildFrequencyOption(
             WorkoutFrequency.low,
             '0-2',
             'Workouts now and then',
             Icons.circle,
           ),
-          const SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           _buildFrequencyOption(
             WorkoutFrequency.medium,
             '3-5',
             'A few workouts per week',
             Icons.more_horiz,
           ),
-          const SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           _buildFrequencyOption(
             WorkoutFrequency.high,
             '6+',
@@ -92,10 +95,10 @@ class _OnboardingWorkoutFrequencyPageState
       },
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(20),
+        padding: context.responsive.paddingAll(20, min: 15, max: 23),
         decoration: BoxDecoration(
           color: isSelected ? Color(0xFF1C1C1C) : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
           border: Border.all(
             color: Color(0xFF1C1C1C),
             width: 2,
@@ -116,16 +119,16 @@ class _OnboardingWorkoutFrequencyPageState
                   Text(
                     range,
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: context.responsive.fontSize(24, min: 18, max: 27),
                       fontWeight: FontWeight.w700,
                       color: isSelected ? Colors.white : Color(0xFF1C1C1C),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  context.responsive.heightBox(4, min: 3, max: 4),
                   Text(
                     description,
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                       color: isSelected ? Colors.white70 : Colors.grey[600],
                     ),
                   ),

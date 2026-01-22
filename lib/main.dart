@@ -18,6 +18,9 @@ import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/core/utils/theme_mode_provider.dart';
 import 'package:opennutritracker/features/activity_detail/activity_detail_screen.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_screen.dart';
+import 'package:opennutritracker/features/add_meal/presentation/create_meal_screen.dart';
+import 'package:opennutritracker/features/add_meal/presentation/add_food_screen.dart';
+import 'package:opennutritracker/features/add_meal/presentation/food_detail_screen.dart';
 import 'package:opennutritracker/features/add_activity/presentation/add_activity_screen.dart';
 import 'package:opennutritracker/features/edit_meal/presentation/edit_meal_screen.dart';
 import 'package:opennutritracker/features/onboarding/onboarding_screen.dart';
@@ -27,6 +30,7 @@ import 'package:opennutritracker/features/settings/settings_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:provider/provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -72,7 +76,15 @@ class _RootAppState extends State<_RootApp> {
     final hasAcceptedAnonymousData =
         await configRepo.getConfigHasAcceptedAnonymousData();
     final savedAppTheme = await configRepo.getConfigAppTheme();
-    final isUserInitialized = await locator<UserDataSource>().hasUserData();
+
+    // Check if user is initialized from EITHER Hive OR Supabase
+    final hasHiveData = await locator<UserDataSource>().hasUserData();
+    final hasSupabaseSession =
+        Supabase.instance.client.auth.currentSession != null;
+    final isUserInitialized = hasHiveData || hasSupabaseSession;
+
+    log.info(
+        'User initialization check: Hive=$hasHiveData, Supabase=$hasSupabaseSession, Final=$isUserInitialized');
 
     // Update the ThemeModeProvider to the saved preference
     final themeProvider =
@@ -179,6 +191,11 @@ class OpenNutriTrackerApp extends StatelessWidget {
             const ActivityDetailScreen(),
         NavigationOptions.imageFullScreenRoute: (context) =>
             const ImageFullScreen(),
+        NavigationOptions.createMealRoute: (context) =>
+            const CreateMealScreen(),
+        NavigationOptions.addFoodRoute: (context) => const AddFoodScreen(),
+        NavigationOptions.foodDetailRoute: (context) =>
+            const FoodDetailScreen(),
       },
     );
   }

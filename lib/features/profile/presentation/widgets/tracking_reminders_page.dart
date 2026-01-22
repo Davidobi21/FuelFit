@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class TrackingRemindersPage extends StatefulWidget {
   const TrackingRemindersPage({super.key});
@@ -38,6 +39,8 @@ class _TrackingRemindersPageState extends State<TrackingRemindersPage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
         isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFFFF9F0);
@@ -71,7 +74,7 @@ class _TrackingRemindersPageState extends State<TrackingRemindersPage> {
             child: Text(
               'Tracking Reminders',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                 fontWeight: FontWeight.w800,
                 color: textColor,
               ),
@@ -81,17 +84,17 @@ class _TrackingRemindersPageState extends State<TrackingRemindersPage> {
         ),
       ),
       body: ListView(
-        padding: EdgeInsets.all(16),
+        padding: context.responsive.paddingAll(16, min: 12, max: 18),
         children: [
-          SizedBox(height: 32),
+          context.responsive.heightBox(32, min: 28, max: 36),
 
           // Notification Banner - only show if notifications are disabled
           if (!_notificationsEnabled)
             Container(
-              padding: EdgeInsets.all(16),
+              padding: context.responsive.paddingAll(16, min: 12, max: 18),
               decoration: BoxDecoration(
                 color: isDark ? Color(0xFF3A3D3A) : Colors.blue[50],
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,11 +102,11 @@ class _TrackingRemindersPageState extends State<TrackingRemindersPage> {
                   Text(
                     'Notifications are currently disabled for FuelFit. To enable, tap below to open settings.',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                       color: isDark ? Color(0xFFE2E3DD) : Colors.black87,
                     ),
                   ),
-                  SizedBox(height: 8),
+                  context.responsive.heightBox(8, min: 6, max: 9),
                   TextButton(
                     onPressed: _requestNotificationPermission,
                     style: TextButton.styleFrom(
@@ -117,7 +120,7 @@ class _TrackingRemindersPageState extends State<TrackingRemindersPage> {
                         Text(
                           'Request Permission',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                             fontWeight: FontWeight.w600,
                             color: isDark ? Color(0xFF69FF89) : Colors.blue,
                           ),
@@ -134,12 +137,12 @@ class _TrackingRemindersPageState extends State<TrackingRemindersPage> {
                 ],
               ),
             ),
-          if (!_notificationsEnabled) SizedBox(height: 24),
+          if (!_notificationsEnabled) context.responsive.heightBox(24, min: 20, max: 27),
 
           Container(
             decoration: BoxDecoration(
               color: cardColor,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
             ),
             child: Column(
               children: [
@@ -209,29 +212,29 @@ class _TrackingRemindersPageState extends State<TrackingRemindersPage> {
       Color textColor,
       Color subtitleColor) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: context.responsive.paddingSymmetric(horizontal: 16, vertical: 16, minH: 12, maxH: 18, minV: 12, maxV: 18),
       child: Row(
         children: [
           Expanded(
             child: Text(
               title,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                 fontWeight: FontWeight.w700,
                 color: textColor,
               ),
             ),
           ),
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: context.responsive.paddingSymmetric(horizontal: 16, vertical: 8, minH: 12, maxH: 18, minV: 6, maxV: 9),
             decoration: BoxDecoration(
               color: isDark ? Color(0xFF3A3D3A) : Colors.grey[100],
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
             ),
             child: Text(
               time,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                 fontWeight: FontWeight.w600,
                 color: subtitleColor,
               ),
@@ -253,7 +256,7 @@ class _TrackingRemindersPageState extends State<TrackingRemindersPage> {
 
   Widget _buildEndOfDayTile(bool isDark, Color textColor, Color subtitleColor) {
     return Padding(
-      padding: EdgeInsets.all(20),
+      padding: context.responsive.paddingAll(20, min: 15, max: 23),
       child: Column(
         children: [
           Row(
@@ -262,22 +265,22 @@ class _TrackingRemindersPageState extends State<TrackingRemindersPage> {
                 child: Text(
                   'End of Day',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                     fontWeight: FontWeight.w700,
                     color: textColor,
                   ),
                 ),
               ),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: context.responsive.paddingSymmetric(horizontal: 16, vertical: 8, minH: 12, maxH: 18, minV: 6, maxV: 9),
                 decoration: BoxDecoration(
                   color: isDark ? Color(0xFF3A3D3A) : Colors.grey[100],
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                 ),
                 child: Text(
                   '9:00 PM',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                     fontWeight: FontWeight.w600,
                     color: subtitleColor,
                   ),
@@ -294,11 +297,11 @@ class _TrackingRemindersPageState extends State<TrackingRemindersPage> {
               ),
             ],
           ),
-          SizedBox(height: 8),
+          context.responsive.heightBox(8, min: 6, max: 9),
           Text(
             'Get one daily reminder and log all your meals at once.',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: context.responsive.fontSize(14, min: 10, max: 16),
               color: subtitleColor,
             ),
           ),

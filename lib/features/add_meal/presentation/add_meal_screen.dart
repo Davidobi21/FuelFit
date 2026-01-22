@@ -16,6 +16,7 @@ import 'package:opennutritracker/features/add_meal/presentation/bloc/products_bl
 import 'package:opennutritracker/features/edit_meal/presentation/edit_meal_screen.dart';
 import 'package:opennutritracker/features/scanner/scanner_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class AddMealScreen extends StatefulWidget {
   const AddMealScreen({super.key});
@@ -67,6 +68,8 @@ class _AddMealScreenState extends State<AddMealScreen>
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
         isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFFFF9F0);
@@ -101,7 +104,7 @@ class _AddMealScreenState extends State<AddMealScreen>
               child: Text(
                 'Log Food',
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                   fontWeight: FontWeight.w800,
                   color: textColor,
                 ),
@@ -112,7 +115,7 @@ class _AddMealScreenState extends State<AddMealScreen>
         ),
         body: Column(
           children: [
-            SizedBox(height: 20),
+            context.responsive.heightBox(20, min: 16, max: 23),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
@@ -138,14 +141,14 @@ class _AddMealScreenState extends State<AddMealScreen>
                       indicatorWeight: 2,
                       indicatorSize: TabBarIndicatorSize.label,
                       labelStyle: TextStyle(
-                        fontSize: 16,
+                        fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                         fontWeight: FontWeight.w600,
                       ),
                       unselectedLabelStyle: TextStyle(
-                        fontSize: 16,
+                        fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                         fontWeight: FontWeight.w500,
                       )),
-                  const SizedBox(height: 20),
+                  context.responsive.heightBox(20, min: 16, max: 23),
                 ],
               ),
             ),
@@ -153,180 +156,150 @@ class _AddMealScreenState extends State<AddMealScreen>
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: TabBarView(controller: _tabController, children: [
-                  Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 16.0),
-                        child: Text(
-                          'Suggestions',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                            color: textColor,
+                  BlocBuilder<ProductsBloc, ProductsState>(
+                    bloc: _productsBloc,
+                    builder: (context, state) {
+                      if (state is ProductsInitial) {
+                        return DefaultsResultsWidget(
+                          day: _day,
+                          addMealType: _mealType,
+                          usesImperialUnits:
+                              false, // Will be updated from config
+                        );
+                      } else if (state is ProductsLoadingState) {
+                        return const Center(
+                          child: Padding(
+                            padding: EdgeInsets.only(top: 32),
+                            child: CircularProgressIndicator(),
                           ),
-                        ),
-                      ),
-                      BlocBuilder<ProductsBloc, ProductsState>(
-                        bloc: _productsBloc,
-                        builder: (context, state) {
-                          if (state is ProductsInitial) {
-                            return const DefaultsResultsWidget();
-                          } else if (state is ProductsLoadingState) {
-                            return const Padding(
-                              padding: EdgeInsets.only(top: 32),
-                              child: CircularProgressIndicator(),
-                            );
-                          } else if (state is ProductsLoadedState) {
-                            return state.products.isNotEmpty
-                                ? Flexible(
-                                    child: ListView.builder(
-                                        itemCount: state.products.length,
-                                        itemBuilder: (context, index) {
-                                          return MealItemCard(
-                                            day: _day,
-                                            mealEntity: state.products[index],
-                                            addMealType: _mealType,
-                                            usesImperialUnits:
-                                                state.usesImperialUnits,
-                                          );
-                                        }))
-                                : const NoResultsWidget();
-                          } else if (state is ProductsFailedState) {
-                            return ErrorDialog(
-                              errorText: S.of(context).errorFetchingProductData,
-                              onRefreshPressed: _onProductsRefreshButtonPressed,
-                            );
-                          } else {
-                            return const SizedBox();
-                          }
-                        },
-                      )
-                    ],
+                        );
+                      } else if (state is ProductsLoadedState) {
+                        return state.products.isNotEmpty
+                            ? ListView.builder(
+                                padding: EdgeInsets.zero,
+                                itemCount: state.products.length + 1,
+                                itemBuilder: (context, index) {
+                                  if (index == 0) {
+                                    return Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 16.0),
+                                      child: Text(
+                                        'Suggestions',
+                                        style: TextStyle(
+                                          fontSize: context.responsive.fontSize(22, min: 16, max: 25),
+                                          fontWeight: FontWeight.w700,
+                                          color: textColor,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                  return MealItemCard(
+                                    day: _day,
+                                    mealEntity: state.products[index - 1],
+                                    addMealType: _mealType,
+                                    usesImperialUnits: state.usesImperialUnits,
+                                  );
+                                })
+                            : const NoResultsWidget();
+                      } else if (state is ProductsFailedState) {
+                        return ErrorDialog(
+                          errorText: S.of(context).errorFetchingProductData,
+                          onRefreshPressed: _onProductsRefreshButtonPressed,
+                        );
+                      } else {
+                        return const SizedBox();
+                      }
+                    },
                   ),
-                  Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 16.0),
-                        child: Text(
-                          'Suggestions',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                            color: textColor,
-                          ),
-                        ),
-                      ),
-                      BlocBuilder<FoodBloc, FoodState>(
-                        bloc: _foodBloc,
-                        builder: (context, state) {
-                          if (state is FoodInitial) {
-                            return const DefaultsResultsWidget();
-                          } else if (state is FoodLoadingState) {
-                            return const Padding(
-                              padding: EdgeInsets.only(top: 32),
-                              child: CircularProgressIndicator(),
-                            );
-                          } else if (state is FoodLoadedState) {
-                            return state.food.isNotEmpty
-                                ? Flexible(
-                                    child: ListView.builder(
-                                        itemCount: state.food.length,
-                                        itemBuilder: (context, index) {
-                                          return MealItemCard(
-                                            day: _day,
-                                            mealEntity: state.food[index],
-                                            addMealType: _mealType,
-                                            usesImperialUnits:
-                                                state.usesImperialUnits,
-                                          );
-                                        }))
-                                : const NoResultsWidget();
-                          } else if (state is FoodFailedState) {
-                            return ErrorDialog(
-                              errorText: S.of(context).errorFetchingProductData,
-                              onRefreshPressed: _onFoodRefreshButtonPressed,
-                            );
-                          } else {
-                            return const SizedBox();
-                          }
-                        },
-                      )
-                    ],
-                  ),
-                  Column(
-                    children: [
-                      BlocBuilder<RecentMealBloc, RecentMealState>(
-                          bloc: _recentMealBloc,
-                          builder: (context, state) {
-                            if (state is RecentMealInitial) {
-                              _recentMealBloc.add(
-                                  const LoadRecentMealEvent(searchString: ""));
-                              return const SizedBox();
-                            } else if (state is RecentMealLoadingState) {
-                              return const Padding(
-                                padding: EdgeInsets.only(top: 32),
-                                child: CircularProgressIndicator(),
-                              );
-                            } else if (state is RecentMealLoadedState) {
-                              return state.recentMeals.isNotEmpty
-                                  ? Flexible(
+                  BlocBuilder<FoodBloc, FoodState>(
+                    bloc: _foodBloc,
+                    builder: (context, state) {
+                      if (state is FoodInitial) {
+                        return _buildMyFoodsEmptyState(textColor, isDark);
+                      } else if (state is FoodLoadingState) {
+                        return const Padding(
+                          padding: EdgeInsets.only(top: 32),
+                          child: CircularProgressIndicator(),
+                        );
+                      } else if (state is FoodLoadedState) {
+                        return state.food.isNotEmpty
+                            ? Column(
+                                children: [
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.only(bottom: 16.0),
+                                    child: Text(
+                                      'Suggestions',
+                                      style: TextStyle(
+                                        fontSize: context.responsive.fontSize(22, min: 16, max: 25),
+                                        fontWeight: FontWeight.w700,
+                                        color: textColor,
+                                      ),
+                                    ),
+                                  ),
+                                  Flexible(
                                       child: ListView.builder(
-                                          itemCount: state.recentMeals.length,
+                                          itemCount: state.food.length,
                                           itemBuilder: (context, index) {
                                             return MealItemCard(
                                               day: _day,
-                                              mealEntity:
-                                                  state.recentMeals[index],
+                                              mealEntity: state.food[index],
                                               addMealType: _mealType,
                                               usesImperialUnits:
                                                   state.usesImperialUnits,
                                             );
                                           }))
-                                  : const NoResultsWidget();
-                            } else if (state is RecentMealFailedState) {
-                              return ErrorDialog(
-                                errorText:
-                                    S.of(context).noMealsRecentlyAddedLabel,
-                                onRefreshPressed:
-                                    _onRecentMealsRefreshButtonPressed,
-                              );
-                            }
-                            return const SizedBox();
-                          })
-                    ],
+                                ],
+                              )
+                            : _buildMyFoodsEmptyState(textColor, isDark);
+                      } else if (state is FoodFailedState) {
+                        return ErrorDialog(
+                          errorText: S.of(context).errorFetchingProductData,
+                          onRefreshPressed: _onFoodRefreshButtonPressed,
+                        );
+                      } else {
+                        return const SizedBox();
+                      }
+                    },
                   ),
+                  BlocBuilder<RecentMealBloc, RecentMealState>(
+                      bloc: _recentMealBloc,
+                      builder: (context, state) {
+                        if (state is RecentMealInitial) {
+                          _recentMealBloc
+                              .add(const LoadRecentMealEvent(searchString: ""));
+                          return const SizedBox();
+                        } else if (state is RecentMealLoadingState) {
+                          return const Padding(
+                            padding: EdgeInsets.only(top: 32),
+                            child: CircularProgressIndicator(),
+                          );
+                        } else if (state is RecentMealLoadedState) {
+                          return state.recentMeals.isNotEmpty
+                              ? Flexible(
+                                  child: ListView.builder(
+                                      itemCount: state.recentMeals.length,
+                                      itemBuilder: (context, index) {
+                                        return MealItemCard(
+                                          day: _day,
+                                          mealEntity: state.recentMeals[index],
+                                          addMealType: _mealType,
+                                          usesImperialUnits:
+                                              state.usesImperialUnits,
+                                        );
+                                      }))
+                              : _buildMyMealsEmptyState(textColor, isDark);
+                        } else if (state is RecentMealFailedState) {
+                          return ErrorDialog(
+                            errorText: S.of(context).noMealsRecentlyAddedLabel,
+                            onRefreshPressed:
+                                _onRecentMealsRefreshButtonPressed,
+                          );
+                        }
+                        return const SizedBox();
+                      }),
                   // 4th tab - Saved foods
-                  Column(
-                    children: [
-                      Expanded(
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                'No saved foods yet',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
-                                  color: textColor,
-                                ),
-                              ),
-                              SizedBox(height: 8),
-                              Text(
-                                'Tap 🔖 on any logged food to save here.',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: isDark
-                                      ? Color(0xFFB8C1B5)
-                                      : Colors.grey[600],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  _buildSavedFoodsEmptyState(textColor, isDark),
                 ]),
               ),
             ),
@@ -356,7 +329,7 @@ class _AddMealScreenState extends State<AddMealScreen>
                         padding:
                             EdgeInsets.symmetric(vertical: 20, horizontal: 16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(32),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(32, min: 30, max: 34)),
                         ),
                       ),
                       child: FittedBox(
@@ -369,7 +342,7 @@ class _AddMealScreenState extends State<AddMealScreen>
                             Text(
                               'Manual Add',
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -392,7 +365,7 @@ class _AddMealScreenState extends State<AddMealScreen>
                         padding:
                             EdgeInsets.symmetric(vertical: 20, horizontal: 16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(32),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(32, min: 30, max: 34)),
                         ),
                       ),
                       child: FittedBox(
@@ -405,7 +378,7 @@ class _AddMealScreenState extends State<AddMealScreen>
                             Text(
                               'Voice Log',
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -480,6 +453,213 @@ class _AddMealScreenState extends State<AddMealScreen>
           _mealType.getIntakeType(),
           usesImperialUnits,
         ));
+  }
+
+  Widget _buildMyFoodsEmptyState(Color textColor, bool isDark) {
+    return Expanded(
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Can icon
+            Text(
+              '🥫',
+              style: TextStyle(fontSize: context.responsive.fontSize(80, min: 68, max: 88)),
+            ),
+            context.responsive.heightBox(24, min: 20, max: 27),
+            Text(
+              'My Foods',
+              style: TextStyle(
+                fontSize: context.responsive.fontSize(24, min: 18, max: 27),
+                fontWeight: FontWeight.w900,
+                color: textColor,
+              ),
+            ),
+            context.responsive.heightBox(8, min: 6, max: 9),
+            Text(
+              'Add a custom food to your personal list.',
+              style: TextStyle(
+                fontSize: context.responsive.fontSize(14, min: 10, max: 16),
+                color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+              ),
+            ),
+            context.responsive.heightBox(32, min: 28, max: 36),
+            SizedBox(
+              width: 280,
+              height: 56,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context)
+                      .pushNamed(NavigationOptions.addFoodRoute);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Color(0xFF1C1C1C),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(context.responsive.radius(28, min: 26, max: 30)),
+                  ),
+                ),
+                child: Text(
+                  'Add food',
+                  style: TextStyle(
+                    fontSize: context.responsive.fontSize(18, min: 13, max: 20),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMyMealsEmptyState(Color textColor, bool isDark) {
+    return Expanded(
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Bowl and drink icon
+            Text(
+              '🥗🥤',
+              style: TextStyle(fontSize: context.responsive.fontSize(80, min: 68, max: 88)),
+            ),
+            context.responsive.heightBox(24, min: 20, max: 27),
+            Text(
+              'My Meals',
+              style: TextStyle(
+                fontSize: context.responsive.fontSize(24, min: 18, max: 27),
+                fontWeight: FontWeight.w900,
+                color: textColor,
+              ),
+            ),
+            context.responsive.heightBox(8, min: 6, max: 9),
+            Text(
+              'Quickly log your go-to meal combinations.',
+              style: TextStyle(
+                fontSize: context.responsive.fontSize(14, min: 10, max: 16),
+                color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+              ),
+            ),
+            context.responsive.heightBox(32, min: 28, max: 36),
+            SizedBox(
+              width: 280,
+              height: 56,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context)
+                      .pushNamed(NavigationOptions.createMealRoute);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Color(0xFF1C1C1C),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(context.responsive.radius(28, min: 26, max: 30)),
+                  ),
+                ),
+                child: Text(
+                  'Create meal',
+                  style: TextStyle(
+                    fontSize: context.responsive.fontSize(18, min: 13, max: 20),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSavedFoodsEmptyState(Color textColor, bool isDark) {
+    return Expanded(
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Example card showing how to save
+            Container(
+              width: 300,
+              padding: context.responsive.paddingAll(16, min: 12, max: 18),
+              decoration: BoxDecoration(
+                color: isDark ? Color(0xFF2A2D2A) : Colors.grey[100],
+                borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
+              ),
+              child: Row(
+                children: [
+                  // Bookmark icon
+                  Icon(
+                    Icons.bookmark_border,
+                    size: 24,
+                    color: textColor,
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '9 AM',
+                          style: TextStyle(
+                            fontSize: context.responsive.fontSize(12, min: 9, max: 13),
+                            color:
+                                isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+                          ),
+                        ),
+                        Text(
+                          'Smoked Salmon\nAvocado Salad',
+                          style: TextStyle(
+                            fontSize: context.responsive.fontSize(16, min: 12, max: 18),
+                            fontWeight: FontWeight.w600,
+                            color: textColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Quantity controls
+                  Container(
+                    padding: context.responsive.paddingSymmetric(horizontal: 12, vertical: 6, minH: 9, maxH: 13, minV: 4, maxV: 6),
+                    decoration: BoxDecoration(
+                      color: isDark ? Color(0xFF3A3D3A) : Colors.white,
+                      borderRadius: BorderRadius.circular(context.responsive.radius(20, min: 18, max: 22)),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.remove, size: 16, color: textColor),
+                        SizedBox(width: 12),
+                        Text('1', style: TextStyle(color: textColor)),
+                        SizedBox(width: 12),
+                        Icon(Icons.add, size: 16, color: textColor),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            context.responsive.heightBox(32, min: 28, max: 36),
+            Text(
+              'No saved foods yet',
+              style: TextStyle(
+                fontSize: context.responsive.fontSize(24, min: 18, max: 27),
+                fontWeight: FontWeight.w900,
+                color: textColor,
+              ),
+            ),
+            context.responsive.heightBox(8, min: 6, max: 9),
+            Text(
+              'Tap 🔖 on any logged food to save here.',
+              style: TextStyle(
+                fontSize: context.responsive.fontSize(14, min: 10, max: 16),
+                color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

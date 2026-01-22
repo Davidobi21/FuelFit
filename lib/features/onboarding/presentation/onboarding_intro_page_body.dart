@@ -9,10 +9,12 @@ class OnboardingIntroPageBody extends StatefulWidget {
     super.key,
     required this.setPageContent,
     required this.onGetStarted,
+    this.onSignIn,
   });
 
   final Function(bool active, bool acceptedDataCollection) setPageContent;
   final VoidCallback onGetStarted;
+  final VoidCallback? onSignIn;
 
   @override
   State<OnboardingIntroPageBody> createState() =>
@@ -123,6 +125,23 @@ class _OnboardingIntroPageBodyState extends State<OnboardingIntroPageBody> {
                   ),
                 ),
               ),
+              const SizedBox(height: 16),
+              // Sign In button for returning users
+              if (widget.onSignIn != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                  child: TextButton(
+                    onPressed: widget.onSignIn,
+                    child: Text(
+                      'Already have an account? Sign In',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF1C1C1C),
+                      ),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 100),
             ],
           ),

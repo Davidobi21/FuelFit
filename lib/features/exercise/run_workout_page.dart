@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/features/exercise/workout_summary_page.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class RunWorkoutPage extends StatefulWidget {
   const RunWorkoutPage({super.key});
@@ -37,6 +38,8 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Scaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.light
           ? Color(0xFFFFF9F0)
@@ -77,7 +80,7 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
                 Text(
                   'Run',
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                     fontWeight: FontWeight.w800,
                     color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
@@ -93,11 +96,11 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.all(24),
+                padding: context.responsive.paddingAll(24, min: 18, max: 27),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: 20),
+                    context.responsive.heightBox(20, min: 16, max: 23),
                     Row(
                       children: [
                         Icon(Icons.wb_sunny_outlined, size: 28),
@@ -105,32 +108,32 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
                         Text(
                           'Set intensity',
                           style: TextStyle(
-                            fontSize: 32,
+                            fontSize: context.responsive.fontSize(32, min: 24, max: 36),
                             fontWeight: FontWeight.w900,
                             color: Theme.of(context).textTheme.bodyLarge?.color,
                           ),
                         ),
                       ],
                     ),
-                    SizedBox(height: 32),
+                    context.responsive.heightBox(32, min: 28, max: 36),
                     _buildIntensityCard(
                       'High',
                       'Sprinting - 14 mph (4 minute miles)',
                       0,
                     ),
-                    SizedBox(height: 12),
+                    context.responsive.heightBox(12, min: 9, max: 13),
                     _buildIntensityCard(
                       'Medium',
                       'Jogging - 6 mph (10 minute miles)',
                       1,
                     ),
-                    SizedBox(height: 12),
+                    context.responsive.heightBox(12, min: 9, max: 13),
                     _buildIntensityCard(
                       'Low',
                       'Chill walk - 3 mph (20 minute miles)',
                       2,
                     ),
-                    SizedBox(height: 40),
+                    context.responsive.heightBox(40, min: 36, max: 44),
                     Row(
                       children: [
                         Icon(Icons.timer_outlined, size: 28),
@@ -138,14 +141,14 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
                         Text(
                           'Duration',
                           style: TextStyle(
-                            fontSize: 32,
+                            fontSize: context.responsive.fontSize(32, min: 24, max: 36),
                             fontWeight: FontWeight.w900,
                             color: Theme.of(context).textTheme.bodyLarge?.color,
                           ),
                         ),
                       ],
                     ),
-                    SizedBox(height: 24),
+                    context.responsive.heightBox(24, min: 20, max: 27),
                     Row(
                       children: [
                         _buildDurationChip('15 mins', 0),
@@ -157,12 +160,12 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
                         _buildDurationChip('90 mins', 3),
                       ],
                     ),
-                    SizedBox(height: 24),
+                    context.responsive.heightBox(24, min: 20, max: 27),
                     TextField(
                       controller: _durationController,
                       keyboardType: TextInputType.number,
                       style: TextStyle(
-                        fontSize: 24,
+                        fontSize: context.responsive.fontSize(24, min: 18, max: 27),
                         fontWeight: FontWeight.w600,
                         color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
@@ -173,7 +176,7 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
                                 ? Colors.white
                                 : Color(0xFF2A2D2A),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                           borderSide: BorderSide(
                             color:
                                 Theme.of(context).brightness == Brightness.light
@@ -183,7 +186,7 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                           borderSide: BorderSide(
                             color:
                                 Theme.of(context).brightness == Brightness.light
@@ -193,7 +196,7 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                           borderSide: BorderSide(
                             color:
                                 Theme.of(context).brightness == Brightness.light
@@ -203,7 +206,7 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
                           ),
                         ),
                         contentPadding:
-                            EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                            context.responsive.paddingSymmetric(horizontal: 24, vertical: 20, minH: 20, maxH: 27, minV: 16, maxV: 23),
                       ),
                     ),
                   ],
@@ -211,7 +214,7 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.all(24),
+              padding: context.responsive.paddingAll(24, min: 18, max: 27),
               child: SizedBox(
                 width: double.infinity,
                 height: 60,
@@ -230,13 +233,13 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color(0xFF1C1C1C),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
+                      borderRadius: BorderRadius.circular(context.responsive.radius(30, min: 28, max: 32)),
                     ),
                   ),
                   child: Text(
                     'Continue',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
@@ -267,10 +270,10 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
         });
       },
       child: Container(
-        padding: EdgeInsets.all(20),
+        padding: context.responsive.paddingAll(20, min: 15, max: 23),
         decoration: BoxDecoration(
           color: cardColor,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
           border: Border.all(
             color: isSelected ? borderColor : Colors.transparent,
             width: 2,
@@ -285,16 +288,16 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                       fontWeight: FontWeight.w700,
                       color: textColor,
                     ),
                   ),
-                  SizedBox(height: 4),
+                  context.responsive.heightBox(4, min: 3, max: 4),
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                       color: subtitleColor,
                     ),
                   ),
@@ -341,7 +344,7 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
           padding: EdgeInsets.symmetric(vertical: 16),
           decoration: BoxDecoration(
             color: bgColor,
-            borderRadius: BorderRadius.circular(25),
+            borderRadius: BorderRadius.circular(context.responsive.radius(25, min: 23, max: 27)),
             border: Border.all(
               color: borderColor,
               width: 2,
@@ -351,7 +354,7 @@ class _RunWorkoutPageState extends State<RunWorkoutPage> {
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: context.responsive.fontSize(14, min: 10, max: 16),
               fontWeight: FontWeight.w600,
               color: textColor,
             ),

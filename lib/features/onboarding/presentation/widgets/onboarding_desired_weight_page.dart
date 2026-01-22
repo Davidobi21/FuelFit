@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
 import 'package:opennutritracker/features/onboarding/domain/entity/user_goal_selection_entity.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class OnboardingDesiredWeightPage extends StatefulWidget {
   final UserGoalSelectionEntity goal;
@@ -68,6 +69,8 @@ class _OnboardingDesiredWeightPageState
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final goalText = widget.goal == UserGoalSelectionEntity.loseWeight
         ? 'Lose weight'
         : 'Gain weight';
@@ -77,24 +80,24 @@ class _OnboardingDesiredWeightPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 80),
+          context.responsive.heightBox(80, min: 76, max: 84),
           Text(
             'What is your\ndesired weight?',
             style: TextStyle(
-              fontSize: 48,
+              fontSize: context.responsive.fontSize(48, min: 36, max: 55),
               fontWeight: FontWeight.w900,
               color: Color(0xFF1C1C1C),
               height: 1.1,
               letterSpacing: -1.0,
             ),
           ),
-          const SizedBox(height: 48),
+          context.responsive.heightBox(48, min: 44, max: 52),
           // Toggle between Imperial and Metric
           Center(
             child: Container(
               decoration: BoxDecoration(
                 color: Color(0xFF1C1C1C),
-                borderRadius: BorderRadius.circular(25),
+                borderRadius: BorderRadius.circular(context.responsive.radius(25, min: 23, max: 27)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -105,19 +108,19 @@ class _OnboardingDesiredWeightPageState
               ),
             ),
           ),
-          const SizedBox(height: 32),
+          context.responsive.heightBox(32, min: 28, max: 36),
           Center(
             child: Column(
               children: [
                 Text(
                   goalText,
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF1C1C1C),
                   ),
                 ),
-                const SizedBox(height: 16),
+                context.responsive.heightBox(16, min: 12, max: 18),
                 SizedBox(
                   height: 200,
                   child: _isMetric ? _buildKgPicker() : _buildPoundsPicker(),
@@ -139,15 +142,15 @@ class _OnboardingDesiredWeightPageState
         });
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+        padding: context.responsive.paddingSymmetric(horizontal: 32, vertical: 8, minH: 28, maxH: 36, minV: 6, maxV: 9),
         decoration: BoxDecoration(
           color: isSelected ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(25),
+          borderRadius: BorderRadius.circular(context.responsive.radius(25, min: 23, max: 27)),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 16,
+            fontSize: context.responsive.fontSize(16, min: 12, max: 18),
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
             color: isSelected ? Color(0xFF1C1C1C) : Colors.grey[400],
           ),
@@ -172,7 +175,7 @@ class _OnboardingDesiredWeightPageState
         (index) => Center(
           child: Text(
             '${index + 50} lb',
-            style: TextStyle(fontSize: 20),
+            style: TextStyle(fontSize: context.responsive.fontSize(20, min: 15, max: 23)),
           ),
         ),
       ),
@@ -195,7 +198,7 @@ class _OnboardingDesiredWeightPageState
         (index) => Center(
           child: Text(
             '${index + 30} kg',
-            style: TextStyle(fontSize: 20),
+            style: TextStyle(fontSize: context.responsive.fontSize(20, min: 15, max: 23)),
           ),
         ),
       ),

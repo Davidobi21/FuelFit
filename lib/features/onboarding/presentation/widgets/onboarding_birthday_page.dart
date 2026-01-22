@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class OnboardingBirthdayPage extends StatefulWidget {
   final Function(bool active, DateTime? birthday) setPageContent;
@@ -25,33 +26,35 @@ class _OnboardingBirthdayPageState extends State<OnboardingBirthdayPage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 80),
+          context.responsive.heightBox(80, min: 76, max: 84),
           Text(
             'When were you born?',
             style: TextStyle(
-              fontSize: 48,
+              fontSize: context.responsive.fontSize(48, min: 36, max: 55),
               fontWeight: FontWeight.w900,
               color: Color(0xFF1C1C1C),
               height: 1.1,
               letterSpacing: -1.0,
             ),
           ),
-          const SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           Text(
             'This will be used to calibrate your custom plan.',
             style: TextStyle(
-              fontSize: 16,
+              fontSize: context.responsive.fontSize(16, min: 12, max: 18),
               color: Colors.grey[600],
               height: 1.5,
             ),
           ),
-          const SizedBox(height: 48),
+          context.responsive.heightBox(48, min: 44, max: 52),
           SizedBox(
             height: 250,
             child: CupertinoDatePicker(
@@ -67,7 +70,7 @@ class _OnboardingBirthdayPageState extends State<OnboardingBirthdayPage> {
               },
             ),
           ),
-          const SizedBox(height: 20),
+          context.responsive.heightBox(20, min: 16, max: 23),
         ],
       ),
     );

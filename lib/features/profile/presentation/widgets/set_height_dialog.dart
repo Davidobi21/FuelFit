@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:horizontal_picker/horizontal_picker.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class SetHeightDialog extends StatelessWidget {
   static const _heightRangeCM = 100.0;
@@ -14,6 +15,8 @@ class SetHeightDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     double selectedHeight = userHeight;
     return AlertDialog(
       title: Text(S.of(context).selectHeightDialogLabel),

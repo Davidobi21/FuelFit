@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ScanFoodPage extends StatefulWidget {
   const ScanFoodPage({super.key});
@@ -14,11 +15,96 @@ class _ScanFoodPageState extends State<ScanFoodPage> {
   bool _isFlashOn = false;
   double _currentZoom = 1.0;
   int _selectedScanMode = 0; // 0=Scan Food, 1=Barcode, 2=Food label
+  bool _showTutorial = false;
+  String _tutorialTitle = '';
+  String _tutorialDescription = '';
+  Widget? _tutorialImage;
 
   @override
   void initState() {
     super.initState();
     _initializeCamera();
+    _checkAndShowTutorial();
+  }
+
+  Future<void> _checkAndShowTutorial() async {
+    final prefs = await SharedPreferences.getInstance();
+    final hasSeenFoodLabelTutorial =
+        prefs.getBool('seen_food_label_tutorial') ?? false;
+
+    if (!hasSeenFoodLabelTutorial) {
+      // Show food label tutorial first
+      await Future.delayed(Duration(milliseconds: 500));
+      if (mounted) {
+        _showFoodLabelTutorial();
+      }
+    }
+  }
+
+  void _showFoodLabelTutorial() {
+    setState(() {
+      _showTutorial = true;
+      _tutorialTitle = 'Nutrition Label Scanner';
+      _tutorialDescription =
+          'Get nutrition details from any label to track\nyour intake accurately.';
+      _tutorialImage = Image.asset(
+        'assets/icon/fuelfit_logo_square.png', // Placeholder - replace with nutrition label image
+        width: 300,
+        height: 200,
+        fit: BoxFit.contain,
+      );
+    });
+  }
+
+  void _showBarcodeTutorial() {
+    setState(() {
+      _showTutorial = true;
+      _tutorialTitle = 'Barcode Scanner';
+      _tutorialDescription = 'Align the barcode within the frame.';
+      _tutorialImage = Container(
+        width: 300,
+        height: 200,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white, width: 3),
+        ),
+        child: Center(
+          child: Icon(
+            Icons.qr_code_2,
+            size: 100,
+            color: Colors.white,
+          ),
+        ),
+      );
+    });
+  }
+
+  Future<void> _dismissTutorial() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    if (_tutorialTitle == 'Nutrition Label Scanner') {
+      await prefs.setBool('seen_food_label_tutorial', true);
+
+      // After dismissing food label tutorial, check if we should show barcode tutorial
+      final hasSeenBarcodeTutorial =
+          prefs.getBool('seen_barcode_tutorial') ?? false;
+      if (!hasSeenBarcodeTutorial) {
+        setState(() {
+          _showTutorial = false;
+        });
+        await Future.delayed(Duration(milliseconds: 300));
+        if (mounted) {
+          _showBarcodeTutorial();
+        }
+        return;
+      }
+    } else if (_tutorialTitle == 'Barcode Scanner') {
+      await prefs.setBool('seen_barcode_tutorial', true);
+    }
+
+    setState(() {
+      _showTutorial = false;
+    });
   }
 
   Future<void> _initializeCamera() async {
@@ -223,6 +309,108 @@ class _ScanFoodPageState extends State<ScanFoodPage> {
               ),
             ),
           ),
+
+          // Tutorial overlay
+          if (_showTutorial)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withOpacity(0.85),
+                child: SafeArea(
+                  child: Column(
+                    children: [
+                      // Top buttons (still visible)
+                      Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildTopButton(
+                              Icons.close,
+                              () {
+                                _dismissTutorial();
+                                Navigator.pop(context);
+                              },
+                            ),
+                            _buildTopButton(
+                              Icons.help,
+                              () {},
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      Expanded(
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              // Tutorial image/icon
+                              if (_tutorialImage != null) _tutorialImage!,
+
+                              SizedBox(height: 40),
+
+                              // Title
+                              Text(
+                                _tutorialTitle,
+                                style: TextStyle(
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+
+                              SizedBox(height: 16),
+
+                              // Description
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 40),
+                                child: Text(
+                                  _tutorialDescription,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.grey[400],
+                                    height: 1.5,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+
+                              SizedBox(height: 40),
+
+                              // Got it button
+                              GestureDetector(
+                                onTap: _dismissTutorial,
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 60,
+                                    vertical: 18,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(30),
+                                  ),
+                                  child: Text(
+                                    'Got it',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: 200), // Space for bottom controls
+                    ],
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class OnboardingSecondPageBody extends StatefulWidget {
   final Function(bool active, double? selectedHeight, double? selectedWeight,
@@ -25,6 +26,8 @@ class _OnboardingSecondPageBodyState extends State<OnboardingSecondPageBody> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return SizedBox(
       width: double.infinity,
       child: Column(
@@ -56,7 +59,7 @@ class _OnboardingSecondPageBodyState extends State<OnboardingSecondPageBody> {
                       : S.of(context).onboardingHeightExampleHintCm,
                   filled: true,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(context.responsive.radius(10, min: 8, max: 11)),
                   ),
                 ),
                 keyboardType: TextInputType.numberWithOptions(decimal: true),
@@ -121,7 +124,7 @@ class _OnboardingSecondPageBodyState extends State<OnboardingSecondPageBody> {
                       : S.of(context).onboardingWeightExampleHintKg,
                   filled: true,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(context.responsive.radius(10, min: 8, max: 11)),
                   ),
                 ),
                 keyboardType: TextInputType.number,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/features/exercise/workout_summary_page.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class DescribeWorkoutPage extends StatefulWidget {
   const DescribeWorkoutPage({super.key});
@@ -22,6 +23,8 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Scaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.light
           ? Color(0xFFFFF9F0)
@@ -57,7 +60,7 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
             child: Text(
               'Describe Workout',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                 fontWeight: FontWeight.w800,
                 color: Theme.of(context).textTheme.bodyLarge?.color,
               ),
@@ -71,21 +74,21 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.all(24),
+                padding: context.responsive.paddingAll(24, min: 18, max: 27),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: 20),
+                    context.responsive.heightBox(20, min: 16, max: 23),
                     Text(
                       'Describe your workout',
                       style: TextStyle(
-                        fontSize: 36,
+                        fontSize: context.responsive.fontSize(36, min: 27, max: 41),
                         fontWeight: FontWeight.w900,
                         color: Theme.of(context).textTheme.bodyLarge?.color,
                         letterSpacing: -1.0,
                       ),
                     ),
-                    SizedBox(height: 32),
+                    context.responsive.heightBox(32, min: 28, max: 36),
                     TextField(
                       controller: _descriptionController,
                       maxLines: 8,
@@ -107,7 +110,7 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
                                 ? Colors.white
                                 : Color(0xFF2A2D2A),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                           borderSide: BorderSide(
                             color:
                                 Theme.of(context).brightness == Brightness.light
@@ -120,7 +123,7 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                           borderSide: BorderSide(
                             color:
                                 Theme.of(context).brightness == Brightness.light
@@ -133,7 +136,7 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                           borderSide: BorderSide(
                             color:
                                 Theme.of(context).brightness == Brightness.light
@@ -142,24 +145,24 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
                             width: 2,
                           ),
                         ),
-                        contentPadding: EdgeInsets.all(20),
+                        contentPadding: context.responsive.paddingAll(20, min: 15, max: 23),
                       ),
                     ),
-                    SizedBox(height: 32),
+                    context.responsive.heightBox(32, min: 28, max: 36),
                     Text(
                       'Estimated calories burned',
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                         fontWeight: FontWeight.w700,
                         color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
                     ),
-                    SizedBox(height: 16),
+                    context.responsive.heightBox(16, min: 12, max: 18),
                     TextField(
                       controller: _caloriesController,
                       keyboardType: TextInputType.number,
                       style: TextStyle(
-                        fontSize: 24,
+                        fontSize: context.responsive.fontSize(24, min: 18, max: 27),
                         fontWeight: FontWeight.w600,
                         color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
@@ -167,7 +170,7 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
                         suffix: Text(
                           'calories',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                             color:
                                 Theme.of(context).brightness == Brightness.light
                                     ? Colors.grey[600]
@@ -180,7 +183,7 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
                                 ? Colors.white
                                 : Color(0xFF2A2D2A),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                           borderSide: BorderSide(
                             color:
                                 Theme.of(context).brightness == Brightness.light
@@ -190,7 +193,7 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                           borderSide: BorderSide(
                             color:
                                 Theme.of(context).brightness == Brightness.light
@@ -200,7 +203,7 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                           borderSide: BorderSide(
                             color:
                                 Theme.of(context).brightness == Brightness.light
@@ -210,7 +213,7 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
                           ),
                         ),
                         contentPadding:
-                            EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                            context.responsive.paddingSymmetric(horizontal: 24, vertical: 20, minH: 20, maxH: 27, minV: 16, maxV: 23),
                       ),
                     ),
                   ],
@@ -218,7 +221,7 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.all(24),
+              padding: context.responsive.paddingAll(24, min: 18, max: 27),
               child: SizedBox(
                 width: double.infinity,
                 height: 60,
@@ -239,13 +242,13 @@ class _DescribeWorkoutPageState extends State<DescribeWorkoutPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color(0xFF1C1C1C),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
+                      borderRadius: BorderRadius.circular(context.responsive.radius(30, min: 28, max: 32)),
                     ),
                   ),
                   child: Text(
                     'Continue',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),

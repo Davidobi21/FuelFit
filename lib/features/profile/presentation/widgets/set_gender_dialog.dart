@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/domain/entity/user_gender_entity.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class SetGenderDialog extends StatelessWidget {
   const SetGenderDialog({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return SimpleDialog(
       title: Text(S.of(context).selectGenderDialogLabel),
       children: [

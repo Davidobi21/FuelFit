@@ -58,21 +58,21 @@ class MealDBO extends HiveObject {
       required this.source});
 
   factory MealDBO.fromMealEntity(MealEntity mealEntity) => MealDBO(
-      code: mealEntity.code,
-      name: mealEntity.name,
-      brands: mealEntity.brands,
-      thumbnailImageUrl: mealEntity.thumbnailImageUrl,
-      mainImageUrl: mealEntity.mainImageUrl,
-      url: mealEntity.url,
-      mealQuantity: mealEntity.mealQuantity,
-      mealUnit: mealEntity.mealUnit,
-      servingQuantity: mealEntity.servingQuantity,
-      servingUnit: mealEntity.servingUnit,
-      servingSize: mealEntity.servingSize,
-      nutriments:
-          MealNutrimentsDBO.fromProductNutrimentsEntity(mealEntity.nutriments),
-      source: MealSourceDBO.fromMealSourceEntity(mealEntity.source),
-  );
+        code: mealEntity.code,
+        name: mealEntity.name,
+        brands: mealEntity.brands,
+        thumbnailImageUrl: mealEntity.thumbnailImageUrl,
+        mainImageUrl: mealEntity.mainImageUrl,
+        url: mealEntity.url,
+        mealQuantity: mealEntity.mealQuantity,
+        mealUnit: mealEntity.mealUnit,
+        servingQuantity: mealEntity.servingQuantity,
+        servingUnit: mealEntity.servingUnit,
+        servingSize: mealEntity.servingSize,
+        nutriments: MealNutrimentsDBO.fromProductNutrimentsEntity(
+            mealEntity.nutriments),
+        source: MealSourceDBO.fromMealSourceEntity(mealEntity.source),
+      );
 
   factory MealDBO.fromJson(Map<String, dynamic> json) =>
       _$MealDBOFromJson(json);
@@ -105,6 +105,10 @@ enum MealSourceDBO {
         break;
       case MealSourceEntity.fdc:
         mealSourceDBO = MealSourceDBO.fdc;
+        break;
+      case MealSourceEntity.nigerianFoods:
+        // Nigerian foods are from Supabase, not stored in Hive
+        mealSourceDBO = MealSourceDBO.unknown;
         break;
     }
     return mealSourceDBO;

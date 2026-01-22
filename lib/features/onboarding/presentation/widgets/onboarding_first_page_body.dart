@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:opennutritracker/features/onboarding/domain/entity/user_gender_selection_entity.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class OnboardingFirstPageBody extends StatefulWidget {
   final Function(
@@ -24,6 +25,8 @@ class _OnboardingFirstPageBodyState extends State<OnboardingFirstPageBody> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return SizedBox(
       width: double.infinity,
       child: Column(
@@ -73,7 +76,7 @@ class _OnboardingFirstPageBodyState extends State<OnboardingFirstPageBody> {
               //fillColor: Colors.white,
               filled: true,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(context.responsive.radius(10, min: 8, max: 11)),
               ),
             ),
             onTap: onDateInputClicked,

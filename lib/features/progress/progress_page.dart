@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'package:opennutritracker/features/progress/chart_painters.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class ProgressPage extends StatefulWidget {
   const ProgressPage({super.key});
@@ -14,6 +15,8 @@ class _ProgressPageState extends State<ProgressPage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
         isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFF5F5F5);
@@ -33,7 +36,7 @@ class _ProgressPageState extends State<ProgressPage> {
                 child: Text(
                   'Progress',
                   style: TextStyle(
-                    fontSize: 36,
+                    fontSize: context.responsive.fontSize(36, min: 27, max: 41),
                     fontWeight: FontWeight.w900,
                     color: textColor,
                   ),
@@ -49,21 +52,21 @@ class _ProgressPageState extends State<ProgressPage> {
                 ],
               ),
 
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
               _buildCurrentWeightCard(),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
               _buildWeightProgressCard(),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
               _buildWeightChangesCard(),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
               _buildProgressPhotosCard(),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
               _buildDailyAverageCaloriesCard(),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
               _buildWeeklyEnergyCard(),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
               _buildExpenditureChangesCard(),
-              SizedBox(height: 16),
+              context.responsive.heightBox(16, min: 12, max: 18),
               _buildBMICard(),
             ],
           ),
@@ -78,24 +81,24 @@ class _ProgressPageState extends State<ProgressPage> {
     final subtitleColor = isDark ? Color(0xFFB8C1B5) : Colors.grey[600]!;
 
     return Container(
-      padding: EdgeInsets.all(20),
+      padding: context.responsive.paddingAll(20, min: 15, max: 23),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
       ),
       child: Column(
         children: [
-          Text('🔥', style: TextStyle(fontSize: 48)),
-          SizedBox(height: 12),
+          Text('🔥', style: TextStyle(fontSize: context.responsive.fontSize(48, min: 36, max: 55))),
+          context.responsive.heightBox(12, min: 9, max: 13),
           Text(
             'Day Streak',
             style: TextStyle(
-              fontSize: 16,
+              fontSize: context.responsive.fontSize(16, min: 12, max: 18),
               fontWeight: FontWeight.w700,
               color: subtitleColor,
             ),
           ),
-          SizedBox(height: 12),
+          context.responsive.heightBox(12, min: 9, max: 13),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -118,7 +121,7 @@ class _ProgressPageState extends State<ProgressPage> {
                       : Text(
                           entry.value,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: context.responsive.fontSize(12, min: 9, max: 13),
                             fontWeight: FontWeight.w600,
                             color: subtitleColor,
                           ),
@@ -138,10 +141,10 @@ class _ProgressPageState extends State<ProgressPage> {
     final subtitleColor = isDark ? Color(0xFFB8C1B5) : Colors.grey[600]!;
 
     return Container(
-      padding: EdgeInsets.all(20),
+      padding: context.responsive.paddingAll(20, min: 15, max: 23),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
       ),
       child: Column(
         children: [
@@ -156,23 +159,23 @@ class _ProgressPageState extends State<ProgressPage> {
               child: Text(
                 '5',
                 style: TextStyle(
-                  fontSize: 32,
+                  fontSize: context.responsive.fontSize(32, min: 24, max: 36),
                   fontWeight: FontWeight.w900,
                   color: Colors.white,
                 ),
               ),
             ),
           ),
-          SizedBox(height: 12),
+          context.responsive.heightBox(12, min: 9, max: 13),
           Text(
             'Badges Earned',
             style: TextStyle(
-              fontSize: 16,
+              fontSize: context.responsive.fontSize(16, min: 12, max: 18),
               fontWeight: FontWeight.w700,
               color: subtitleColor,
             ),
           ),
-          SizedBox(height: 12),
+          context.responsive.heightBox(12, min: 9, max: 13),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
@@ -206,10 +209,10 @@ class _ProgressPageState extends State<ProgressPage> {
     final subtitleColor = isDark ? Color(0xFFB8C1B5) : Colors.grey[600]!;
 
     return Container(
-      padding: EdgeInsets.all(24),
+      padding: context.responsive.paddingAll(24, min: 18, max: 27),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,7 +223,7 @@ class _ProgressPageState extends State<ProgressPage> {
               Text(
                 'Current Weight',
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                   fontWeight: FontWeight.w600,
                   color: subtitleColor,
                 ),
@@ -228,47 +231,47 @@ class _ProgressPageState extends State<ProgressPage> {
               Text(
                 'Next weigh-in: 7d',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                   color: subtitleColor,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 8),
+          context.responsive.heightBox(8, min: 6, max: 9),
           Text(
             '85 kg',
             style: TextStyle(
-              fontSize: 48,
+              fontSize: context.responsive.fontSize(48, min: 36, max: 55),
               fontWeight: FontWeight.w900,
               color: textColor,
             ),
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           Container(
             height: 8,
             decoration: BoxDecoration(
               color: isDark ? Color(0xFF3A3D3A) : Colors.grey[200],
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(context.responsive.radius(4, min: 3, max: 4)),
             ),
           ),
-          SizedBox(height: 12),
+          context.responsive.heightBox(12, min: 9, max: 13),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'Start: 85 kg',
-                style: TextStyle(fontSize: 14, color: subtitleColor),
+                style: TextStyle(fontSize: context.responsive.fontSize(14, min: 10, max: 16), color: subtitleColor),
               ),
               Text(
                 'Goal: 80 kg',
-                style: TextStyle(fontSize: 14, color: subtitleColor),
+                style: TextStyle(fontSize: context.responsive.fontSize(14, min: 10, max: 16), color: subtitleColor),
               ),
             ],
           ),
-          SizedBox(height: 8),
+          context.responsive.heightBox(8, min: 6, max: 9),
           Text(
             'At your goal by Mar 31, 2026.',
-            style: TextStyle(fontSize: 14, color: subtitleColor),
+            style: TextStyle(fontSize: context.responsive.fontSize(14, min: 10, max: 16), color: subtitleColor),
           ),
         ],
       ),
@@ -282,10 +285,10 @@ class _ProgressPageState extends State<ProgressPage> {
     final subtitleColor = isDark ? Color(0xFFB8C1B5) : Colors.grey[600]!;
 
     return Container(
-      padding: EdgeInsets.all(24),
+      padding: context.responsive.paddingAll(24, min: 18, max: 27),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,7 +299,7 @@ class _ProgressPageState extends State<ProgressPage> {
               Text(
                 'Weight Progress',
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                   fontWeight: FontWeight.w900,
                   color: textColor,
                 ),
@@ -307,13 +310,13 @@ class _ProgressPageState extends State<ProgressPage> {
                   SizedBox(width: 4),
                   Text(
                     '0% of goal',
-                    style: TextStyle(fontSize: 14, color: subtitleColor),
+                    style: TextStyle(fontSize: context.responsive.fontSize(14, min: 10, max: 16), color: subtitleColor),
                   ),
                 ],
               ),
             ],
           ),
-          SizedBox(height: 24),
+          context.responsive.heightBox(24, min: 20, max: 27),
           SizedBox(
             height: 200,
             child: CustomPaint(
@@ -342,10 +345,10 @@ class _ProgressPageState extends State<ProgressPage> {
     ];
 
     return Container(
-      padding: EdgeInsets.all(24),
+      padding: context.responsive.paddingAll(24, min: 18, max: 27),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -353,12 +356,12 @@ class _ProgressPageState extends State<ProgressPage> {
           Text(
             'Weight Changes',
             style: TextStyle(
-              fontSize: 20,
+              fontSize: context.responsive.fontSize(20, min: 15, max: 23),
               fontWeight: FontWeight.w900,
               color: textColor,
             ),
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           ...changes.map((change) => Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Row(
@@ -368,7 +371,7 @@ class _ProgressPageState extends State<ProgressPage> {
                       child: Text(
                         change['period']!,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                           color: subtitleColor,
                         ),
                       ),
@@ -379,7 +382,7 @@ class _ProgressPageState extends State<ProgressPage> {
                       height: 24,
                       decoration: BoxDecoration(
                         color: Colors.blue.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(4, min: 3, max: 4)),
                       ),
                     ),
                     SizedBox(width: 16),
@@ -387,7 +390,7 @@ class _ProgressPageState extends State<ProgressPage> {
                       child: Text(
                         change['value']!,
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                           fontWeight: FontWeight.w900,
                           color: textColor,
                         ),
@@ -400,7 +403,7 @@ class _ProgressPageState extends State<ProgressPage> {
                         Text(
                           change['change']!,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                             color: subtitleColor,
                           ),
                         ),
@@ -421,10 +424,10 @@ class _ProgressPageState extends State<ProgressPage> {
     final subtitleColor = isDark ? Color(0xFFB8C1B5) : Colors.grey[600]!;
 
     return Container(
-      padding: EdgeInsets.all(24),
+      padding: context.responsive.paddingAll(24, min: 18, max: 27),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -432,12 +435,12 @@ class _ProgressPageState extends State<ProgressPage> {
           Text(
             'Progress Photos',
             style: TextStyle(
-              fontSize: 20,
+              fontSize: context.responsive.fontSize(20, min: 15, max: 23),
               fontWeight: FontWeight.w900,
               color: textColor,
             ),
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           Row(
             children: [
               Container(
@@ -445,7 +448,7 @@ class _ProgressPageState extends State<ProgressPage> {
                 height: 100,
                 decoration: BoxDecoration(
                   color: isDark ? Color(0xFF3A3D3A) : Colors.grey[200],
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
                 ),
                 child: Icon(
                   Icons.person_outline,
@@ -461,11 +464,11 @@ class _ProgressPageState extends State<ProgressPage> {
                     Text(
                       'Want to add a photo to\ntrack your progress?',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                         color: subtitleColor,
                       ),
                     ),
-                    SizedBox(height: 12),
+                    context.responsive.heightBox(12, min: 9, max: 13),
                     OutlinedButton.icon(
                       onPressed: () {},
                       icon: Icon(Icons.add, size: 18),
@@ -476,7 +479,7 @@ class _ProgressPageState extends State<ProgressPage> {
                           color: isDark ? Color(0xFF3A3D3A) : Colors.grey[300]!,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(20, min: 18, max: 22)),
                         ),
                       ),
                     ),
@@ -497,10 +500,10 @@ class _ProgressPageState extends State<ProgressPage> {
     final subtitleColor = isDark ? Color(0xFFB8C1B5) : Colors.grey[600]!;
 
     return Container(
-      padding: EdgeInsets.all(24),
+      padding: context.responsive.paddingAll(24, min: 18, max: 27),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -508,18 +511,18 @@ class _ProgressPageState extends State<ProgressPage> {
           Text(
             'Daily Average Calories',
             style: TextStyle(
-              fontSize: 20,
+              fontSize: context.responsive.fontSize(20, min: 15, max: 23),
               fontWeight: FontWeight.w900,
               color: textColor,
             ),
           ),
-          SizedBox(height: 8),
+          context.responsive.heightBox(8, min: 6, max: 9),
           Row(
             children: [
               Text(
                 '74',
                 style: TextStyle(
-                  fontSize: 48,
+                  fontSize: context.responsive.fontSize(48, min: 36, max: 55),
                   fontWeight: FontWeight.w900,
                   color: textColor,
                 ),
@@ -528,13 +531,13 @@ class _ProgressPageState extends State<ProgressPage> {
               Text(
                 'cals',
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                   color: subtitleColor,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 24),
+          context.responsive.heightBox(24, min: 20, max: 27),
           SizedBox(
             height: 150,
             child: CustomPaint(
@@ -542,7 +545,7 @@ class _ProgressPageState extends State<ProgressPage> {
               size: Size.infinite,
             ),
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -553,7 +556,7 @@ class _ProgressPageState extends State<ProgressPage> {
               _buildLegendItem('🧈 Fats', Colors.blue),
             ],
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           _buildWeekSelector(),
         ],
       ),
@@ -567,10 +570,10 @@ class _ProgressPageState extends State<ProgressPage> {
     final subtitleColor = isDark ? Color(0xFFB8C1B5) : Colors.grey[600]!;
 
     return Container(
-      padding: EdgeInsets.all(24),
+      padding: context.responsive.paddingAll(24, min: 18, max: 27),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -578,12 +581,12 @@ class _ProgressPageState extends State<ProgressPage> {
           Text(
             'Weekly Energy',
             style: TextStyle(
-              fontSize: 20,
+              fontSize: context.responsive.fontSize(20, min: 15, max: 23),
               fontWeight: FontWeight.w900,
               color: textColor,
             ),
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -592,7 +595,7 @@ class _ProgressPageState extends State<ProgressPage> {
               _buildEnergyMetric('Energy', '-61', 'cal'),
             ],
           ),
-          SizedBox(height: 24),
+          context.responsive.heightBox(24, min: 20, max: 27),
           SizedBox(
             height: 200,
             child: CustomPaint(
@@ -600,7 +603,7 @@ class _ProgressPageState extends State<ProgressPage> {
               size: Size.infinite,
             ),
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -609,7 +612,7 @@ class _ProgressPageState extends State<ProgressPage> {
               _buildLegendItem('🍏 Consumed', Color(0xFF34C759)),
             ],
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           _buildWeekSelector(),
         ],
       ),
@@ -626,17 +629,17 @@ class _ProgressPageState extends State<ProgressPage> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: context.responsive.fontSize(14, min: 10, max: 16),
             color: subtitleColor,
           ),
         ),
-        SizedBox(height: 4),
+        context.responsive.heightBox(4, min: 3, max: 4),
         Row(
           children: [
             Text(
               value,
               style: TextStyle(
-                fontSize: 28,
+                fontSize: context.responsive.fontSize(28, min: 21, max: 32),
                 fontWeight: FontWeight.w900,
                 color: textColor,
               ),
@@ -645,7 +648,7 @@ class _ProgressPageState extends State<ProgressPage> {
             Text(
               unit,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                 color: subtitleColor,
               ),
             ),
@@ -670,10 +673,10 @@ class _ProgressPageState extends State<ProgressPage> {
     ];
 
     return Container(
-      padding: EdgeInsets.all(24),
+      padding: context.responsive.paddingAll(24, min: 18, max: 27),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -681,12 +684,12 @@ class _ProgressPageState extends State<ProgressPage> {
           Text(
             'Expenditure Changes',
             style: TextStyle(
-              fontSize: 20,
+              fontSize: context.responsive.fontSize(20, min: 15, max: 23),
               fontWeight: FontWeight.w900,
               color: textColor,
             ),
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           ...changes.map((change) => Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Row(
@@ -696,7 +699,7 @@ class _ProgressPageState extends State<ProgressPage> {
                       child: Text(
                         change['period']!,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                           color: subtitleColor,
                         ),
                       ),
@@ -707,7 +710,7 @@ class _ProgressPageState extends State<ProgressPage> {
                       height: 24,
                       decoration: BoxDecoration(
                         color: Colors.orange.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(4, min: 3, max: 4)),
                       ),
                     ),
                     SizedBox(width: 16),
@@ -715,7 +718,7 @@ class _ProgressPageState extends State<ProgressPage> {
                       child: Text(
                         change['value']!,
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                           fontWeight: FontWeight.w900,
                           color: textColor,
                         ),
@@ -728,7 +731,7 @@ class _ProgressPageState extends State<ProgressPage> {
                         Text(
                           change['change']!,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                             color: subtitleColor,
                           ),
                         ),
@@ -749,10 +752,10 @@ class _ProgressPageState extends State<ProgressPage> {
     final subtitleColor = isDark ? Color(0xFFB8C1B5) : Colors.grey[600]!;
 
     return Container(
-      padding: EdgeInsets.all(24),
+      padding: context.responsive.paddingAll(24, min: 18, max: 27),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -763,13 +766,13 @@ class _ProgressPageState extends State<ProgressPage> {
               Text(
                 'Your BMI',
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                   fontWeight: FontWeight.w900,
                   color: textColor,
                 ),
               ),
               Container(
-                padding: EdgeInsets.all(8),
+                padding: context.responsive.paddingAll(8, min: 6, max: 9),
                 decoration: BoxDecoration(
                   color: isDark ? Color(0xFF3A3D3A) : Colors.grey[200],
                   shape: BoxShape.circle,
@@ -782,13 +785,13 @@ class _ProgressPageState extends State<ProgressPage> {
               ),
             ],
           ),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           Row(
             children: [
               Text(
                 '19.4',
                 style: TextStyle(
-                  fontSize: 48,
+                  fontSize: context.responsive.fontSize(48, min: 36, max: 55),
                   fontWeight: FontWeight.w900,
                   color: textColor,
                 ),
@@ -799,12 +802,12 @@ class _ProgressPageState extends State<ProgressPage> {
                 children: [
                   Text(
                     'Your weight is',
-                    style: TextStyle(fontSize: 14, color: subtitleColor),
+                    style: TextStyle(fontSize: context.responsive.fontSize(14, min: 10, max: 16), color: subtitleColor),
                   ),
                   Text(
                     'Healthy',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF34C759),
                     ),
@@ -813,11 +816,11 @@ class _ProgressPageState extends State<ProgressPage> {
               ),
             ],
           ),
-          SizedBox(height: 24),
+          context.responsive.heightBox(24, min: 20, max: 27),
           Container(
             height: 12,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(context.responsive.radius(6, min: 5, max: 6)),
             ),
             child: Row(
               children: [
@@ -848,7 +851,7 @@ class _ProgressPageState extends State<ProgressPage> {
               ],
             ),
           ),
-          SizedBox(height: 12),
+          context.responsive.heightBox(12, min: 9, max: 13),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -873,14 +876,14 @@ class _ProgressPageState extends State<ProgressPage> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: context.responsive.fontSize(11, min: 8, max: 12),
             color: subtitleColor,
           ),
         ),
         Text(
           range,
           style: TextStyle(
-            fontSize: 10,
+            fontSize: context.responsive.fontSize(10, min: 7, max: 11),
             color: subtitleColor,
           ),
         ),
@@ -906,7 +909,7 @@ class _ProgressPageState extends State<ProgressPage> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: context.responsive.fontSize(13, min: 9, max: 14),
             color: subtitleColor,
           ),
         ),
@@ -919,10 +922,10 @@ class _ProgressPageState extends State<ProgressPage> {
     final weeks = ['This wk', 'Last wk', '2 wk ago', '3 wk ago'];
 
     return Container(
-      padding: EdgeInsets.all(4),
+      padding: context.responsive.paddingAll(4, min: 3, max: 4),
       decoration: BoxDecoration(
         color: isDark ? Color(0xFF3A3D3A) : Colors.grey[200],
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(context.responsive.radius(20, min: 18, max: 22)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -941,13 +944,13 @@ class _ProgressPageState extends State<ProgressPage> {
                   color: isSelected
                       ? (isDark ? Color(0xFF1C1C1C) : Colors.white)
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                 ),
                 child: Center(
                   child: Text(
                     week,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: context.responsive.fontSize(13, min: 9, max: 14),
                       fontWeight:
                           isSelected ? FontWeight.w700 : FontWeight.w500,
                       color: isDark ? Color(0xFFE2E3DD) : Colors.black,

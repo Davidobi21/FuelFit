@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 // Step 1: Confirm Name (First/Last)
 class ConfirmNamePage extends StatefulWidget {
@@ -22,6 +23,8 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
         isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFFFF9F0);
@@ -50,30 +53,30 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
                 ),
               ),
 
-              SizedBox(height: 48),
+              context.responsive.heightBox(48, min: 44, max: 52),
 
               // Title
               Text(
                 'Confirm your name',
                 style: TextStyle(
-                  fontSize: 36,
+                  fontSize: context.responsive.fontSize(36, min: 27, max: 41),
                   fontWeight: FontWeight.w900,
                   color: textColor,
                 ),
               ),
 
-              SizedBox(height: 12),
+              context.responsive.heightBox(12, min: 9, max: 13),
 
               // Subtitle
               Text(
                 'This is the name others will see in groups.',
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                   color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                 ),
               ),
 
-              SizedBox(height: 48),
+              context.responsive.heightBox(48, min: 44, max: 52),
 
               // First Name field
               Column(
@@ -82,16 +85,16 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
                   Text(
                     'First Name',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                       color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  SizedBox(height: 8),
+                  context.responsive.heightBox(8, min: 6, max: 9),
                   TextField(
                     controller: _firstNameController,
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                       fontWeight: FontWeight.w700,
                       color: textColor,
                     ),
@@ -102,30 +105,30 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
                       filled: true,
                       fillColor: cardColor,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                             color:
                                 isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                             color:
                                 isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                             color: isDark ? Color(0xFF69FF89) : Colors.black,
                             width: 2),
                       ),
-                      contentPadding: EdgeInsets.all(20),
+                      contentPadding: context.responsive.paddingAll(20, min: 15, max: 23),
                     ),
                   ),
                 ],
               ),
 
-              SizedBox(height: 24),
+              context.responsive.heightBox(24, min: 20, max: 27),
 
               // Last Name field
               Column(
@@ -134,16 +137,16 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
                   Text(
                     'Last Name',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                       color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  SizedBox(height: 8),
+                  context.responsive.heightBox(8, min: 6, max: 9),
                   TextField(
                     controller: _lastNameController,
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                       fontWeight: FontWeight.w700,
                       color: textColor,
                     ),
@@ -154,24 +157,24 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
                       filled: true,
                       fillColor: cardColor,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                             color:
                                 isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                             color:
                                 isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                             color: isDark ? Color(0xFF69FF89) : Colors.black,
                             width: 2),
                       ),
-                      contentPadding: EdgeInsets.all(20),
+                      contentPadding: context.responsive.paddingAll(20, min: 15, max: 23),
                     ),
                   ),
                 ],
@@ -203,14 +206,14 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
                     foregroundColor: isDark ? Color(0xFF1A1C19) : Colors.white,
                     padding: EdgeInsets.symmetric(vertical: 20),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(32),
+                      borderRadius: BorderRadius.circular(context.responsive.radius(32, min: 30, max: 34)),
                     ),
                     elevation: 0,
                   ),
                   child: Text(
                     'Continue',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -286,30 +289,30 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                 ),
               ),
 
-              SizedBox(height: 48),
+              context.responsive.heightBox(48, min: 44, max: 52),
 
               // Title
               Text(
                 'Create a username',
                 style: TextStyle(
-                  fontSize: 36,
+                  fontSize: context.responsive.fontSize(36, min: 27, max: 41),
                   fontWeight: FontWeight.w900,
                   color: textColor,
                 ),
               ),
 
-              SizedBox(height: 12),
+              context.responsive.heightBox(12, min: 9, max: 13),
 
               // Subtitle
               Text(
                 'This helps others find you in groups',
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                   color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                 ),
               ),
 
-              SizedBox(height: 48),
+              context.responsive.heightBox(48, min: 44, max: 52),
 
               // Username field
               Column(
@@ -318,17 +321,17 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                   Text(
                     'Username',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                       color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  SizedBox(height: 8),
+                  context.responsive.heightBox(8, min: 6, max: 9),
                   TextField(
                     controller: _usernameController,
                     onChanged: _checkUsernameAvailability,
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                       fontWeight: FontWeight.w700,
                       color: textColor,
                     ),
@@ -339,7 +342,7 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                       filled: true,
                       fillColor: cardColor,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                           color: _isAvailable
                               ? (isDark ? Color(0xFF69FF89) : Colors.grey[300]!)
@@ -347,7 +350,7 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                           color: _isAvailable
                               ? (isDark ? Color(0xFF69FF89) : Colors.grey[300]!)
@@ -355,7 +358,7 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                           color: _isAvailable
                               ? (isDark ? Color(0xFF69FF89) : Colors.black)
@@ -363,11 +366,11 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                           width: 2,
                         ),
                       ),
-                      contentPadding: EdgeInsets.all(20),
+                      contentPadding: context.responsive.paddingAll(20, min: 15, max: 23),
                     ),
                   ),
                   if (_usernameController.text.isNotEmpty) ...[
-                    SizedBox(height: 8),
+                    context.responsive.heightBox(8, min: 6, max: 9),
                     Row(
                       children: [
                         Icon(
@@ -381,7 +384,7 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                               ? 'This username is available'
                               : 'This username is taken',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                             color: _isAvailable ? Colors.green : Colors.red,
                             fontWeight: FontWeight.w600,
                           ),
@@ -420,14 +423,14 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                         isDark ? Color(0xFF3A3D3A) : Colors.grey[300],
                     padding: EdgeInsets.symmetric(vertical: 20),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(32),
+                      borderRadius: BorderRadius.circular(context.responsive.radius(32, min: 30, max: 34)),
                     ),
                     elevation: 0,
                   ),
                   child: Text(
                     'Continue',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -543,31 +546,31 @@ class _SetupProfilePhotoPageState extends State<SetupProfilePhotoPage> {
                 ),
               ),
 
-              SizedBox(height: 48),
+              context.responsive.heightBox(48, min: 44, max: 52),
 
               // Title
               Text(
                 'Add a profile photo',
                 style: TextStyle(
-                  fontSize: 36,
+                  fontSize: context.responsive.fontSize(36, min: 27, max: 41),
                   fontWeight: FontWeight.w900,
                   color: textColor,
                 ),
               ),
 
-              SizedBox(height: 12),
+              context.responsive.heightBox(12, min: 9, max: 13),
 
               // Subtitle
               Text(
                 'Your profile photo helps others recognize you\nin groups',
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                   color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                   height: 1.5,
                 ),
               ),
 
-              SizedBox(height: 48),
+              context.responsive.heightBox(48, min: 44, max: 52),
 
               // Avatar color selector with fade edges
               SizedBox(
@@ -625,7 +628,7 @@ class _SetupProfilePhotoPageState extends State<SetupProfilePhotoPage> {
                             child: Text(
                               'DO',
                               style: TextStyle(
-                                fontSize: 24,
+                                fontSize: context.responsive.fontSize(24, min: 18, max: 27),
                                 fontWeight: FontWeight.w900,
                                 color: Colors.white,
                               ),
@@ -638,34 +641,34 @@ class _SetupProfilePhotoPageState extends State<SetupProfilePhotoPage> {
                 ),
               ),
 
-              SizedBox(height: 32),
+              context.responsive.heightBox(32, min: 28, max: 36),
 
               // Swipe instruction
               Center(
                 child: Text(
                   '<< Swipe to select a photo >>',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: context.responsive.fontSize(14, min: 10, max: 16),
                     color: isDark ? Color(0xFFB8C1B5) : Colors.grey[500],
                   ),
                 ),
               ),
 
-              SizedBox(height: 24),
+              context.responsive.heightBox(24, min: 20, max: 27),
 
               // OR divider
               Center(
                 child: Text(
                   'OR',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                     fontWeight: FontWeight.w600,
                     color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                   ),
                 ),
               ),
 
-              SizedBox(height: 24),
+              context.responsive.heightBox(24, min: 20, max: 27),
 
               // Upload photo button
               Container(
@@ -673,7 +676,7 @@ class _SetupProfilePhotoPageState extends State<SetupProfilePhotoPage> {
                 padding: EdgeInsets.symmetric(vertical: 20),
                 decoration: BoxDecoration(
                   color: cardColor,
-                  borderRadius: BorderRadius.circular(32),
+                  borderRadius: BorderRadius.circular(context.responsive.radius(32, min: 30, max: 34)),
                   border: Border.all(
                       color: isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
                 ),
@@ -685,7 +688,7 @@ class _SetupProfilePhotoPageState extends State<SetupProfilePhotoPage> {
                     Text(
                       'Upload a photo',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                         fontWeight: FontWeight.w600,
                         color: textColor,
                       ),
@@ -707,14 +710,14 @@ class _SetupProfilePhotoPageState extends State<SetupProfilePhotoPage> {
                     foregroundColor: isDark ? Color(0xFF1A1C19) : Colors.white,
                     padding: EdgeInsets.symmetric(vertical: 20),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(32),
+                      borderRadius: BorderRadius.circular(context.responsive.radius(32, min: 30, max: 34)),
                     ),
                     elevation: 0,
                   ),
                   child: Text(
                     'Continue',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                       fontWeight: FontWeight.w700,
                     ),
                   ),

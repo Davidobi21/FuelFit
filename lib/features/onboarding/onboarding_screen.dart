@@ -22,6 +22,8 @@ import 'package:opennutritracker/features/onboarding/presentation/widgets/onboar
 import 'package:opennutritracker/features/onboarding/presentation/widgets/onboarding_generate_plan_page.dart';
 import 'package:opennutritracker/features/onboarding/presentation/widgets/onboarding_loading_page.dart';
 import 'package:opennutritracker/features/onboarding/presentation/widgets/onboarding_save_progress_page.dart';
+import 'package:opennutritracker/features/onboarding/presentation/widgets/email_signup_dialog.dart';
+import 'package:opennutritracker/features/onboarding/presentation/widgets/email_signin_dialog.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -58,10 +60,54 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   bool _shouldShowDesiredWeightPage = false;
   bool _shouldShowWeightLossSpeedPage = false;
 
+  bool _isHandlingSignIn = false;
+  bool _isExistingUserSignIn = false;
+
   @override
   void initState() {
     _onboardingBloc = locator<OnboardingBloc>();
     super.initState();
+
+    // Listen for auth state changes (for OAuth redirect)
+    Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+      final event = data.event;
+      if (event == AuthChangeEvent.signedIn &&
+          mounted &&
+          !_isHandlingSignIn &&
+          !_isExistingUserSignIn) {
+        // User just signed in via OAuth redirect (not from email dialog)
+        _isHandlingSignIn = true;
+        _handleSuccessfulSignIn();
+      }
+    });
+  }
+
+  Future<void> _handleSuccessfulSignIn() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user != null) {
+      // Check if this is an existing user or new user
+      final existingProfile = await Supabase.instance.client
+          .from('profiles')
+          .select()
+          .eq('id', user.id)
+          .maybeSingle();
+
+      if (existingProfile != null) {
+        // Existing user - skip onboarding, go straight to app
+        if (mounted) {
+          Navigator.pushReplacementNamed(context, NavigationOptions.mainRoute);
+        }
+      } else {
+        // New user - create profile with onboarding data and save to Hive
+        await _createUserProfile(user);
+
+        // Save to Hive and go to main app
+        if (mounted) {
+          _saveDataAndFinish(context);
+        }
+      }
+    }
+    _isHandlingSignIn = false;
   }
 
   @override
@@ -140,6 +186,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             bodyWidget: OnboardingIntroPageBody(
               setPageContent: _setIntroPageData,
               onGetStarted: () => _scrollToPage(1),
+              onSignIn: () => _showSignInDialog(context),
             )),
         PageViewModel(
             titleWidget: const SizedBox(),
@@ -269,24 +316,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             titleWidget: const SizedBox(),
             decoration: _pageDecoration,
             image: _defaultImageWidget,
-            bodyWidget: OnboardingSaveProgressPage(
-              onSkip: () {
-                // Skip to overview page
-                _scrollToPage(12);
-              },
-              onAppleSignIn: () {
-                // Apple Sign In not implemented yet
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Apple Sign-In coming soon!')),
-                );
-              },
-              onGoogleSignIn: () => _handleGoogleSignIn(context),
-            ),
-            footer: SizedBox.shrink()),
-        PageViewModel(
-            titleWidget: const SizedBox(),
-            decoration: _pageDecoration,
-            image: _defaultImageWidget,
             bodyWidget: OnboardingFinalOverviewPage(
               goalStatement: _getGoalStatement(),
               caloriesGoal: _onboardingBloc
@@ -309,10 +338,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             footer: HighlightButton(
               buttonLabel: "Let's get started!",
               onButtonPressed: () {
-                _onOverviewStartButtonPressed(context);
+                // Go to save progress page
+                _scrollToPage(12);
               },
               buttonActive: true,
             )),
+        PageViewModel(
+            titleWidget: const SizedBox(),
+            decoration: _pageDecoration,
+            image: _defaultImageWidget,
+            bodyWidget: OnboardingSaveProgressPage(
+              onSkip: () {
+                // Skip sign-in and go straight to app
+                _saveDataAndFinish(context);
+              },
+              onAppleSignIn: () {
+                // Apple Sign In not implemented yet
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Apple Sign-In coming soon!')),
+                );
+              },
+              onGoogleSignIn: () => _handleGoogleSignIn(context),
+              onEmailSignUp: () => _showEmailSignUpDialog(context),
+            ),
+            footer: SizedBox.shrink()),
       ];
 
   void _scrollToPage(int page) {
@@ -461,25 +510,61 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     });
   }
 
-  void _onOverviewStartButtonPressed(BuildContext context) {
-    final userEntity = _onboardingBloc.userSelection.toUserEntity();
-    final hasAcceptedDataCollection =
-        _onboardingBloc.userSelection.acceptDataCollection;
-    final usesImperialUnits = _onboardingBloc.userSelection.usesImperialUnits;
+  void _saveDataAndFinish(BuildContext context) {
+    final userSelection = _onboardingBloc.userSelection;
+
+    // Debug: Check which fields are missing
+    print('DEBUG: Checking onboarding data...');
+    print('Gender: ${userSelection.gender}');
+    print('Birthday: ${userSelection.birthday}');
+    print('Height: ${userSelection.height}');
+    print('Weight: ${userSelection.weight}');
+    print('Activity: ${userSelection.activity}');
+    print('Goal: ${userSelection.goal}');
+
+    final userEntity = userSelection.toUserEntity();
+    final hasAcceptedDataCollection = userSelection.acceptDataCollection;
+    final usesImperialUnits = userSelection.usesImperialUnits;
+
     if (userEntity != null) {
       _onboardingBloc.saveOnboardingData(
           context, userEntity, hasAcceptedDataCollection, usesImperialUnits);
       Navigator.pushReplacementNamed(context, NavigationOptions.mainRoute);
     } else {
-      // Error with user input
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(S.of(context).onboardingSaveUserError)));
+      // Error with user input - show which fields are missing
+      List<String> missingFields = [];
+      if (userSelection.gender == null) missingFields.add('Gender');
+      if (userSelection.birthday == null) missingFields.add('Birthday');
+      if (userSelection.height == null) missingFields.add('Height');
+      if (userSelection.weight == null) missingFields.add('Weight');
+      if (userSelection.activity == null) missingFields.add('Activity');
+      if (userSelection.goal == null) missingFields.add('Goal');
+
+      final errorMessage = missingFields.isEmpty
+          ? S.of(context).onboardingSaveUserError
+          : 'Missing: ${missingFields.join(', ')}';
+
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(errorMessage), duration: Duration(seconds: 5)));
       _scrollToPage(1);
     }
   }
 
   Future<void> _handleGoogleSignIn(BuildContext context) async {
     try {
+      // IMPORTANT: Save onboarding data to Hive BEFORE OAuth redirect
+      // This prevents data loss when the page reloads after redirect
+      final userEntity = _onboardingBloc.userSelection.toUserEntity();
+      if (userEntity != null) {
+        final hasAcceptedDataCollection =
+            _onboardingBloc.userSelection.acceptDataCollection;
+        final usesImperialUnits =
+            _onboardingBloc.userSelection.usesImperialUnits;
+
+        _onboardingBloc.saveOnboardingData(
+            context, userEntity, hasAcceptedDataCollection, usesImperialUnits);
+      }
+
       // Show loading indicator
       showDialog(
         context: context,
@@ -494,7 +579,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         OAuthProvider.google,
         redirectTo: kIsWeb
             ? null // Web uses default redirect
-            : 'io.supabase.flutterquickstart://login-callback/',
+            : 'com.opennutritracker.ont.opennutritracker://login-callback',
       );
 
       // Close loading dialog
@@ -516,26 +601,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         // Create user profile in database
         await _createUserProfile(user);
 
-        // Save onboarding data
-        final userEntity = _onboardingBloc.userSelection.toUserEntity();
-        final hasAcceptedDataCollection =
-            _onboardingBloc.userSelection.acceptDataCollection;
-        final usesImperialUnits =
-            _onboardingBloc.userSelection.usesImperialUnits;
-
-        if (userEntity != null) {
-          _onboardingBloc.saveOnboardingData(context, userEntity,
-              hasAcceptedDataCollection, usesImperialUnits);
-        }
-
-        // Show success message
+        // Show success message and navigate to main app
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Signed in as ${user.email}')),
           );
 
-          // Go to overview page
-          _scrollToPage(12);
+          // Data already saved to Hive before OAuth, just navigate to main app
+          Navigator.pushReplacementNamed(context, NavigationOptions.mainRoute);
         }
       }
     } on AuthException catch (error) {
@@ -567,17 +640,88 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           .maybeSingle();
 
       if (existingProfile == null) {
-        // Create new profile
+        // Get onboarding data
+        final userSelection = _onboardingBloc.userSelection;
+
+        // Create new profile with onboarding data
         await Supabase.instance.client.from('profiles').insert({
           'id': user.id,
           'email': user.email,
           'name': user.userMetadata?['name'] ?? user.email?.split('@')[0] ?? '',
           'avatar_url': user.userMetadata?['avatar_url'] ?? '',
+          // Onboarding data
+          'height_cm': userSelection.height,
+          'weight_kg': userSelection.weight,
+          'birthday': userSelection.birthday?.toIso8601String(),
+          'gender': userSelection.gender?.toString().split('.').last,
+          'goal': userSelection.goal?.toString().split('.').last,
+          'activity_level': userSelection.activity?.toString().split('.').last,
+          'uses_imperial_units': userSelection.usesImperialUnits,
         });
+      } else {
+        // Update existing profile with onboarding data
+        final userSelection = _onboardingBloc.userSelection;
+
+        await Supabase.instance.client.from('profiles').update({
+          'height_cm': userSelection.height,
+          'weight_kg': userSelection.weight,
+          'birthday': userSelection.birthday?.toIso8601String(),
+          'gender': userSelection.gender?.toString().split('.').last,
+          'goal': userSelection.goal?.toString().split('.').last,
+          'activity_level': userSelection.activity?.toString().split('.').last,
+          'uses_imperial_units': userSelection.usesImperialUnits,
+        }).eq('id', user.id);
       }
     } catch (error) {
       // Profile creation failed, but continue anyway
-      print('Error creating profile: $error');
+      print('Error creating/updating profile: $error');
     }
+  }
+
+  void _showEmailSignUpDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => EmailSignUpDialog(
+        onSuccess: (user) async {
+          // Create user profile in database
+          await _createUserProfile(user);
+
+          // Show success message and navigate to main app
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Account created! Welcome ${user.email}')),
+            );
+
+            // Data already saved to Hive before sign-up, just navigate to main app
+            Navigator.pushReplacementNamed(
+                context, NavigationOptions.mainRoute);
+          }
+        },
+      ),
+    );
+  }
+
+  void _showSignInDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => EmailSignInDialog(
+        onSuccess: (user) async {
+          // User signed in successfully - they already have an account
+          // Set flag to prevent auth listener from triggering onboarding
+          _isExistingUserSignIn = true;
+
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Welcome back, ${user.email}!')),
+            );
+
+            // For existing users, skip onboarding and go straight to main app
+            // Their profile data is already in Supabase
+            Navigator.pushReplacementNamed(
+                context, NavigationOptions.mainRoute);
+          }
+        },
+      ),
+    );
   }
 }

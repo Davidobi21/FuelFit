@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class OnboardingLoadingPage extends StatefulWidget {
   final VoidCallback onComplete;
@@ -56,42 +57,44 @@ class _OnboardingLoadingPageState extends State<OnboardingLoadingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 120),
+          context.responsive.heightBox(120, min: 116, max: 124),
           Center(
             child: Column(
               children: [
                 Text(
                   '$_progress%',
                   style: TextStyle(
-                    fontSize: 72,
+                    fontSize: context.responsive.fontSize(72, min: 60, max: 80),
                     fontWeight: FontWeight.w900,
                     color: Color(0xFF1C1C1C),
                   ),
                 ),
-                const SizedBox(height: 16),
+                context.responsive.heightBox(16, min: 12, max: 18),
                 Text(
                   'We\'re setting\neverything up for you',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 32,
+                    fontSize: context.responsive.fontSize(32, min: 24, max: 36),
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF1C1C1C),
                     height: 1.2,
                   ),
                 ),
-                const SizedBox(height: 32),
+                context.responsive.heightBox(32, min: 28, max: 36),
                 // Progress bar
                 Container(
                   height: 8,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(context.responsive.radius(4, min: 3, max: 4)),
                   ),
                   child: FractionallySizedBox(
                     alignment: Alignment.centerLeft,
@@ -105,16 +108,16 @@ class _OnboardingLoadingPageState extends State<OnboardingLoadingPage> {
                             Color(0xFF64B5F6),
                           ],
                         ),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(context.responsive.radius(4, min: 3, max: 4)),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
+                context.responsive.heightBox(24, min: 20, max: 27),
                 Text(
                   'Finalizing results...',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF1C1C1C),
                   ),
@@ -122,24 +125,24 @@ class _OnboardingLoadingPageState extends State<OnboardingLoadingPage> {
               ],
             ),
           ),
-          const SizedBox(height: 64),
+          context.responsive.heightBox(64, min: 60, max: 68),
           Text(
             'Daily recommendation for',
             style: TextStyle(
-              fontSize: 22,
+              fontSize: context.responsive.fontSize(22, min: 16, max: 25),
               fontWeight: FontWeight.w700,
               color: Color(0xFF1C1C1C),
             ),
           ),
-          const SizedBox(height: 24),
+          context.responsive.heightBox(24, min: 20, max: 27),
           _buildChecklistItem('Calories', _completedItems[0]),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           _buildChecklistItem('Carbs', _completedItems[1]),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           _buildChecklistItem('Protein', _completedItems[2]),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           _buildChecklistItem('Fats', _completedItems[3]),
-          SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           _buildChecklistItem('Health Score', _completedItems[4]),
         ],
       ),
@@ -152,14 +155,14 @@ class _OnboardingLoadingPageState extends State<OnboardingLoadingPage> {
         Text(
           '• ',
           style: TextStyle(
-            fontSize: 20,
+            fontSize: context.responsive.fontSize(20, min: 15, max: 23),
             color: Color(0xFF1C1C1C),
           ),
         ),
         Text(
           title,
           style: TextStyle(
-            fontSize: 18,
+            fontSize: context.responsive.fontSize(18, min: 13, max: 20),
             color: Color(0xFF1C1C1C),
           ),
         ),

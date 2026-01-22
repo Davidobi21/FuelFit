@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/features/onboarding/domain/entity/user_gender_selection_entity.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class OnboardingGenderPage extends StatefulWidget {
   final Function(bool active, UserGenderSelectionEntity? gender) setPageContent;
@@ -16,42 +17,44 @@ class _OnboardingGenderPageState extends State<OnboardingGenderPage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 80),
+          context.responsive.heightBox(80, min: 76, max: 84),
           Text(
             'Choose your Gender',
             style: TextStyle(
-              fontSize: 48,
+              fontSize: context.responsive.fontSize(48, min: 36, max: 55),
               fontWeight: FontWeight.w900,
               color: Color(0xFF1C1C1C),
               height: 1.1,
               letterSpacing: -1.0,
             ),
           ),
-          const SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           Text(
             'This will be used to calibrate your custom plan.',
             style: TextStyle(
-              fontSize: 16,
+              fontSize: context.responsive.fontSize(16, min: 12, max: 18),
               color: Colors.grey[600],
               height: 1.5,
             ),
           ),
-          const SizedBox(height: 48),
+          context.responsive.heightBox(48, min: 44, max: 52),
           _buildGenderOption(
             'Male',
             UserGenderSelectionEntity.genderMale,
           ),
-          const SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           _buildGenderOption(
             'Female',
             UserGenderSelectionEntity.genderFemale,
           ),
-          const SizedBox(height: 16),
+          context.responsive.heightBox(16, min: 12, max: 18),
           _buildGenderOption(
             'Other',
             null,
@@ -71,13 +74,13 @@ class _OnboardingGenderPageState extends State<OnboardingGenderPage> {
         });
         widget.setPageContent(true, gender);
       },
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 20),
         decoration: BoxDecoration(
           color: isSelected ? Color(0xFF1C1C1C) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
           border: Border.all(
             color: Colors.black,
             width: 2,
@@ -87,7 +90,7 @@ class _OnboardingGenderPageState extends State<OnboardingGenderPage> {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 18,
+            fontSize: context.responsive.fontSize(18, min: 13, max: 20),
             fontWeight: FontWeight.w600,
             color: isSelected ? Colors.white : Color(0xFF1C1C1C),
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/features/exercise/workout_summary_page.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class ManualCaloriesPage extends StatefulWidget {
   const ManualCaloriesPage({super.key});
@@ -19,6 +20,8 @@ class _ManualCaloriesPageState extends State<ManualCaloriesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Scaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.light
           ? Color(0xFFFFF9F0)
@@ -54,7 +57,7 @@ class _ManualCaloriesPageState extends State<ManualCaloriesPage> {
             child: Text(
               'Manual Entry',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                 fontWeight: FontWeight.w800,
                 color: Theme.of(context).textTheme.bodyLarge?.color,
               ),
@@ -68,25 +71,25 @@ class _ManualCaloriesPageState extends State<ManualCaloriesPage> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.all(24),
+                padding: context.responsive.paddingAll(24, min: 18, max: 27),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: 20),
+                    context.responsive.heightBox(20, min: 16, max: 23),
                     Text(
                       'Enter calories burned',
                       style: TextStyle(
-                        fontSize: 36,
+                        fontSize: context.responsive.fontSize(36, min: 27, max: 41),
                         fontWeight: FontWeight.w900,
                         color: Theme.of(context).textTheme.bodyLarge?.color,
                         letterSpacing: -1.0,
                       ),
                     ),
-                    SizedBox(height: 16),
+                    context.responsive.heightBox(16, min: 12, max: 18),
                     Text(
                       'Enter exactly how many calories you burned during your workout',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                         color: Theme.of(context)
                             .textTheme
                             .bodyMedium
@@ -94,13 +97,13 @@ class _ManualCaloriesPageState extends State<ManualCaloriesPage> {
                             ?.withOpacity(0.7),
                       ),
                     ),
-                    SizedBox(height: 48),
+                    context.responsive.heightBox(48, min: 44, max: 52),
                     TextField(
                       controller: _caloriesController,
                       keyboardType: TextInputType.number,
                       autofocus: true,
                       style: TextStyle(
-                        fontSize: 48,
+                        fontSize: context.responsive.fontSize(48, min: 36, max: 55),
                         fontWeight: FontWeight.w900,
                         color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
@@ -115,7 +118,7 @@ class _ManualCaloriesPageState extends State<ManualCaloriesPage> {
                         suffix: Text(
                           'cals',
                           style: TextStyle(
-                            fontSize: 24,
+                            fontSize: context.responsive.fontSize(24, min: 18, max: 27),
                             fontWeight: FontWeight.w600,
                             color:
                                 Theme.of(context).brightness == Brightness.light
@@ -129,7 +132,7 @@ class _ManualCaloriesPageState extends State<ManualCaloriesPage> {
                                 ? Colors.white
                                 : Color(0xFF2A2D2A),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                           borderSide: BorderSide(
                             color:
                                 Theme.of(context).brightness == Brightness.light
@@ -139,7 +142,7 @@ class _ManualCaloriesPageState extends State<ManualCaloriesPage> {
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                           borderSide: BorderSide(
                             color:
                                 Theme.of(context).brightness == Brightness.light
@@ -149,7 +152,7 @@ class _ManualCaloriesPageState extends State<ManualCaloriesPage> {
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
                           borderSide: BorderSide(
                             color:
                                 Theme.of(context).brightness == Brightness.light
@@ -159,7 +162,7 @@ class _ManualCaloriesPageState extends State<ManualCaloriesPage> {
                           ),
                         ),
                         contentPadding:
-                            EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+                            context.responsive.paddingSymmetric(horizontal: 24, vertical: 28, minH: 20, maxH: 27, minV: 24, maxV: 32),
                       ),
                     ),
                   ],
@@ -167,7 +170,7 @@ class _ManualCaloriesPageState extends State<ManualCaloriesPage> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.all(24),
+              padding: context.responsive.paddingAll(24, min: 18, max: 27),
               child: SizedBox(
                 width: double.infinity,
                 height: 60,
@@ -190,13 +193,13 @@ class _ManualCaloriesPageState extends State<ManualCaloriesPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color(0xFF1C1C1C),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
+                      borderRadius: BorderRadius.circular(context.responsive.radius(30, min: 28, max: 32)),
                     ),
                   ),
                   child: Text(
                     'Continue',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: context.responsive.fontSize(18, min: 13, max: 20),
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),

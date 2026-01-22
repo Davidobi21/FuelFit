@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
 class WeightHistoryPage extends StatelessWidget {
   const WeightHistoryPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
         isDark ? Theme.of(context).scaffoldBackgroundColor : Color(0xFFFFF9F0);
@@ -38,7 +41,7 @@ class WeightHistoryPage extends StatelessWidget {
             child: Text(
               'Weight History',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                 fontWeight: FontWeight.w800,
                 color: textColor,
               ),
@@ -48,14 +51,14 @@ class WeightHistoryPage extends StatelessWidget {
         ),
       ),
       body: ListView(
-        padding: EdgeInsets.all(16),
+        padding: context.responsive.paddingAll(16, min: 12, max: 18),
         children: [
-          SizedBox(height: 32),
+          context.responsive.heightBox(32, min: 28, max: 36),
           Container(
-            padding: EdgeInsets.all(20),
+            padding: context.responsive.paddingAll(20, min: 15, max: 23),
             decoration: BoxDecoration(
               color: cardColor,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -63,7 +66,7 @@ class WeightHistoryPage extends StatelessWidget {
                 Text(
                   '120 lbs',
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: context.responsive.fontSize(20, min: 15, max: 23),
                     fontWeight: FontWeight.w700,
                     color: textColor,
                   ),
@@ -71,7 +74,7 @@ class WeightHistoryPage extends StatelessWidget {
                 Text(
                   'January 11, 2026',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: context.responsive.fontSize(16, min: 12, max: 18),
                     color: subtitleColor,
                   ),
                 ),
