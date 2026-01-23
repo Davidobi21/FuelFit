@@ -13,6 +13,7 @@ import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.da
 import 'package:opennutritracker/features/daily_tracking/data/daily_tracking_data_source.dart';
 import 'package:opennutritracker/features/daily_tracking/domain/entity/logged_item_entity.dart';
 import 'package:opennutritracker/features/daily_tracking/presentation/widgets/recently_uploaded_widget.dart';
+import 'package:opennutritracker/features/friends/presentation/friends_page.dart';
 import 'dart:ui';
 import 'dart:math' as math;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -399,19 +400,21 @@ class _NewHomePageState extends State<NewHomePage>
                   )
                 : _selectedNavIndex == 1
                     ? const ProgressPage()
-                    : _selectedNavIndex == 3
-                        ? ProfilePage(
-                            onProfileUpdated: _loadProfileData,
-                          )
-                        : Center(
-                            child: Text(
-                              'Coming Soon',
-                              style: TextStyle(
-                                  fontSize: context.responsive
-                                      .fontSize(24, min: 18, max: 27),
-                                  fontWeight: FontWeight.w700),
-                            ),
-                          ),
+                    : _selectedNavIndex == 2
+                        ? const FriendsPage()
+                        : _selectedNavIndex == 3
+                            ? ProfilePage(
+                                onProfileUpdated: _loadProfileData,
+                              )
+                            : Center(
+                                child: Text(
+                                  'Coming Soon',
+                                  style: TextStyle(
+                                      fontSize: context.responsive
+                                          .fontSize(24, min: 18, max: 27),
+                                      fontWeight: FontWeight.w700),
+                                ),
+                              ),
             // Navigation Bar and FAB
             _buildBottomNavigation(),
             _buildFloatingActionButton(),
@@ -778,7 +781,6 @@ class _NewHomePageState extends State<NewHomePage>
       ),
     );
   }
-
 
   Widget _buildNutritionSlide() {
     final r = context.responsive;
@@ -1473,7 +1475,7 @@ class _NewHomePageState extends State<NewHomePage>
             children: [
               _buildNavItem(Icons.home, 'Home', 0, null),
               _buildNavItem(Icons.bar_chart_outlined, 'Progress', 1, null),
-              _buildNavItem(Icons.people_outline, 'Groups', 2, null),
+              _buildNavItem(Icons.people_outline, 'Friends', 2, null),
               _buildNavItem(
                 Icons.person_outline,
                 'Profile',
