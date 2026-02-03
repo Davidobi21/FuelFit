@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:opennutritracker/core/utils/responsive_utils.dart';
+import 'package:opennutritracker/core/services/google_auth_service.dart';
 
 class EmailSignInDialog extends StatefulWidget {
   final Function(User user) onSuccess;
@@ -19,6 +20,7 @@ class _EmailSignInDialogState extends State<EmailSignInDialog> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _googleAuthService = GoogleAuthService();
   bool _isLoading = false;
   bool _obscurePassword = true;
 
@@ -69,33 +71,35 @@ class _EmailSignInDialogState extends State<EmailSignInDialog> {
     try {
       setState(() => _isLoading = true);
 
-      final response = await Supabase.instance.client.auth.signInWithOAuth(
-        OAuthProvider.google,
-        redirectTo: kIsWeb
-            ? null
-            : 'com.opennutritracker.ont.opennutritracker://login-callback',
-      );
+      User? user;
 
+      // On web, use Supabase OAuth (has redirect but works reliably)
+      // On mobile, use native Google Sign-In (no redirect, better UX)
       if (kIsWeb) {
-        await Future.delayed(const Duration(seconds: 1));
+        // Web: Use Supabase OAuth flow
+        await Supabase.instance.client.auth.signInWithOAuth(
+          OAuthProvider.google,
+        );
+        // On web, the page will redirect, so we don't need to handle the response here
+        return;
+      } else {
+        // Mobile: Use native Google Sign-In (no Supabase redirect!)
+        user = await _googleAuthService.signInWithGoogle();
       }
-
-      final user = Supabase.instance.client.auth.currentUser;
 
       if (user != null && mounted) {
         Navigator.of(context).pop();
         widget.onSuccess(user);
-      }
-    } on AuthException catch (error) {
-      if (mounted) {
+      } else if (mounted) {
+        // User cancelled the sign-in
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Sign-in failed: ${error.message}')),
+          const SnackBar(content: Text('Sign-in cancelled')),
         );
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $error')),
+          SnackBar(content: Text('Sign-in failed: $error')),
         );
       }
     } finally {

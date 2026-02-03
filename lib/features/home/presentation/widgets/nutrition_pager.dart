@@ -442,7 +442,7 @@ class _NutritionPagerState extends State<NutritionPager> {
           // Apple Health connection card
           Container(
             width: double.infinity,
-            padding: r.paddingAll(20, min: 16, max: 24),
+            padding: r.paddingAll(24, min: 20, max: 28),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [Color(0xFFFF6B9D), Color(0xFFC06C84)],
@@ -462,16 +462,22 @@ class _NutritionPagerState extends State<NutritionPager> {
             child: Row(
               children: [
                 Container(
-                  width: 48,
-                  height: 48,
+                  width: 64,
+                  height: 64,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
-                    child: Text('❤️',
-                        style: TextStyle(
-                            fontSize: r.fontSize(24, min: 20, max: 28))),
+                    child: Image.asset(
+                      'assets/walking.png',
+                      width: 64,
+                      height: 64,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Text('❌', style: TextStyle(fontSize: 32));
+                      },
+                    ),
                   ),
                 ),
                 SizedBox(width: 16),
@@ -482,7 +488,7 @@ class _NutritionPagerState extends State<NutritionPager> {
                       Text(
                         'Connect Apple Health',
                         style: TextStyle(
-                          fontSize: r.fontSize(16, min: 14, max: 18),
+                          fontSize: r.fontSize(18, min: 16, max: 20),
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
                         ),
@@ -491,7 +497,7 @@ class _NutritionPagerState extends State<NutritionPager> {
                       Text(
                         'to track your steps.',
                         style: TextStyle(
-                          fontSize: r.fontSize(12, min: 10, max: 14),
+                          fontSize: r.fontSize(14, min: 12, max: 16),
                           color: Colors.white.withOpacity(0.9),
                         ),
                       ),
@@ -569,76 +575,105 @@ class _NutritionPagerState extends State<NutritionPager> {
               ),
               SizedBox(width: 12),
               Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    showWaterLoggingSheet(
-                      context,
-                      currentIntake: widget.waterIntake,
-                      dailyGoal: widget.waterGoal,
-                      onLog: (amount) {
-                        widget.onWaterLog(amount);
-                        Navigator.pop(context);
-                      },
-                    );
-                  },
-                  child: Container(
-                    padding: r.paddingAll(16, min: 12, max: 18),
-                    decoration: BoxDecoration(
-                      color: isDark ? Color(0xFF2A2D2A) : Colors.white,
-                      borderRadius:
-                          BorderRadius.circular(r.radius(20, min: 18, max: 22)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(isDark ? 0.2 : 0.06),
-                          blurRadius: 8,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+                child: Container(
+                  padding: r.paddingAll(16, min: 12, max: 18),
+                  decoration: BoxDecoration(
+                    color: isDark ? Color(0xFF2A2D2A) : Colors.white,
+                    borderRadius:
+                        BorderRadius.circular(r.radius(20, min: 18, max: 22)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(isDark ? 0.2 : 0.06),
+                        blurRadius: 8,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      // Left side: Water info
+                      Expanded(
+                        flex: 2,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('💧',
-                                style: TextStyle(
-                                    fontSize:
-                                        r.fontSize(16, min: 14, max: 18))),
-                            SizedBox(width: 8),
+                            Row(
+                              children: [
+                                Text('💧',
+                                    style: TextStyle(
+                                        fontSize:
+                                            r.fontSize(16, min: 14, max: 18))),
+                                SizedBox(width: 8),
+                                Text(
+                                  'Water',
+                                  style: TextStyle(
+                                    fontSize: r.fontSize(12, min: 10, max: 14),
+                                    color: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.color
+                                        ?.withOpacity(0.6),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            r.heightBox(8, min: 6, max: 10),
                             Text(
-                              'Water',
+                              '${(widget.waterIntake / 8).toStringAsFixed(1)} fl oz (${(widget.waterIntake / 8).toStringAsFixed(0)} cups)',
                               style: TextStyle(
-                                fontSize: r.fontSize(12, min: 10, max: 14),
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
-                                    ?.color
-                                    ?.withOpacity(0.6),
+                                fontSize: r.fontSize(14, min: 12, max: 16),
+                                fontWeight: FontWeight.w700,
+                                color: Theme.of(context).textTheme.bodyLarge?.color,
                               ),
+                            ),
+                            r.heightBox(8, min: 6, max: 10),
+                            Row(
+                              children: [
+                                GestureDetector(
+                                  onTap: () => widget.onWaterLog(-8),
+                                  child: Icon(Icons.remove_circle_outline,
+                                      size: 24, color: Colors.grey),
+                                ),
+                                Spacer(),
+                                GestureDetector(
+                                  onTap: () => widget.onWaterLog(8),
+                                  child: Icon(Icons.add_circle,
+                                      size: 24, color: Colors.blue),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                        r.heightBox(8, min: 6, max: 10),
-                        Text(
-                          '${(widget.waterIntake / 8).toStringAsFixed(1)} fl oz (${(widget.waterIntake / 8).toStringAsFixed(0)} cups)',
-                          style: TextStyle(
-                            fontSize: r.fontSize(14, min: 12, max: 16),
-                            fontWeight: FontWeight.w700,
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
+                      ),
+                      r.widthBox(16, min: 12, max: 20),
+                      // Right side: Water progress circle
+                      SizedBox(
+                        width: 80,
+                        height: 80,
+                        child: CustomPaint(
+                          painter: CutCircleProgressPainter(
+                            progress: (widget.waterIntake / widget.waterGoal).clamp(0.0, 1.0),
+                            color: Color(0xFF64B5F6),
+                            backgroundColor:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.grey.withOpacity(0.3)
+                                    : Colors.grey.withOpacity(0.2),
+                            cutPercentage: 0.25,
+                            strokeWidth: 8.0,
+                          ),
+                          child: Center(
+                            child: Text(
+                              '${((widget.waterIntake / widget.waterGoal) * 100).toInt()}%',
+                              style: TextStyle(
+                                fontSize: r.fontSize(16, min: 14, max: 18),
+                                fontWeight: FontWeight.w700,
+                                color: Theme.of(context).textTheme.bodyLarge?.color,
+                              ),
+                            ),
                           ),
                         ),
-                        r.heightBox(8, min: 6, max: 10),
-                        Row(
-                          children: [
-                            Icon(Icons.remove_circle_outline,
-                                size: 24, color: Colors.grey),
-                            Spacer(),
-                            Icon(Icons.add_circle,
-                                size: 24, color: Colors.blue),
-                          ],
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),

@@ -113,15 +113,22 @@ class DailyTrackingDataSource {
   }
 
   /// Get recently logged items (for "Recently uploaded" section)
+  /// Only returns items from today
   Future<List<LoggedItemEntity>> getRecentlyLoggedItems(
       {int limit = 10}) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) throw Exception('User not authenticated');
 
+    // Get today's date string
+    final now = DateTime.now();
+    final todayString =
+        DateTime(now.year, now.month, now.day).toIso8601String().split('T')[0];
+
     final response = await _supabase
         .from('logged_items')
         .select()
         .eq('user_id', userId)
+        .eq('logged_date', todayString) // Only today's items
         .order('logged_at', ascending: false)
         .limit(limit);
 

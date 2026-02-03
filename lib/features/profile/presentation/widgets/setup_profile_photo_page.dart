@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:opennutritracker/core/utils/responsive_utils.dart';
+import 'package:opennutritracker/core/services/profile_service.dart';
 
 // Step 1: Confirm Name (First/Last)
 class ConfirmNamePage extends StatefulWidget {
@@ -85,7 +86,8 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
                   Text(
                     'First Name',
                     style: TextStyle(
-                      fontSize: context.responsive.fontSize(14, min: 10, max: 16),
+                      fontSize:
+                          context.responsive.fontSize(14, min: 10, max: 16),
                       color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                       fontWeight: FontWeight.w500,
                     ),
@@ -94,7 +96,8 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
                   TextField(
                     controller: _firstNameController,
                     style: TextStyle(
-                      fontSize: context.responsive.fontSize(20, min: 15, max: 23),
+                      fontSize:
+                          context.responsive.fontSize(20, min: 15, max: 23),
                       fontWeight: FontWeight.w700,
                       color: textColor,
                     ),
@@ -105,24 +108,28 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
                       filled: true,
                       fillColor: cardColor,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
+                        borderRadius: BorderRadius.circular(
+                            context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                             color:
                                 isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
+                        borderRadius: BorderRadius.circular(
+                            context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                             color:
                                 isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
+                        borderRadius: BorderRadius.circular(
+                            context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                             color: isDark ? Color(0xFF69FF89) : Colors.black,
                             width: 2),
                       ),
-                      contentPadding: context.responsive.paddingAll(20, min: 15, max: 23),
+                      contentPadding:
+                          context.responsive.paddingAll(20, min: 15, max: 23),
                     ),
                   ),
                 ],
@@ -137,7 +144,8 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
                   Text(
                     'Last Name',
                     style: TextStyle(
-                      fontSize: context.responsive.fontSize(14, min: 10, max: 16),
+                      fontSize:
+                          context.responsive.fontSize(14, min: 10, max: 16),
                       color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                       fontWeight: FontWeight.w500,
                     ),
@@ -146,7 +154,8 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
                   TextField(
                     controller: _lastNameController,
                     style: TextStyle(
-                      fontSize: context.responsive.fontSize(20, min: 15, max: 23),
+                      fontSize:
+                          context.responsive.fontSize(20, min: 15, max: 23),
                       fontWeight: FontWeight.w700,
                       color: textColor,
                     ),
@@ -157,24 +166,28 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
                       filled: true,
                       fillColor: cardColor,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
+                        borderRadius: BorderRadius.circular(
+                            context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                             color:
                                 isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
+                        borderRadius: BorderRadius.circular(
+                            context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                             color:
                                 isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
+                        borderRadius: BorderRadius.circular(
+                            context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                             color: isDark ? Color(0xFF69FF89) : Colors.black,
                             width: 2),
                       ),
-                      contentPadding: context.responsive.paddingAll(20, min: 15, max: 23),
+                      contentPadding:
+                          context.responsive.paddingAll(20, min: 15, max: 23),
                     ),
                   ),
                 ],
@@ -206,14 +219,16 @@ class _ConfirmNamePageState extends State<ConfirmNamePage> {
                     foregroundColor: isDark ? Color(0xFF1A1C19) : Colors.white,
                     padding: EdgeInsets.symmetric(vertical: 20),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(context.responsive.radius(32, min: 30, max: 34)),
+                      borderRadius: BorderRadius.circular(
+                          context.responsive.radius(32, min: 30, max: 34)),
                     ),
                     elevation: 0,
                   ),
                   child: Text(
                     'Continue',
                     style: TextStyle(
-                      fontSize: context.responsive.fontSize(18, min: 13, max: 20),
+                      fontSize:
+                          context.responsive.fontSize(18, min: 13, max: 20),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -244,7 +259,9 @@ class CreateUsernamePage extends StatefulWidget {
 
 class _CreateUsernamePageState extends State<CreateUsernamePage> {
   final TextEditingController _usernameController = TextEditingController();
+  final ProfileService _profileService = ProfileService();
   bool _isAvailable = true;
+  bool _isChecking = false;
 
   @override
   void dispose() {
@@ -252,11 +269,32 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
     super.dispose();
   }
 
-  void _checkUsernameAvailability(String username) {
-    // Simulate username check (will be replaced with API call later)
+  Future<void> _checkUsernameAvailability(String username) async {
+    if (username.length < 3) {
+      setState(() {
+        _isAvailable = false;
+        _isChecking = false;
+      });
+      return;
+    }
+
     setState(() {
-      _isAvailable = username.length >= 3;
+      _isChecking = true;
     });
+
+    try {
+      final available = await _profileService.isUsernameAvailable(username);
+      setState(() {
+        _isAvailable = available;
+        _isChecking = false;
+      });
+    } catch (e) {
+      // If there's an error, assume it's available (fallback)
+      setState(() {
+        _isAvailable = true;
+        _isChecking = false;
+      });
+    }
   }
 
   @override
@@ -321,7 +359,8 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                   Text(
                     'Username',
                     style: TextStyle(
-                      fontSize: context.responsive.fontSize(14, min: 10, max: 16),
+                      fontSize:
+                          context.responsive.fontSize(14, min: 10, max: 16),
                       color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                       fontWeight: FontWeight.w500,
                     ),
@@ -331,7 +370,8 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                     controller: _usernameController,
                     onChanged: _checkUsernameAvailability,
                     style: TextStyle(
-                      fontSize: context.responsive.fontSize(20, min: 15, max: 23),
+                      fontSize:
+                          context.responsive.fontSize(20, min: 15, max: 23),
                       fontWeight: FontWeight.w700,
                       color: textColor,
                     ),
@@ -342,7 +382,8 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                       filled: true,
                       fillColor: cardColor,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
+                        borderRadius: BorderRadius.circular(
+                            context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                           color: _isAvailable
                               ? (isDark ? Color(0xFF69FF89) : Colors.grey[300]!)
@@ -350,7 +391,8 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
+                        borderRadius: BorderRadius.circular(
+                            context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                           color: _isAvailable
                               ? (isDark ? Color(0xFF69FF89) : Colors.grey[300]!)
@@ -358,7 +400,8 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
+                        borderRadius: BorderRadius.circular(
+                            context.responsive.radius(16, min: 14, max: 17)),
                         borderSide: BorderSide(
                           color: _isAvailable
                               ? (isDark ? Color(0xFF69FF89) : Colors.black)
@@ -366,7 +409,8 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                           width: 2,
                         ),
                       ),
-                      contentPadding: context.responsive.paddingAll(20, min: 15, max: 23),
+                      contentPadding:
+                          context.responsive.paddingAll(20, min: 15, max: 23),
                     ),
                   ),
                   if (_usernameController.text.isNotEmpty) ...[
@@ -384,7 +428,8 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                               ? 'This username is available'
                               : 'This username is taken',
                           style: TextStyle(
-                            fontSize: context.responsive.fontSize(14, min: 10, max: 16),
+                            fontSize: context.responsive
+                                .fontSize(14, min: 10, max: 16),
                             color: _isAvailable ? Colors.green : Colors.red,
                             fontWeight: FontWeight.w600,
                           ),
@@ -423,14 +468,16 @@ class _CreateUsernamePageState extends State<CreateUsernamePage> {
                         isDark ? Color(0xFF3A3D3A) : Colors.grey[300],
                     padding: EdgeInsets.symmetric(vertical: 20),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(context.responsive.radius(32, min: 30, max: 34)),
+                      borderRadius: BorderRadius.circular(
+                          context.responsive.radius(32, min: 30, max: 34)),
                     ),
                     elevation: 0,
                   ),
                   child: Text(
                     'Continue',
                     style: TextStyle(
-                      fontSize: context.responsive.fontSize(18, min: 13, max: 20),
+                      fontSize:
+                          context.responsive.fontSize(18, min: 13, max: 20),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -462,7 +509,10 @@ class SetupProfilePhotoPage extends StatefulWidget {
 }
 
 class _SetupProfilePhotoPageState extends State<SetupProfilePhotoPage> {
+  final ProfileService _profileService = ProfileService();
   int _selectedColorIndex = 5; // Default to blue gradient
+  String? _uploadedImageUrl;
+  bool _isUploading = false;
 
   final List<dynamic> _avatarColors = [
     Color(0xFFFF8A65), // Orange
@@ -500,19 +550,59 @@ class _SetupProfilePhotoPageState extends State<SetupProfilePhotoPage> {
     return Colors.grey;
   }
 
-  Future<void> _saveProfile() async {
-    // TODO: Save to backend when ready
-    // For now, save locally using SharedPreferences
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('firstName', widget.firstName);
-    await prefs.setString('lastName', widget.lastName);
-    await prefs.setString('username', widget.username);
-    await prefs.setInt('avatarColor',
-        _getColorValue(_avatarColors[_selectedColorIndex]).value);
+  Future<void> _handleUploadPhoto() async {
+    setState(() {
+      _isUploading = true;
+    });
 
-    if (mounted) {
-      // Pop back to profile page
-      Navigator.of(context).popUntil((route) => route.isFirst);
+    try {
+      final imageUrl = await _profileService.pickAndUploadProfilePicture();
+      if (imageUrl != null) {
+        setState(() {
+          _uploadedImageUrl = imageUrl;
+          _isUploading = false;
+        });
+      } else {
+        setState(() {
+          _isUploading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _isUploading = false;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error uploading photo: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _saveProfile() async {
+    try {
+      // Save profile data to both local and cloud
+      // Only save avatar color if no photo was uploaded
+      await _profileService.saveProfile(
+        firstName: widget.firstName,
+        lastName: widget.lastName,
+        username: widget.username,
+        avatarColor: _uploadedImageUrl == null
+            ? _getColorValue(_avatarColors[_selectedColorIndex]).value
+            : null,
+        profilePictureUrl: _uploadedImageUrl,
+      );
+
+      if (mounted) {
+        // Pop back to profile page
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error saving profile: $e')),
+        );
+      }
     }
   }
 
@@ -572,128 +662,227 @@ class _SetupProfilePhotoPageState extends State<SetupProfilePhotoPage> {
 
               context.responsive.heightBox(48, min: 44, max: 52),
 
-              // Avatar color selector with fade edges
-              SizedBox(
-                height: 90,
-                child: ShaderMask(
-                  shaderCallback: (Rect bounds) {
-                    return LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [
-                        bgColor,
-                        Colors.transparent,
-                        Colors.transparent,
-                        bgColor,
-                      ],
-                      stops: [0.0, 0.05, 0.95, 1.0],
-                    ).createShader(bounds);
-                  },
-                  blendMode: BlendMode.dstOut,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: _avatarColors.length,
-                    padding: EdgeInsets.symmetric(horizontal: 24),
-                    itemBuilder: (context, index) {
-                      final isSelected = _selectedColorIndex == index;
-                      final colorOrGradient = _avatarColors[index];
-
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedColorIndex = index;
-                          });
-                        },
-                        child: Container(
-                          width: 70,
-                          height: 70,
-                          margin: EdgeInsets.only(right: 12),
-                          decoration: BoxDecoration(
-                            color: colorOrGradient is Color
-                                ? colorOrGradient
-                                : null,
-                            gradient: colorOrGradient is LinearGradient
-                                ? colorOrGradient
-                                : null,
-                            shape: BoxShape.circle,
-                            border: isSelected
-                                ? Border.all(
-                                    color: isDark
-                                        ? Color(0xFF69FF89)
-                                        : Colors.black,
-                                    width: 3)
-                                : null,
+              // Show uploaded photo preview if available
+              if (_uploadedImageUrl != null) ...[
+                Center(
+                  child: Stack(
+                    children: [
+                      Container(
+                        width: 120,
+                        height: 120,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isDark ? Color(0xFF69FF89) : Colors.green,
+                            width: 3,
                           ),
-                          child: Center(
-                            child: Text(
-                              'DO',
-                              style: TextStyle(
-                                fontSize: context.responsive.fontSize(24, min: 18, max: 27),
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
+                          image: DecorationImage(
+                            image: NetworkImage(_uploadedImageUrl!),
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: GestureDetector(
+                          onTap: _handleUploadPhoto,
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: isDark ? Color(0xFF69FF89) : Colors.green,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: bgColor,
+                                width: 2,
                               ),
+                            ),
+                            child: Icon(
+                              Icons.edit,
+                              size: 18,
+                              color: isDark ? Color(0xFF1A1C19) : Colors.white,
                             ),
                           ),
                         ),
-                      );
+                      ),
+                    ],
+                  ),
+                ),
+                context.responsive.heightBox(24, min: 20, max: 27),
+                Center(
+                  child: Text(
+                    'Tap the edit icon to change photo',
+                    style: TextStyle(
+                      fontSize:
+                          context.responsive.fontSize(14, min: 10, max: 16),
+                      color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+                    ),
+                  ),
+                ),
+                context.responsive.heightBox(32, min: 28, max: 36),
+              ],
+
+              // Avatar color selector with fade edges (hide if photo uploaded)
+              if (_uploadedImageUrl == null)
+                SizedBox(
+                  height: 90,
+                  child: ShaderMask(
+                    shaderCallback: (Rect bounds) {
+                      return LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          bgColor,
+                          Colors.transparent,
+                          Colors.transparent,
+                          bgColor,
+                        ],
+                        stops: [0.0, 0.05, 0.95, 1.0],
+                      ).createShader(bounds);
                     },
+                    blendMode: BlendMode.dstOut,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _avatarColors.length,
+                      padding: EdgeInsets.symmetric(horizontal: 24),
+                      itemBuilder: (context, index) {
+                        final isSelected = _selectedColorIndex == index;
+                        final colorOrGradient = _avatarColors[index];
+
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedColorIndex = index;
+                            });
+                          },
+                          child: Container(
+                            width: 70,
+                            height: 70,
+                            margin: EdgeInsets.only(right: 12),
+                            decoration: BoxDecoration(
+                              color: colorOrGradient is Color
+                                  ? colorOrGradient
+                                  : null,
+                              gradient: colorOrGradient is LinearGradient
+                                  ? colorOrGradient
+                                  : null,
+                              shape: BoxShape.circle,
+                              border: isSelected
+                                  ? Border.all(
+                                      color: isDark
+                                          ? Color(0xFF69FF89)
+                                          : Colors.black,
+                                      width: 3)
+                                  : null,
+                            ),
+                            child: Center(
+                              child: Text(
+                                '${widget.firstName[0]}${widget.lastName[0]}'
+                                    .toUpperCase(),
+                                style: TextStyle(
+                                  fontSize: context.responsive
+                                      .fontSize(24, min: 18, max: 27),
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
 
-              context.responsive.heightBox(32, min: 28, max: 36),
+              // Only show swipe instruction and OR divider if no photo uploaded
+              if (_uploadedImageUrl == null) ...[
+                context.responsive.heightBox(32, min: 28, max: 36),
 
-              // Swipe instruction
-              Center(
-                child: Text(
-                  '<< Swipe to select a photo >>',
-                  style: TextStyle(
-                    fontSize: context.responsive.fontSize(14, min: 10, max: 16),
-                    color: isDark ? Color(0xFFB8C1B5) : Colors.grey[500],
+                // Swipe instruction
+                Center(
+                  child: Text(
+                    '<< Swipe to select a photo >>',
+                    style: TextStyle(
+                      fontSize:
+                          context.responsive.fontSize(14, min: 10, max: 16),
+                      color: isDark ? Color(0xFFB8C1B5) : Colors.grey[500],
+                    ),
                   ),
                 ),
-              ),
 
-              context.responsive.heightBox(24, min: 20, max: 27),
+                context.responsive.heightBox(24, min: 20, max: 27),
 
-              // OR divider
-              Center(
-                child: Text(
-                  'OR',
-                  style: TextStyle(
-                    fontSize: context.responsive.fontSize(16, min: 12, max: 18),
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+                // OR divider
+                Center(
+                  child: Text(
+                    'OR',
+                    style: TextStyle(
+                      fontSize:
+                          context.responsive.fontSize(16, min: 12, max: 18),
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
+                    ),
                   ),
                 ),
-              ),
 
-              context.responsive.heightBox(24, min: 20, max: 27),
+                context.responsive.heightBox(24, min: 20, max: 27),
+              ],
 
               // Upload photo button
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 20),
-                decoration: BoxDecoration(
-                  color: cardColor,
-                  borderRadius: BorderRadius.circular(context.responsive.radius(32, min: 30, max: 34)),
-                  border: Border.all(
-                      color: isDark ? Color(0xFF69FF89) : Colors.grey[300]!),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.image_outlined, size: 24, color: textColor),
-                    SizedBox(width: 12),
-                    Text(
-                      'Upload a photo',
-                      style: TextStyle(
-                        fontSize: context.responsive.fontSize(16, min: 12, max: 18),
-                        fontWeight: FontWeight.w600,
-                        color: textColor,
+              GestureDetector(
+                onTap: _isUploading ? null : _handleUploadPhoto,
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(vertical: 20),
+                  decoration: BoxDecoration(
+                    color: _uploadedImageUrl != null
+                        ? (isDark
+                            ? Color(0xFF69FF89).withOpacity(0.2)
+                            : Colors.green[50])
+                        : cardColor,
+                    borderRadius: BorderRadius.circular(
+                        context.responsive.radius(32, min: 30, max: 34)),
+                    border: Border.all(
+                        color: _uploadedImageUrl != null
+                            ? (isDark ? Color(0xFF69FF89) : Colors.green)
+                            : (isDark ? Color(0xFF69FF89) : Colors.grey[300]!)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (_isUploading)
+                        SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      else
+                        Icon(
+                          _uploadedImageUrl != null
+                              ? Icons.check_circle
+                              : Icons.image_outlined,
+                          size: 24,
+                          color: _uploadedImageUrl != null
+                              ? (isDark ? Color(0xFF69FF89) : Colors.green)
+                              : textColor,
+                        ),
+                      SizedBox(width: 12),
+                      Text(
+                        _uploadedImageUrl != null
+                            ? 'Change photo'
+                            : 'Upload a photo',
+                        style: TextStyle(
+                          fontSize:
+                              context.responsive.fontSize(16, min: 12, max: 18),
+                          fontWeight: FontWeight.w600,
+                          color: _uploadedImageUrl != null
+                              ? (isDark ? Color(0xFF69FF89) : Colors.green)
+                              : textColor,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
 
@@ -710,14 +899,16 @@ class _SetupProfilePhotoPageState extends State<SetupProfilePhotoPage> {
                     foregroundColor: isDark ? Color(0xFF1A1C19) : Colors.white,
                     padding: EdgeInsets.symmetric(vertical: 20),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(context.responsive.radius(32, min: 30, max: 34)),
+                      borderRadius: BorderRadius.circular(
+                          context.responsive.radius(32, min: 30, max: 34)),
                     ),
                     elevation: 0,
                   ),
                   child: Text(
                     'Continue',
                     style: TextStyle(
-                      fontSize: context.responsive.fontSize(18, min: 13, max: 20),
+                      fontSize:
+                          context.responsive.fontSize(18, min: 13, max: 20),
                       fontWeight: FontWeight.w700,
                     ),
                   ),

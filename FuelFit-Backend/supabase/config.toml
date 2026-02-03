@@ -55,12 +55,18 @@ enable_confirmations = false
 
 # Edge Functions configuration
 [functions]
-# Enable or disable Edge Functions
-enabled = true
-
 # Function-specific settings
 [functions.get-nigerian-foods]
 verify_jwt = false
 
 [functions.get-food-by-id]
+verify_jwt = false
+
+[functions.lookup-food-barcode]
+verify_jwt = true
+
+[functions.sync-usda-foods]
+verify_jwt = false
+
+[functions.sync-openfoodfacts]
 verify_jwt = false

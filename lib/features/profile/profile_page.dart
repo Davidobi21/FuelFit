@@ -7,6 +7,7 @@ import 'package:opennutritracker/core/domain/entity/user_pal_entity.dart';
 import 'package:opennutritracker/core/domain/entity/user_weight_goal_entity.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/core/services/profile_service.dart';
 import 'package:opennutritracker/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/bmi_overview.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/set_gender_dialog.dart';
@@ -15,6 +16,7 @@ import 'package:opennutritracker/features/profile/presentation/widgets/set_heigh
 import 'package:opennutritracker/features/profile/presentation/widgets/set_pal_category_dialog.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/set_weight_dialog.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/setup_profile_photo_page.dart';
+import 'package:opennutritracker/features/profile/presentation/widgets/edit_profile_page.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/personal_details_page.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/preferences_page.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/edit_nutrition_goals_page.dart';
@@ -40,10 +42,12 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   late ProfileBloc _profileBloc;
+  final ProfileService _profileService = ProfileService();
   String? _firstName;
   String? _lastName;
   String? _username;
   Color? _avatarColor;
+  String? _profilePictureUrl;
 
   @override
   void initState() {
@@ -53,25 +57,52 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _loadProfileData() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _firstName = prefs.getString('firstName');
-      _lastName = prefs.getString('lastName');
-      _username = prefs.getString('username');
-      final colorValue = prefs.getInt('avatarColor');
-      if (colorValue != null) {
-        _avatarColor = Color(colorValue);
-      }
-    });
+    // Load profile from Supabase (which also syncs to local storage)
+    final profileData = await _profileService.loadProfile();
+
+    if (profileData != null) {
+      setState(() {
+        _firstName = profileData['firstName'];
+        _lastName = profileData['lastName'];
+        _username = profileData['username'];
+        final colorValue = profileData['avatarColor'];
+        if (colorValue != null) {
+          _avatarColor = Color(colorValue);
+        }
+        _profilePictureUrl = profileData['profilePictureUrl'];
+      });
+    }
   }
 
   Future<void> _startProfileSetup() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const ConfirmNamePage(),
-      ),
-    );
+    // Check if profile already exists
+    final hasProfile =
+        _firstName != null && _lastName != null && _username != null;
+
+    if (hasProfile) {
+      // Show edit profile page
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => EditProfilePage(
+            firstName: _firstName!,
+            lastName: _lastName!,
+            username: _username!,
+            avatarColor: _avatarColor?.value,
+            profilePictureUrl: _profilePictureUrl,
+          ),
+        ),
+      );
+    } else {
+      // Show full profile setup flow
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const ConfirmNamePage(),
+        ),
+      );
+    }
+
     // Reload profile data after returning
     await _loadProfileData();
     // Notify parent that profile was updated
@@ -356,6 +387,9 @@ class _ProfilePageState extends State<ProfilePage> {
               );
               if (result == true && mounted) {
                 try {
+                  // Clear profile data from local storage
+                  await _profileService.clearProfile();
+
                   // Sign out from Supabase
                   await Supabase.instance.client.auth.signOut();
 
@@ -452,7 +486,8 @@ class _ProfilePageState extends State<ProfilePage> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? Color(0xFF2A2D2A) : Colors.white,
-        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
+        borderRadius: BorderRadius.circular(
+            context.responsive.radius(24, min: 22, max: 26)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
@@ -476,7 +511,8 @@ class _ProfilePageState extends State<ProfilePage> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? Color(0xFF2A2D2A) : Colors.white,
-        borderRadius: BorderRadius.circular(context.responsive.radius(24, min: 22, max: 26)),
+        borderRadius: BorderRadius.circular(
+            context.responsive.radius(24, min: 22, max: 26)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
@@ -486,31 +522,50 @@ class _ProfilePageState extends State<ProfilePage> {
         ],
       ),
       child: ListTile(
-        contentPadding: context.responsive.paddingSymmetric(horizontal: 16, vertical: 12, minH: 12, maxH: 18, minV: 9, maxV: 13),
-        leading: hasName && _avatarColor != null
+        contentPadding: context.responsive.paddingSymmetric(
+            horizontal: 16,
+            vertical: 12,
+            minH: 12,
+            maxH: 18,
+            minV: 9,
+            maxV: 13),
+        leading: _profilePictureUrl != null
             ? Container(
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: _avatarColor,
                   shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Text(
-                    '${_firstName![0]}${_lastName![0]}'.toUpperCase(),
-                    style: TextStyle(
-                      fontSize: context.responsive.fontSize(20, min: 15, max: 23),
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                    ),
+                  image: DecorationImage(
+                    image: NetworkImage(_profilePictureUrl!),
+                    fit: BoxFit.cover,
                   ),
                 ),
               )
-            : Icon(
-                Icons.person_outline,
-                size: 24,
-                color: textColor,
-              ),
+            : (hasName && _avatarColor != null
+                ? Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: _avatarColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Text(
+                        '${_firstName![0]}${_lastName![0]}'.toUpperCase(),
+                        style: TextStyle(
+                          fontSize:
+                              context.responsive.fontSize(20, min: 15, max: 23),
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  )
+                : Icon(
+                    Icons.person_outline,
+                    size: 24,
+                    color: textColor,
+                  )),
         title: Text(
           hasName ? '$_firstName $_lastName' : 'Tap to set name',
           style: TextStyle(
@@ -557,7 +612,8 @@ class _ProfilePageState extends State<ProfilePage> {
     final subtitleColor = isDark ? Color(0xFFB8C1B5) : Colors.grey[600]!;
 
     return ListTile(
-      contentPadding: context.responsive.paddingSymmetric(horizontal: 16, vertical: 8, minH: 12, maxH: 18, minV: 6, maxV: 9),
+      contentPadding: context.responsive.paddingSymmetric(
+          horizontal: 16, vertical: 8, minH: 12, maxH: 18, minV: 6, maxV: 9),
       leading: Icon(
         icon,
         size: 24,

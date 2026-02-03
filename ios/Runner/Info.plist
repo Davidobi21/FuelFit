@@ -68,6 +68,15 @@
 				<string>com.opennutritracker.ont.opennutritracker</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<!-- Google Sign-In reversed client ID -->
+				<string>com.googleusercontent.apps.998545017399-61teu73nne1ir4qn50r4tbs6nmpp5vff</string>
+			</array>
+		</dict>
 	</array>
 </dict>
 </plist>

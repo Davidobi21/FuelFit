@@ -45,11 +45,13 @@ class _NewHomePageState extends State<NewHomePage>
   bool _isActionSheetOpen = false;
   late PageController _pageController;
   int _currentSlide = 0;
+  bool _isLoadingStreak = false;
 
   // Profile data for avatar in nav bar
   String? _firstName;
   String? _lastName;
   dynamic _avatarColor;
+  String? _profilePictureUrl;
 
   // Daily tracking
   final _dailyTrackingDataSource = locator<DailyTrackingDataSource>();
@@ -59,6 +61,11 @@ class _NewHomePageState extends State<NewHomePage>
   // Water tracking
   double _waterIntake = 0.0; // in fl oz
   double _waterGoal = 64.0; // 8 cups = 64 fl oz
+
+  // Cache for daily totals to avoid repeated database calls
+  Map<String, int>? _cachedDailyTotals;
+  DateTime? _lastTotalsUpdate;
+  bool _isLoadingTotals = false;
 
   @override
   void initState() {
@@ -73,10 +80,15 @@ class _NewHomePageState extends State<NewHomePage>
       CurvedAnimation(
           parent: _navAnimationController!, curve: Curves.easeInOut),
     );
+
+    // Load essential data only
     _loadProfileData();
+    _loadWaterIntake();
     _loadRecentlyLoggedItems();
-    _calculateStreak(); // Calculate streak after other initializations
-    _loadWaterIntake(); // Load water intake data
+    _loadDailyTotals();
+
+    // Load streak in background (it's slow)
+    _calculateStreak();
 
     // Add observer to detect when app comes back to foreground
     WidgetsBinding.instance.addObserver(this);
@@ -105,13 +117,34 @@ class _NewHomePageState extends State<NewHomePage>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       // App came back to foreground, reload data
-      _loadRecentlyLoggedItems();
-      _calculateStreak(); // Recalculate streak when app resumes
-      setState(() {}); // Trigger rebuild to update calorie counts
+      _refreshDashboard();
+    }
+  }
+
+  /// Refresh essential dashboard data only (fast refresh)
+  Future<void> _refreshDashboard() async {
+    // Clear cache to force fresh data
+    _cachedDailyTotals = null;
+    _lastTotalsUpdate = null;
+
+    // Reload HomeBloc to get fresh Hive data
+    _homeBloc.add(const LoadItemsEvent());
+
+    // Only load fast queries - skip expensive streak calculation
+    await Future.wait([
+      _loadRecentlyLoggedItems(),
+      _loadDailyTotals(),
+    ]);
+
+    // Trigger rebuild
+    if (mounted) {
+      setState(() {});
     }
   }
 
   Future<void> _loadRecentlyLoggedItems() async {
+    if (_isLoadingRecentItems) return; // Prevent concurrent loads
+
     setState(() {
       _isLoadingRecentItems = true;
     });
@@ -119,34 +152,70 @@ class _NewHomePageState extends State<NewHomePage>
     try {
       final items =
           await _dailyTrackingDataSource.getRecentlyLoggedItems(limit: 5);
-      setState(() {
-        _recentlyLoggedItems = items;
-        _isLoadingRecentItems = false;
-      });
-      // Recalculate streak after loading items
-      await _calculateStreak();
+      if (mounted) {
+        setState(() {
+          _recentlyLoggedItems = items;
+          _isLoadingRecentItems = false;
+        });
+      }
     } catch (e) {
       print('Error loading recently logged items: $e');
-      setState(() {
-        _isLoadingRecentItems = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoadingRecentItems = false;
+        });
+      }
     }
   }
 
-  Future<Map<String, int>> _getDailyTotalsFromSupabase() async {
+  /// Load daily totals - immediate, no caching for instant updates
+  Future<void> _loadDailyTotals() async {
+    if (_isLoadingTotals) return; // Prevent concurrent loads
+
+    setState(() {
+      _isLoadingTotals = true;
+    });
+
     try {
-      return await _dailyTrackingDataSource.getDailyTotals(DateTime.now());
+      final totals =
+          await _dailyTrackingDataSource.getDailyTotals(DateTime.now());
+      if (mounted) {
+        setState(() {
+          _cachedDailyTotals = totals;
+          _lastTotalsUpdate = DateTime.now();
+          _isLoadingTotals = false;
+        });
+      }
     } catch (e) {
       print('Error getting daily totals: $e');
-      return {
-        'calories': 0,
-        'protein': 0,
-        'carbs': 0,
-        'fats': 0,
-        'caloriesBurned': 0,
-        'caloriesConsumed': 0,
-      };
+      if (mounted) {
+        setState(() {
+          _cachedDailyTotals = {
+            'calories': 0,
+            'protein': 0,
+            'carbs': 0,
+            'fats': 0,
+            'caloriesBurned': 0,
+            'caloriesConsumed': 0,
+          };
+          _lastTotalsUpdate = DateTime.now();
+          _isLoadingTotals = false;
+        });
+      }
     }
+  }
+
+  Map<String, int> _getDailyTotalsFromSupabase() {
+    // Return cached data or default values
+    return _cachedDailyTotals ??
+        {
+          'calories': 0,
+          'protein': 0,
+          'carbs': 0,
+          'fats': 0,
+          'caloriesBurned': 0,
+          'caloriesConsumed': 0,
+        };
   }
 
   Future<void> _loadProfileData() async {
@@ -154,6 +223,7 @@ class _NewHomePageState extends State<NewHomePage>
     setState(() {
       _firstName = prefs.getString('firstName');
       _lastName = prefs.getString('lastName');
+      _profilePictureUrl = prefs.getString('profilePictureUrl');
 
       // Load avatar color - can be either int or string
       // Try int first (solid color)
@@ -206,10 +276,21 @@ class _NewHomePageState extends State<NewHomePage>
       if (index == 3) {
         _loadProfileData();
       }
+
+      // Refresh dashboard when switching back to Home tab
+      if (index == 0) {
+        _refreshDashboard();
+      }
     }
   }
 
   Future<void> _calculateStreak() async {
+    if (_isLoadingStreak) return; // Prevent concurrent loads
+
+    setState(() {
+      _isLoadingStreak = true;
+    });
+
     try {
       // Get all logged items from Supabase
       final allItems =
@@ -219,9 +300,12 @@ class _NewHomePageState extends State<NewHomePage>
 
       if (allItems.isEmpty) {
         print('DEBUG: No logged items found');
-        setState(() {
-          _streakDays = 0;
-        });
+        if (mounted) {
+          setState(() {
+            _streakDays = 0;
+            _isLoadingStreak = false;
+          });
+        }
         return;
       }
 
@@ -258,15 +342,21 @@ class _NewHomePageState extends State<NewHomePage>
 
       print('DEBUG: Final streak: $streak');
 
-      setState(() {
-        _streakDays = streak;
-        _loggedDays = loggedDates;
-      });
+      if (mounted) {
+        setState(() {
+          _streakDays = streak;
+          _loggedDays = loggedDates;
+          _isLoadingStreak = false;
+        });
+      }
     } catch (e) {
       print('Error calculating streak: $e');
-      setState(() {
-        _streakDays = 0;
-      });
+      if (mounted) {
+        setState(() {
+          _streakDays = 0;
+          _isLoadingStreak = false;
+        });
+      }
     }
   }
 
@@ -326,18 +416,10 @@ class _NewHomePageState extends State<NewHomePage>
                       // Scrollable content
                       Expanded(
                         child: SingleChildScrollView(
-                          child: FutureBuilder<Map<String, int>>(
-                            future: _getDailyTotalsFromSupabase(),
-                            builder: (context, snapshot) {
-                              final supabaseTotals = snapshot.data ??
-                                  {
-                                    'calories': 0,
-                                    'protein': 0,
-                                    'carbs': 0,
-                                    'fats': 0,
-                                    'caloriesBurned': 0,
-                                    'caloriesConsumed': 0,
-                                  };
+                          child: Builder(
+                            builder: (context) {
+                              final supabaseTotals =
+                                  _getDailyTotalsFromSupabase();
 
                               // Combine Hive and Supabase data
                               final totalSupplied = state.totalKcalSupplied +
@@ -905,7 +987,7 @@ class _NewHomePageState extends State<NewHomePage>
           // Apple Health connection card
           Container(
             width: double.infinity,
-            padding: r.paddingAll(20, min: 16, max: 24),
+            padding: r.paddingAll(24, min: 20, max: 28),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [Color(0xFFFF6B9D), Color(0xFFC06C84)],
@@ -925,16 +1007,22 @@ class _NewHomePageState extends State<NewHomePage>
             child: Row(
               children: [
                 Container(
-                  width: 48,
-                  height: 48,
+                  width: 64,
+                  height: 64,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
-                    child: Text('❤️',
-                        style: TextStyle(
-                            fontSize: r.fontSize(24, min: 20, max: 28))),
+                    child: Image.asset(
+                      'assets/walking.png',
+                      width: 64,
+                      height: 64,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Text('❌', style: TextStyle(fontSize: 32));
+                      },
+                    ),
                   ),
                 ),
                 SizedBox(width: 16),
@@ -945,7 +1033,7 @@ class _NewHomePageState extends State<NewHomePage>
                       Text(
                         'Connect Apple Health',
                         style: TextStyle(
-                          fontSize: r.fontSize(16, min: 14, max: 18),
+                          fontSize: r.fontSize(18, min: 16, max: 20),
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
                         ),
@@ -954,7 +1042,7 @@ class _NewHomePageState extends State<NewHomePage>
                       Text(
                         'to track your steps.',
                         style: TextStyle(
-                          fontSize: r.fontSize(12, min: 10, max: 14),
+                          fontSize: r.fontSize(14, min: 12, max: 16),
                           color: Colors.white.withOpacity(0.9),
                         ),
                       ),
@@ -1530,6 +1618,21 @@ class _NewHomePageState extends State<NewHomePage>
   }
 
   Widget? _buildProfileAvatar() {
+    // Priority: Profile Picture > Avatar Color > null
+    if (_profilePictureUrl != null) {
+      return Container(
+        width: 24,
+        height: 24,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          image: DecorationImage(
+            image: NetworkImage(_profilePictureUrl!),
+            fit: BoxFit.cover,
+          ),
+        ),
+      );
+    }
+
     if (_firstName != null && _lastName != null && _avatarColor != null) {
       final initials = '${_firstName![0]}${_lastName![0]}'.toUpperCase();
 
@@ -1705,11 +1808,9 @@ class _NewHomePageState extends State<NewHomePage>
                           ),
                         ),
                       );
-                      // Reload recently logged items if food was logged
+                      // Refresh dashboard if food was logged
                       if (result == true) {
-                        _loadRecentlyLoggedItems();
-                        // Trigger rebuild to update calorie counts
-                        setState(() {});
+                        await _refreshDashboard();
                       }
                     },
                   ),

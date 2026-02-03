@@ -19,36 +19,11 @@ class OnboardingGeneratePlanPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // Illustration
-          Container(
+          Image.asset(
+            'assets/gen2.png',
             width: 300,
             height: 300,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFFE8D5E8),
-                  Color(0xFFD5E8F0),
-                ],
-              ),
-            ),
-            child: Center(
-              child: Container(
-                width: 200,
-                height: 200,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Text(
-                    '🤞❤️',
-                    style: TextStyle(fontSize: context.responsive.fontSize(80, min: 68, max: 88)),
-                  ),
-                ),
-              ),
-            ),
+            fit: BoxFit.fill,
           ),
           context.responsive.heightBox(48, min: 44, max: 52),
           Row(

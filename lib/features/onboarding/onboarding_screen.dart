@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:introduction_screen/introduction_screen.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
+import 'package:opennutritracker/core/services/google_auth_service.dart';
 import 'package:opennutritracker/features/onboarding/domain/entity/user_activity_selection_entity.dart';
 import 'package:opennutritracker/features/onboarding/domain/entity/user_gender_selection_entity.dart';
 import 'package:opennutritracker/features/onboarding/domain/entity/user_goal_selection_entity.dart';
@@ -37,11 +38,14 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   late OnboardingBloc _onboardingBloc;
   final _introKey = GlobalKey<IntroductionScreenState>();
+  final _googleAuthService = GoogleAuthService();
 
   final _pageDecoration = const PageDecoration(
       safeArea: 0, bodyAlignment: Alignment.topCenter, bodyFlex: 6);
 
   final _defaultImageWidget = null;
+
+  int _currentPage = 0;
 
   bool _introPageButtonActive = false;
   bool _genderPageButtonActive = false;
@@ -68,46 +72,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _onboardingBloc = locator<OnboardingBloc>();
     super.initState();
 
-    // Listen for auth state changes (for OAuth redirect)
-    Supabase.instance.client.auth.onAuthStateChange.listen((data) {
-      final event = data.event;
-      if (event == AuthChangeEvent.signedIn &&
-          mounted &&
-          !_isHandlingSignIn &&
-          !_isExistingUserSignIn) {
-        // User just signed in via OAuth redirect (not from email dialog)
-        _isHandlingSignIn = true;
-        _handleSuccessfulSignIn();
-      }
-    });
-  }
-
-  Future<void> _handleSuccessfulSignIn() async {
-    final user = Supabase.instance.client.auth.currentUser;
-    if (user != null) {
-      // Check if this is an existing user or new user
-      final existingProfile = await Supabase.instance.client
-          .from('profiles')
-          .select()
-          .eq('id', user.id)
-          .maybeSingle();
-
-      if (existingProfile != null) {
-        // Existing user - skip onboarding, go straight to app
-        if (mounted) {
-          Navigator.pushReplacementNamed(context, NavigationOptions.mainRoute);
-        }
-      } else {
-        // New user - create profile with onboarding data and save to Hive
-        await _createUserProfile(user);
-
-        // Save to Hive and go to main app
-        if (mounted) {
-          _saveDataAndFinish(context);
-        }
-      }
-    }
-    _isHandlingSignIn = false;
+    // No longer need auth state listener since we're using native Google Sign-In
+    // The sign-in flow is handled directly in _handleGoogleSignIn
   }
 
   @override
@@ -158,22 +124,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             onChange: onPageChanged,
             pages: _getPageViewModels()),
-        Positioned(
-          top: 16,
-          left: 16,
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.grey[200],
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.black),
-              onPressed: () {
-                _introKey.currentState?.previous();
-              },
+        if (_currentPage > 0)
+          Positioned(
+            top: 16,
+            left: 16,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.grey[200],
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.black),
+                onPressed: () {
+                  _introKey.currentState?.previous();
+                },
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -457,6 +424,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void onPageChanged(int page) {
+    _currentPage = page;
     checkUserDataProvided();
   }
 
@@ -552,8 +520,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _handleGoogleSignIn(BuildContext context) async {
     try {
-      // IMPORTANT: Save onboarding data to Hive BEFORE OAuth redirect
-      // This prevents data loss when the page reloads after redirect
+      // IMPORTANT: Save onboarding data to Hive BEFORE sign-in
+      // This prevents data loss
       final userEntity = _onboardingBloc.userSelection.toUserEntity();
       if (userEntity != null) {
         final hasAcceptedDataCollection =
@@ -574,28 +542,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
       );
 
-      // Sign in with Google - platform-specific redirect
-      final response = await Supabase.instance.client.auth.signInWithOAuth(
-        OAuthProvider.google,
-        redirectTo: kIsWeb
-            ? null // Web uses default redirect
-            : 'com.opennutritracker.ont.opennutritracker://login-callback',
-      );
+      User? user;
+
+      // On web, use Supabase OAuth (has redirect but works reliably)
+      // On mobile, use native Google Sign-In (no redirect, better UX)
+      if (kIsWeb) {
+        // Web: Use Supabase OAuth flow
+        await Supabase.instance.client.auth.signInWithOAuth(
+          OAuthProvider.google,
+        );
+        // On web, the page will redirect, so we don't need to handle the response here
+        return;
+      } else {
+        // Mobile: Use native Google Sign-In (no Supabase redirect!)
+        user = await _googleAuthService.signInWithGoogle();
+      }
 
       // Close loading dialog
       if (mounted) {
         Navigator.of(context).pop();
       }
-
-      // For web, the OAuth flow opens in a new window and returns here
-      // For mobile, we need to wait for the deep link callback
-      if (kIsWeb) {
-        // Wait a bit for the auth state to update
-        await Future.delayed(const Duration(seconds: 1));
-      }
-
-      // Get the current user
-      final user = Supabase.instance.client.auth.currentUser;
 
       if (user != null) {
         // Create user profile in database
@@ -607,24 +573,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             SnackBar(content: Text('Signed in as ${user.email}')),
           );
 
-          // Data already saved to Hive before OAuth, just navigate to main app
+          // Data already saved to Hive, just navigate to main app
           Navigator.pushReplacementNamed(context, NavigationOptions.mainRoute);
         }
-      }
-    } on AuthException catch (error) {
-      // Close loading dialog
-      if (mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Sign-in failed: ${error.message}')),
-        );
+      } else {
+        // User cancelled the sign-in
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Sign-in cancelled')),
+          );
+        }
       }
     } catch (error) {
       // Close loading dialog
       if (mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $error')),
+          SnackBar(content: Text('Sign-in failed: $error')),
         );
       }
     }

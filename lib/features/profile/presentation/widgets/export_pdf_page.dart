@@ -59,20 +59,11 @@ class ExportPDFPage extends StatelessWidget {
               context.responsive.heightBox(32, min: 28, max: 36),
 
               // PDF Illustration
-              Container(
-                width: 300,
-                height: 300,
-                decoration: BoxDecoration(
-                  color: isDark ? Color(0xFF3A3D3A) : Colors.grey[100],
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.picture_as_pdf,
-                    size: 120,
-                    color: isDark ? Color(0xFF69FF89) : Colors.grey[400],
-                  ),
-                ),
+              Image.asset(
+                'assets/pdf .png',
+                width: 400,
+                height: 400,
+                fit: BoxFit.fill,
               ),
               context.responsive.heightBox(40, min: 36, max: 44),
 
@@ -148,14 +139,16 @@ class ExportPDFPage extends StatelessWidget {
                     foregroundColor: isDark ? Colors.black : Colors.white,
                     padding: EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(context.responsive.radius(28, min: 26, max: 30)),
+                      borderRadius: BorderRadius.circular(
+                          context.responsive.radius(28, min: 26, max: 30)),
                     ),
                     elevation: 0,
                   ),
                   child: Text(
                     'Next',
                     style: TextStyle(
-                      fontSize: context.responsive.fontSize(16, min: 12, max: 18),
+                      fontSize:
+                          context.responsive.fontSize(16, min: 12, max: 18),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
