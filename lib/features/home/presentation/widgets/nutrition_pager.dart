@@ -623,7 +623,10 @@ class _NutritionPagerState extends State<NutritionPager> {
                               style: TextStyle(
                                 fontSize: r.fontSize(14, min: 12, max: 16),
                                 fontWeight: FontWeight.w700,
-                                color: Theme.of(context).textTheme.bodyLarge?.color,
+                                color: Theme.of(context)
+                                    .textTheme
+                                    .bodyLarge
+                                    ?.color,
                               ),
                             ),
                             r.heightBox(8, min: 6, max: 10),
@@ -652,7 +655,8 @@ class _NutritionPagerState extends State<NutritionPager> {
                         height: 80,
                         child: CustomPaint(
                           painter: CutCircleProgressPainter(
-                            progress: (widget.waterIntake / widget.waterGoal).clamp(0.0, 1.0),
+                            progress: (widget.waterIntake / widget.waterGoal)
+                                .clamp(0.0, 1.0),
                             color: Color(0xFF64B5F6),
                             backgroundColor:
                                 Theme.of(context).brightness == Brightness.dark
@@ -667,7 +671,10 @@ class _NutritionPagerState extends State<NutritionPager> {
                               style: TextStyle(
                                 fontSize: r.fontSize(16, min: 14, max: 18),
                                 fontWeight: FontWeight.w700,
-                                color: Theme.of(context).textTheme.bodyLarge?.color,
+                                color: Theme.of(context)
+                                    .textTheme
+                                    .bodyLarge
+                                    ?.color,
                               ),
                             ),
                           ),
