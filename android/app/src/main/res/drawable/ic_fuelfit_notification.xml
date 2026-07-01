@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <!-- Monochrome icon - battery symbol for notification -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:pathData="M54,42C51.8,42 50,43.8 50,46L50,62C50,64.2 51.8,66 54,66C56.2,66 58,64.2 58,62L58,46C58,43.8 56.2,42 54,42ZM54,48C55.1,48 56,48.9 56,50C56,51.1 55.1,52 54,52C52.9,52 52,51.1 52,50C52,48.9 52.9,48 54,48ZM54,58C55.1,58 56,58.9 56,60C56,61.1 55.1,62 54,62C52.9,62 52,61.1 52,60C52,58.9 52.9,58 54,58Z"/>
+</vector>

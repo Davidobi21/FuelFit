@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_banner_version.dart';
 import 'package:opennutritracker/core/presentation/widgets/disclaimer_dialog.dart';
+import 'package:opennutritracker/core/services/health_data_service.dart';
 import 'package:opennutritracker/core/utils/app_const.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/theme_mode_provider.dart';
@@ -33,6 +34,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late HomeBloc _homeBloc;
   late DiaryBloc _diaryBloc;
   late CalendarDayBloc _calendarDayBloc;
+  late HealthDataService _healthService;
+  late Future<HealthConnectionState> _healthStateFuture;
 
   @override
   void initState() {
@@ -41,6 +44,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _homeBloc = locator<HomeBloc>();
     _diaryBloc = locator<DiaryBloc>();
     _calendarDayBloc = locator<CalendarDayBloc>();
+    _healthService = locator<HealthDataService>();
+    _healthStateFuture = _healthService.getConnectionState();
     super.initState();
   }
 
@@ -78,6 +83,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => _showThemeDialog(context, state.appTheme),
                 ),
                 ListTile(
+                  leading: const Icon(Icons.health_and_safety_outlined),
+                  title: const Text('Data source'),
+                  subtitle: FutureBuilder<HealthConnectionState>(
+                    future: _healthStateFuture,
+                    builder: (context, snapshot) {
+                      if (!snapshot.hasData) {
+                        return const Text('Checking...');
+                      }
+                      return Text(_formatDataSourceLabel(snapshot.data!));
+                    },
+                  ),
+                ),
+                ListTile(
                   leading: const Icon(Icons.import_export),
                   title: Text(S.of(context).exportImportLabel),
                   onTap: () => _showExportImportDialog(context),
@@ -112,6 +130,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
         },
       ),
     );
+  }
+
+  String _formatDataSourceLabel(HealthConnectionState state) {
+    String label;
+    switch (state.source) {
+      case HealthDataSource.appleHealth:
+        label = 'Apple Health';
+        break;
+      case HealthDataSource.healthConnect:
+        label = 'Health Connect';
+        break;
+      case HealthDataSource.sensors:
+        label = 'Sensors';
+        break;
+      case HealthDataSource.none:
+        label = 'Unavailable';
+        break;
+    }
+
+    if (!state.isConnected &&
+        (state.source == HealthDataSource.appleHealth ||
+            state.source == HealthDataSource.healthConnect)) {
+      return '$label (Not connected)';
+    }
+
+    return label;
   }
 
   void _showUnitsDialog(BuildContext context, bool usesImperialUnits) async {

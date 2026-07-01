@@ -1,6 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:opennutritracker/features/daily_tracking/domain/entity/user_daily_goals_entity.dart';
 import 'package:opennutritracker/features/daily_tracking/domain/entity/logged_item_entity.dart';
+import 'package:opennutritracker/core/services/home_refresh_service.dart';
+import 'package:opennutritracker/core/utils/locator.dart';
 
 class DailyTrackingDataSource {
   final SupabaseClient _supabase;
@@ -79,6 +81,7 @@ class DailyTrackingDataSource {
     final response =
         await _supabase.from('logged_items').insert(data).select().single();
 
+    _notifyHomeRefresh();
     return LoggedItemEntity.fromJson(response);
   }
 
@@ -109,6 +112,7 @@ class DailyTrackingDataSource {
     final response =
         await _supabase.from('logged_items').insert(data).select().single();
 
+    _notifyHomeRefresh();
     return LoggedItemEntity.fromJson(response);
   }
 
@@ -202,5 +206,15 @@ class DailyTrackingDataSource {
         .delete()
         .eq('id', itemId)
         .eq('user_id', userId);
+
+    _notifyHomeRefresh();
+  }
+
+  void _notifyHomeRefresh() {
+    try {
+      locator<HomeRefreshService>().notify();
+    } catch (_) {
+      // Ignore if service is not available (e.g. during tests)
+    }
   }
 }

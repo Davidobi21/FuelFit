@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/core/utils/navigation_options.dart';
+import 'package:opennutritracker/core/services/home_refresh_service.dart';
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
 import 'package:opennutritracker/features/progress/progress_page.dart';
@@ -25,6 +29,7 @@ import 'package:opennutritracker/features/home/presentation/widgets/metric_card.
 import 'package:opennutritracker/features/home/presentation/widgets/macro_card.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/nutrition_pager.dart';
 import 'package:opennutritracker/features/water_tracking/presentation/widgets/water_logging_widget.dart';
+import 'package:opennutritracker/core/services/run_tracking_service.dart';
 
 class NewHomePage extends StatefulWidget {
   const NewHomePage({super.key});
@@ -58,6 +63,8 @@ class _NewHomePageState extends State<NewHomePage>
   List<LoggedItemEntity>? _recentlyLoggedItems;
   bool _isLoadingRecentItems = false;
 
+  final _runTrackingService = locator<RunTrackingService>();
+
   // Water tracking
   double _waterIntake = 0.0; // in fl oz
   double _waterGoal = 64.0; // 8 cups = 64 fl oz
@@ -66,6 +73,9 @@ class _NewHomePageState extends State<NewHomePage>
   Map<String, int>? _cachedDailyTotals;
   DateTime? _lastTotalsUpdate;
   bool _isLoadingTotals = false;
+  bool _isSyncing = false;
+  bool _refreshInFlight = false;
+  StreamSubscription<void>? _refreshSubscription;
 
   @override
   void initState() {
@@ -92,6 +102,10 @@ class _NewHomePageState extends State<NewHomePage>
 
     // Add observer to detect when app comes back to foreground
     WidgetsBinding.instance.addObserver(this);
+
+    _refreshSubscription = locator<HomeRefreshService>().stream.listen((_) {
+      _refreshDashboard(showSyncing: true);
+    });
   }
 
   Future<void> _loadWaterIntake() async {
@@ -117,12 +131,18 @@ class _NewHomePageState extends State<NewHomePage>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       // App came back to foreground, reload data
-      _refreshDashboard();
+      _refreshDashboard(showSyncing: false);
     }
   }
 
   /// Refresh essential dashboard data only (fast refresh)
-  Future<void> _refreshDashboard() async {
+  Future<void> _refreshDashboard({bool showSyncing = true}) async {
+    if (_refreshInFlight) return;
+    _refreshInFlight = true;
+    if (showSyncing) {
+      _setSyncing(true);
+    }
+
     // Clear cache to force fresh data
     _cachedDailyTotals = null;
     _lastTotalsUpdate = null;
@@ -140,6 +160,20 @@ class _NewHomePageState extends State<NewHomePage>
     if (mounted) {
       setState(() {});
     }
+
+    if (showSyncing) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      _setSyncing(false);
+    }
+    _refreshInFlight = false;
+  }
+
+  void _setSyncing(bool value) {
+    if (!mounted) return;
+    if (_isSyncing == value) return;
+    setState(() {
+      _isSyncing = value;
+    });
   }
 
   Future<void> _loadRecentlyLoggedItems() async {
@@ -257,6 +291,7 @@ class _NewHomePageState extends State<NewHomePage>
     WidgetsBinding.instance.removeObserver(this);
     _navAnimationController?.dispose();
     _pageController.dispose();
+    _refreshSubscription?.cancel();
     super.dispose();
   }
 
@@ -279,7 +314,7 @@ class _NewHomePageState extends State<NewHomePage>
 
       // Refresh dashboard when switching back to Home tab
       if (index == 0) {
-        _refreshDashboard();
+        _refreshDashboard(showSyncing: false);
       }
     }
   }
@@ -413,11 +448,16 @@ class _NewHomePageState extends State<NewHomePage>
                     children: [
                       // Sticky Header - doesn't scroll
                       _buildHeader(),
+                      _buildSyncingIndicator(),
+                      _buildResumeRunBanner(context.responsive),
                       // Scrollable content
                       Expanded(
-                        child: SingleChildScrollView(
-                          child: Builder(
-                            builder: (context) {
+                        child: RefreshIndicator(
+                          onRefresh: () => _refreshDashboard(showSyncing: true),
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            child: Builder(
+                              builder: (context) {
                               final supabaseTotals =
                                   _getDailyTotalsFromSupabase();
 
@@ -465,6 +505,7 @@ class _NewHomePageState extends State<NewHomePage>
                                       });
                                       _saveWaterIntake();
                                     },
+                                    meals: recentMeals,
                                   ),
                                   context.responsive
                                       .heightBox(16, min: 12, max: 18),
@@ -474,7 +515,8 @@ class _NewHomePageState extends State<NewHomePage>
                                       height: 120), // Space for bottom nav
                                 ],
                               );
-                            },
+                              },
+                            ),
                           ),
                         ),
                       ),
@@ -580,6 +622,154 @@ class _NewHomePageState extends State<NewHomePage>
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSyncingIndicator() {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 200),
+      switchInCurve: Curves.easeInOut,
+      switchOutCurve: Curves.easeInOut,
+      child: !_isSyncing
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Center(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).brightness == Brightness.light
+                        ? Colors.black.withOpacity(0.06)
+                        : Colors.white.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 10,
+                        height: 10,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Theme.of(context).brightness == Brightness.light
+                                ? Colors.black
+                                : Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Syncing...',
+                        style: TextStyle(
+                          fontSize:
+                              context.responsive.fontSize(10, min: 9, max: 11),
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.color
+                              ?.withOpacity(0.8),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
+
+  Widget _buildResumeRunBanner(ResponsiveUtils r) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return AnimatedBuilder(
+      animation: _runTrackingService,
+      builder: (context, _) {
+        if (!_runTrackingService.isTracking) {
+          return const SizedBox.shrink();
+        }
+
+        final distanceKm = _runTrackingService.distanceMeters / 1000.0;
+        final duration =
+            _runTrackingService.formatDuration(_runTrackingService.elapsed);
+        final calories = _runTrackingService.estimateCalories();
+        final modeLabel =
+            _runTrackingService.mode == RunTrackingMode.run ? 'Run' : 'Walk';
+
+        return Container(
+          margin: r.paddingSymmetric(horizontal: 16, vertical: 8),
+          padding: r.paddingAll(16, min: 12, max: 18),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1C1C1C) : Colors.white,
+            borderRadius: BorderRadius.circular(r.radius(18, min: 16, max: 20)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(isDark ? 0.2 : 0.08),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFF9F43).withOpacity(0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  modeLabel == 'Run'
+                      ? Icons.directions_run
+                      : Icons.directions_walk,
+                  color: const Color(0xFFFF9F43),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$modeLabel in progress',
+                      style: TextStyle(
+                        fontSize: r.fontSize(14, min: 12, max: 16),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '${distanceKm.toStringAsFixed(2)} km • $duration • $calories kcal',
+                      style: TextStyle(
+                        fontSize: r.fontSize(12, min: 10, max: 14),
+                        color: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.color
+                            ?.withOpacity(0.6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context)
+                      .pushNamed(NavigationOptions.runWorkoutRoute);
+                },
+                child: Text(
+                  'Resume',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFFFF9F43),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -1763,14 +1953,17 @@ class _NewHomePageState extends State<NewHomePage>
                   child: _buildActionCard(
                     Icons.fitness_center,
                     'Log exercise',
-                    () {
+                    () async {
                       Navigator.pop(context);
-                      Navigator.push(
+                      final result = await Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const LogExercisePage(),
                         ),
                       );
+                      if (result == true) {
+                        await _refreshDashboard();
+                      }
                     },
                   ),
                 ),

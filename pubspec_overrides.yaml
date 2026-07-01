@@ -1,0 +1,4 @@
+dependency_overrides:
+  google_maps_flutter: ^2.5.0
+  flutter_foreground_task:
+    path: packages/flutter_foreground_task

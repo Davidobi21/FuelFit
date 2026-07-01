@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:opennutritracker/core/data/data_source/user_activity_dbo.dart';
@@ -30,34 +31,35 @@ class HiveDBProvider extends ChangeNotifier {
   late Box<TrackedDayDBO> trackedDayBox;
 
   Future<void> initHiveDB(Uint8List encryptionKey) async {
-    final encryptionCypher = HiveAesCipher(encryptionKey);
     await Hive.initFlutter();
-    Hive.registerAdapter(ConfigDBOAdapter());
-    Hive.registerAdapter(IntakeDBOAdapter());
-    Hive.registerAdapter(MealDBOAdapter());
-    Hive.registerAdapter(MealNutrimentsDBOAdapter());
-    Hive.registerAdapter(MealSourceDBOAdapter());
-    Hive.registerAdapter(IntakeTypeDBOAdapter());
-    Hive.registerAdapter(UserDBOAdapter());
-    Hive.registerAdapter(UserGenderDBOAdapter());
-    Hive.registerAdapter(UserWeightGoalDBOAdapter());
-    Hive.registerAdapter(UserPALDBOAdapter());
-    Hive.registerAdapter(TrackedDayDBOAdapter());
-    Hive.registerAdapter(UserActivityDBOAdapter());
-    Hive.registerAdapter(PhysicalActivityDBOAdapter());
-    Hive.registerAdapter(PhysicalActivityTypeDBOAdapter());
-    Hive.registerAdapter(AppThemeDBOAdapter());
 
-    configBox =
-        await Hive.openBox(configBoxName, encryptionCipher: encryptionCypher);
-    intakeBox =
-        await Hive.openBox(intakeBoxName, encryptionCipher: encryptionCypher);
-    userActivityBox = await Hive.openBox(userActivityBoxName,
-        encryptionCipher: encryptionCypher);
-    userBox =
-        await Hive.openBox(userBoxName, encryptionCipher: encryptionCypher);
-    trackedDayBox = await Hive.openBox(trackedDayBoxName,
-        encryptionCipher: encryptionCypher);
+    void registerAdapterIfNeeded<T>(TypeAdapter<T> adapter) {
+      if (!Hive.isAdapterRegistered(adapter.typeId)) {
+        Hive.registerAdapter(adapter);
+      }
+    }
+
+    registerAdapterIfNeeded(ConfigDBOAdapter());
+    registerAdapterIfNeeded(IntakeDBOAdapter());
+    registerAdapterIfNeeded(MealDBOAdapter());
+    registerAdapterIfNeeded(MealNutrimentsDBOAdapter());
+    registerAdapterIfNeeded(MealSourceDBOAdapter());
+    registerAdapterIfNeeded(IntakeTypeDBOAdapter());
+    registerAdapterIfNeeded(UserDBOAdapter());
+    registerAdapterIfNeeded(UserGenderDBOAdapter());
+    registerAdapterIfNeeded(UserWeightGoalDBOAdapter());
+    registerAdapterIfNeeded(UserPALDBOAdapter());
+    registerAdapterIfNeeded(TrackedDayDBOAdapter());
+    registerAdapterIfNeeded(UserActivityDBOAdapter());
+    registerAdapterIfNeeded(PhysicalActivityDBOAdapter());
+    registerAdapterIfNeeded(PhysicalActivityTypeDBOAdapter());
+    registerAdapterIfNeeded(AppThemeDBOAdapter());
+
+    configBox = await Hive.openBox(configBoxName);
+    intakeBox = await Hive.openBox(intakeBoxName);
+    userActivityBox = await Hive.openBox(userActivityBoxName);
+    userBox = await Hive.openBox(userBoxName);
+    trackedDayBox = await Hive.openBox(trackedDayBoxName);
   }
 
   static generateNewHiveEncryptionKey() => Hive.generateSecureKey();

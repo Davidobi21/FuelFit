@@ -397,6 +397,16 @@ class _ScanFoodPageState extends State<ScanFoodPage> {
             child: MobileScanner(
               controller: _barcodeScannerController!,
               onDetect: _handleBarcodeDetection,
+              scanWindow: Rect.fromCenter(
+                center: Offset(
+                  MediaQuery.of(context).size.width / 2,
+                  MediaQuery.of(context).size.height / 2,
+                ),
+                width: MediaQuery.of(context).size.width * 0.8,
+                height: 200,
+              ),
+              overlayBuilder: (context, constraints) =>
+                  _buildBarcodeOverlay(context, constraints),
             ),
           ),
 
@@ -597,6 +607,62 @@ class _ScanFoodPageState extends State<ScanFoodPage> {
               ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildBarcodeOverlay(
+      BuildContext context, BoxConstraints constraints) {
+    return Container(
+      width: constraints.maxWidth,
+      height: constraints.maxHeight,
+      color: Colors.black.withOpacity(0.7), // More opaque background
+      child: Stack(
+        children: [
+          // Scan frame with transparent center
+          Center(
+            child: Container(
+              width: MediaQuery.of(context).size.width * 0.8,
+              height: 200,
+              decoration: BoxDecoration(
+                border: Border.all(
+                    color: Colors.white, width: 3), // Thicker white border
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Stack(
+                children: [
+                  _buildCorner(Alignment.topLeft, true, true),
+                  _buildCorner(Alignment.topRight, false, true),
+                  _buildCorner(Alignment.bottomLeft, true, false),
+                  _buildCorner(Alignment.bottomRight, false, false),
+                ],
+              ),
+            ),
+          ),
+          // Instructions
+          Positioned(
+            top: MediaQuery.of(context).size.height * 0.3,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.8),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  'Align barcode within frame',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

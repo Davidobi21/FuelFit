@@ -1,16 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/data/data_source/user_data_source.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
 import 'package:opennutritracker/core/presentation/main_screen.dart';
 import 'package:opennutritracker/core/presentation/widgets/image_full_screen.dart';
-import 'package:opennutritracker/core/presentation/widgets/splash_screen.dart';
 import 'package:opennutritracker/core/styles/color_schemes.dart';
 import 'package:opennutritracker/core/styles/fonts.dart';
-import 'package:opennutritracker/core/utils/env.dart';
+import 'package:opennutritracker/core/utils/app_navigator.dart';
 import 'package:opennutritracker/core/utils/locale_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/logger_config.dart';
@@ -23,124 +22,53 @@ import 'package:opennutritracker/features/add_meal/presentation/add_food_screen.
 import 'package:opennutritracker/features/add_meal/presentation/food_detail_screen.dart';
 import 'package:opennutritracker/features/add_activity/presentation/add_activity_screen.dart';
 import 'package:opennutritracker/features/edit_meal/presentation/edit_meal_screen.dart';
+import 'package:opennutritracker/features/exercise/run_workout_page.dart';
+import 'package:opennutritracker/features/exercise/workout_detail_screen.dart';
 import 'package:opennutritracker/features/onboarding/onboarding_screen.dart';
 import 'package:opennutritracker/features/scanner/scanner_screen.dart';
 import 'package:opennutritracker/features/meal_detail/meal_detail_screen.dart';
 import 'package:opennutritracker/features/settings/settings_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:provider/provider.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:opennutritracker/core/services/run_foreground_task_service.dart';
+import 'package:opennutritracker/core/services/run_tracking_service.dart';
+
+bool _preUserInitialized = false;
+AppThemeEntity _preAppTheme = AppThemeEntity.light;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LoggerConfig.intiLogger();
-
-  // Start app with providers
-  runApp(MultiProvider(
-    providers: [
-      ChangeNotifierProvider(
-          create: (_) => ThemeModeProvider(appTheme: AppThemeEntity.light)),
-      ChangeNotifierProvider(create: (_) => LocaleProvider()),
-    ],
-    child: const _RootApp(),
-  ));
-}
-
-class _RootApp extends StatefulWidget {
-  const _RootApp({super.key});
-
-  @override
-  State<_RootApp> createState() => _RootAppState();
-}
-
-class _RootAppState extends State<_RootApp> {
-  bool _initialized = false;
-  bool _isUserInitialized = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _initialize();
+  if (!kIsWeb) {
+    FlutterForegroundTask.initCommunicationPort();
+    await RunForegroundTaskService.init();
   }
 
-  Future<void> _initialize() async {
-    final log = Logger('main');
-
-    final startTime = DateTime.now();
-
-    await initLocator();
-
+  try {
+    await initLocator().timeout(const Duration(seconds: 30));
+    await locator<RunTrackingService>()
+        .initialize()
+        .timeout(const Duration(seconds: 8));
     final configRepo = locator<ConfigRepository>();
-
-    final hasAcceptedAnonymousData =
-        await configRepo.getConfigHasAcceptedAnonymousData();
-    final savedAppTheme = await configRepo.getConfigAppTheme();
-
-    // Check if user is initialized from EITHER Hive OR Supabase
+    _preAppTheme = await configRepo.getConfigAppTheme();
     final hasHiveData = await locator<UserDataSource>().hasUserData();
     final hasSupabaseSession =
         Supabase.instance.client.auth.currentSession != null;
-    final isUserInitialized = hasHiveData || hasSupabaseSession;
-
-    log.info(
-        'User initialization check: Hive=$hasHiveData, Supabase=$hasSupabaseSession, Final=$isUserInitialized');
-
-    // Update the ThemeModeProvider to the saved preference
-    final themeProvider =
-        Provider.of<ThemeModeProvider>(context, listen: false);
-    themeProvider.updateTheme(savedAppTheme);
-
-    // Initialize Sentry if required
-    if (kReleaseMode && hasAcceptedAnonymousData) {
-      log.info('Starting Sentry reporting ...');
-      await SentryFlutter.init((options) {
-        options.dsn = Env.sentryDns;
-        options.tracesSampleRate = 1.0;
-      });
-    }
-
-    // Ensure the splash screen remains visible for at least 4 seconds
-    final elapsed = DateTime.now().difference(startTime);
-    const minDisplay = Duration(seconds: 4);
-    if (elapsed < minDisplay) {
-      await Future.delayed(minDisplay - elapsed);
-    }
-
-    setState(() {
-      _isUserInitialized = isUserInitialized;
-      _initialized = true;
-    });
+    _preUserInitialized = hasHiveData || hasSupabaseSession;
+  } catch (_) {
+    _preUserInitialized = false;
+    _preAppTheme = AppThemeEntity.light;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final localeProvider = Provider.of<LocaleProvider>(context);
-
-    // While not initialized show a simple splash screen with light theme.
-    if (!_initialized) {
-      return MaterialApp(
-        onGenerateTitle: (context) => S.of(context).appTitle,
-        debugShowCheckedModeBanner: false,
-        locale: localeProvider.locale,
-        theme: ThemeData(
-            useMaterial3: true,
-            colorScheme: lightColorScheme,
-            textTheme: appTextTheme),
-        localizationsDelegates: const [
-          S.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-        ],
-        supportedLocales: S.delegate.supportedLocales,
-        home: SplashScreen(),
-      );
-    }
-
-    // Once initialized, show the main app which will use the ThemeModeProvider
-    return OpenNutriTrackerApp(userInitialized: _isUserInitialized);
-  }
+  runApp(MultiProvider(
+    providers: [
+      ChangeNotifierProvider(
+          create: (_) => ThemeModeProvider(appTheme: _preAppTheme)),
+      ChangeNotifierProvider(create: (_) => LocaleProvider()),
+    ],
+    child: OpenNutriTrackerApp(userInitialized: _preUserInitialized),
+  ));
 }
 
 class OpenNutriTrackerApp extends StatelessWidget {
@@ -155,6 +83,7 @@ class OpenNutriTrackerApp extends StatelessWidget {
     return MaterialApp(
       onGenerateTitle: (context) => S.of(context).appTitle,
       debugShowCheckedModeBanner: false,
+      navigatorKey: appNavigatorKey,
       locale: localeProvider.locale,
       theme: ThemeData(
           useMaterial3: true,
@@ -189,6 +118,9 @@ class OpenNutriTrackerApp extends StatelessWidget {
             const AddActivityScreen(),
         NavigationOptions.activityDetailRoute: (context) =>
             const ActivityDetailScreen(),
+        NavigationOptions.workoutDetailRoute: (context) =>
+            const WorkoutDetailScreen(),
+        NavigationOptions.runWorkoutRoute: (context) => const RunWorkoutPage(),
         NavigationOptions.imageFullScreenRoute: (context) =>
             const ImageFullScreen(),
         NavigationOptions.createMealRoute: (context) =>

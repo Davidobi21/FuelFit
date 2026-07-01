@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:health/health.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/core/services/health_data_service.dart';
 import 'package:opennutritracker/features/daily_tracking/data/daily_tracking_data_source.dart';
 import 'package:opennutritracker/core/utils/responsive_utils.dart';
 
@@ -25,6 +27,7 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
   late int _caloriesBurned;
   final TextEditingController _caloriesController = TextEditingController();
   final _dailyTrackingDataSource = locator<DailyTrackingDataSource>();
+  final _healthService = locator<HealthDataService>();
   bool _isLogging = false;
 
   @override
@@ -46,11 +49,28 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
     });
 
     try {
+      // Log to Supabase
       await _dailyTrackingDataSource.logWorkout(
         itemName: widget.workoutType,
         calories: _caloriesBurned,
         intensity: widget.intensity ?? 'Medium',
         durationMinutes: widget.durationMinutes ?? 30,
+      );
+
+      // Write to Health Connect / Apple Health
+      final activityType = widget.workoutType.toLowerCase().contains('run')
+          ? HealthWorkoutActivityType.RUNNING
+          : HealthWorkoutActivityType.WALKING;
+
+      final now = DateTime.now();
+      final duration = Duration(minutes: widget.durationMinutes ?? 30);
+      final start = now.subtract(duration);
+
+      await _healthService.writeWorkout(
+        activityType: activityType,
+        start: start,
+        end: now,
+        calories: _caloriesBurned,
       );
 
       if (mounted) {
@@ -88,7 +108,8 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
       builder: (context) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(context.responsive.radius(20, min: 18, max: 22)),
+          borderRadius: BorderRadius.circular(
+              context.responsive.radius(20, min: 18, max: 22)),
         ),
         title: Text(
           'Edit Calories',
@@ -117,18 +138,27 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
             filled: true,
             fillColor: Color(0xFFF5F5F5),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
+              borderRadius: BorderRadius.circular(
+                  context.responsive.radius(12, min: 10, max: 13)),
               borderSide: BorderSide(color: Color(0xFF1C1C1C), width: 2),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
+              borderRadius: BorderRadius.circular(
+                  context.responsive.radius(12, min: 10, max: 13)),
               borderSide: BorderSide(color: Color(0xFF1C1C1C), width: 2),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
+              borderRadius: BorderRadius.circular(
+                  context.responsive.radius(12, min: 10, max: 13)),
               borderSide: BorderSide(color: Color(0xFF1C1C1C), width: 2),
             ),
-            contentPadding: context.responsive.paddingSymmetric(horizontal: 16, vertical: 16, minH: 12, maxH: 18, minV: 12, maxV: 18),
+            contentPadding: context.responsive.paddingSymmetric(
+                horizontal: 16,
+                vertical: 16,
+                minH: 12,
+                maxH: 18,
+                minV: 12,
+                maxV: 18),
           ),
         ),
         actions: [
@@ -154,9 +184,16 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: Color(0xFF1C1C1C),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(context.responsive.radius(12, min: 10, max: 13)),
+                borderRadius: BorderRadius.circular(
+                    context.responsive.radius(12, min: 10, max: 13)),
               ),
-              padding: context.responsive.paddingSymmetric(horizontal: 24, vertical: 12, minH: 20, maxH: 27, minV: 9, maxV: 13),
+              padding: context.responsive.paddingSymmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                  minH: 20,
+                  maxH: 27,
+                  minV: 9,
+                  maxV: 13),
             ),
             child: Text(
               'Save',
@@ -258,7 +295,8 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
                     Text(
                       'Your workout burned',
                       style: TextStyle(
-                        fontSize: context.responsive.fontSize(28, min: 21, max: 32),
+                        fontSize:
+                            context.responsive.fontSize(28, min: 21, max: 32),
                         fontWeight: FontWeight.w700,
                         color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
@@ -270,7 +308,8 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
                         Text(
                           '$_caloriesBurned Cals',
                           style: TextStyle(
-                            fontSize: context.responsive.fontSize(48, min: 36, max: 55),
+                            fontSize: context.responsive
+                                .fontSize(48, min: 36, max: 55),
                             fontWeight: FontWeight.w900,
                             color: Theme.of(context).textTheme.bodyLarge?.color,
                           ),
@@ -301,7 +340,8 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
                     backgroundColor: Color(0xFF1C1C1C),
                     disabledBackgroundColor: Colors.grey,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(context.responsive.radius(30, min: 28, max: 32)),
+                      borderRadius: BorderRadius.circular(
+                          context.responsive.radius(30, min: 28, max: 32)),
                     ),
                   ),
                   child: _isLogging
@@ -317,7 +357,8 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
                       : Text(
                           'Log',
                           style: TextStyle(
-                            fontSize: context.responsive.fontSize(18, min: 13, max: 20),
+                            fontSize: context.responsive
+                                .fontSize(18, min: 13, max: 20),
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
                           ),

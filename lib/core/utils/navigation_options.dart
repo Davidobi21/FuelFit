@@ -8,6 +8,8 @@ class NavigationOptions {
   static const editMealRoute = "editMeal";
   static const addActivityRoute = "addActivity";
   static const activityDetailRoute = "activityDetail";
+  static const workoutDetailRoute = "workoutDetail";
+  static const runWorkoutRoute = "runWorkout";
   static const imageFullScreenRoute = "imageFullScreen";
   static const createMealRoute = "createMeal";
   static const addFoodRoute = "addFood";

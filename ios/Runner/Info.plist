@@ -58,6 +58,18 @@
 	<string>Camera permission is required for barcode scanning.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	   <string>Used for exporting data.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>FuelFit reads your steps and workouts from Apple Health to show daily activity.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>FuelFit writes your workouts to Apple Health when you choose to save a run or walk.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>FuelFit uses your location to map and measure your runs and walks.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>FuelFit uses your location to map and measure your runs and walks.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

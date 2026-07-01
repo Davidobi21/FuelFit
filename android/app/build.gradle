@@ -48,7 +48,7 @@ android {
 
     defaultConfig {
         applicationId "com.opennutritracker.ont.opennutritracker"
-        minSdkVersion flutter.minSdkVersion
+        minSdkVersion 26
         targetSdk 36
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName

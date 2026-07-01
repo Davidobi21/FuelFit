@@ -217,9 +217,17 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
     );
   }
 
-  void _onPlaceholderCardTapped(BuildContext context) {
-    Navigator.pushNamed(context, NavigationOptions.addMealRoute,
-        arguments: AddMealScreenArguments(widget.addMealType, widget.day));
+  Future<void> _onPlaceholderCardTapped(BuildContext context) async {
+    final result = await Navigator.pushNamed(
+      context,
+      NavigationOptions.addMealRoute,
+      arguments: AddMealScreenArguments(widget.addMealType, widget.day),
+    );
+    if (result == true) {
+      locator<HomeBloc>().add(const LoadItemsEvent());
+      locator<DiaryBloc>().add(const LoadDiaryYearEvent());
+      locator<CalendarDayBloc>().add(RefreshCalendarDayEvent());
+    }
   }
 
   void _onItemDropped(IntakeEntity entity) {

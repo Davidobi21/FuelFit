@@ -48,6 +48,10 @@ class _AddMealScreenState extends State<AddMealScreen>
       // Update search results when tab changes
       _onSearchSubmit(_searchStringListener.value);
     });
+
+    // Initialize recent meals loading
+    _recentMealBloc.add(const LoadRecentMealEvent(searchString: ""));
+
     super.initState();
   }
 
@@ -141,11 +145,13 @@ class _AddMealScreenState extends State<AddMealScreen>
                       indicatorWeight: 2,
                       indicatorSize: TabBarIndicatorSize.label,
                       labelStyle: TextStyle(
-                        fontSize: context.responsive.fontSize(16, min: 12, max: 18),
+                        fontSize:
+                            context.responsive.fontSize(16, min: 12, max: 18),
                         fontWeight: FontWeight.w600,
                       ),
                       unselectedLabelStyle: TextStyle(
-                        fontSize: context.responsive.fontSize(16, min: 12, max: 18),
+                        fontSize:
+                            context.responsive.fontSize(16, min: 12, max: 18),
                         fontWeight: FontWeight.w500,
                       )),
                   context.responsive.heightBox(20, min: 16, max: 23),
@@ -186,7 +192,8 @@ class _AddMealScreenState extends State<AddMealScreen>
                                       child: Text(
                                         'Suggestions',
                                         style: TextStyle(
-                                          fontSize: context.responsive.fontSize(22, min: 16, max: 25),
+                                          fontSize: context.responsive
+                                              .fontSize(22, min: 16, max: 25),
                                           fontWeight: FontWeight.w700,
                                           color: textColor,
                                         ),
@@ -231,7 +238,8 @@ class _AddMealScreenState extends State<AddMealScreen>
                                     child: Text(
                                       'Suggestions',
                                       style: TextStyle(
-                                        fontSize: context.responsive.fontSize(22, min: 16, max: 25),
+                                        fontSize: context.responsive
+                                            .fontSize(22, min: 16, max: 25),
                                         fontWeight: FontWeight.w700,
                                         color: textColor,
                                       ),
@@ -265,29 +273,24 @@ class _AddMealScreenState extends State<AddMealScreen>
                   BlocBuilder<RecentMealBloc, RecentMealState>(
                       bloc: _recentMealBloc,
                       builder: (context, state) {
-                        if (state is RecentMealInitial) {
-                          _recentMealBloc
-                              .add(const LoadRecentMealEvent(searchString: ""));
-                          return const SizedBox();
-                        } else if (state is RecentMealLoadingState) {
+                        if (state is RecentMealLoadingState) {
                           return const Padding(
                             padding: EdgeInsets.only(top: 32),
                             child: CircularProgressIndicator(),
                           );
                         } else if (state is RecentMealLoadedState) {
                           return state.recentMeals.isNotEmpty
-                              ? Flexible(
-                                  child: ListView.builder(
-                                      itemCount: state.recentMeals.length,
-                                      itemBuilder: (context, index) {
-                                        return MealItemCard(
-                                          day: _day,
-                                          mealEntity: state.recentMeals[index],
-                                          addMealType: _mealType,
-                                          usesImperialUnits:
-                                              state.usesImperialUnits,
-                                        );
-                                      }))
+                              ? ListView.builder(
+                                  itemCount: state.recentMeals.length,
+                                  itemBuilder: (context, index) {
+                                    return MealItemCard(
+                                      day: _day,
+                                      mealEntity: state.recentMeals[index],
+                                      addMealType: _mealType,
+                                      usesImperialUnits:
+                                          state.usesImperialUnits,
+                                    );
+                                  })
                               : _buildMyMealsEmptyState(textColor, isDark);
                         } else if (state is RecentMealFailedState) {
                           return ErrorDialog(
@@ -329,7 +332,8 @@ class _AddMealScreenState extends State<AddMealScreen>
                         padding:
                             EdgeInsets.symmetric(vertical: 20, horizontal: 16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(context.responsive.radius(32, min: 30, max: 34)),
+                          borderRadius: BorderRadius.circular(
+                              context.responsive.radius(32, min: 30, max: 34)),
                         ),
                       ),
                       child: FittedBox(
@@ -342,7 +346,8 @@ class _AddMealScreenState extends State<AddMealScreen>
                             Text(
                               'Manual Add',
                               style: TextStyle(
-                                fontSize: context.responsive.fontSize(14, min: 10, max: 16),
+                                fontSize: context.responsive
+                                    .fontSize(14, min: 10, max: 16),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -365,7 +370,8 @@ class _AddMealScreenState extends State<AddMealScreen>
                         padding:
                             EdgeInsets.symmetric(vertical: 20, horizontal: 16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(context.responsive.radius(32, min: 30, max: 34)),
+                          borderRadius: BorderRadius.circular(
+                              context.responsive.radius(32, min: 30, max: 34)),
                         ),
                       ),
                       child: FittedBox(
@@ -378,7 +384,8 @@ class _AddMealScreenState extends State<AddMealScreen>
                             Text(
                               'Voice Log',
                               style: TextStyle(
-                                fontSize: context.responsive.fontSize(14, min: 10, max: 16),
+                                fontSize: context.responsive
+                                    .fontSize(14, min: 10, max: 16),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -410,10 +417,13 @@ class _AddMealScreenState extends State<AddMealScreen>
     switch (_tabController.index) {
       case 0:
         _productsBloc.add(LoadProductsEvent(searchString: inputText));
+        break;
       case 1:
         _foodBloc.add(LoadFoodEvent(searchString: inputText));
+        break;
       case 2:
         _recentMealBloc.add(LoadRecentMealEvent(searchString: inputText));
+        break;
     }
   }
 
@@ -456,15 +466,15 @@ class _AddMealScreenState extends State<AddMealScreen>
   }
 
   Widget _buildMyFoodsEmptyState(Color textColor, bool isDark) {
-    return Expanded(
-      child: Center(
+    return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // Can icon
             Text(
               '🥫',
-              style: TextStyle(fontSize: context.responsive.fontSize(80, min: 68, max: 88)),
+              style: TextStyle(
+                  fontSize: context.responsive.fontSize(80, min: 68, max: 88)),
             ),
             context.responsive.heightBox(24, min: 20, max: 27),
             Text(
@@ -496,7 +506,8 @@ class _AddMealScreenState extends State<AddMealScreen>
                   backgroundColor: Color(0xFF1C1C1C),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(context.responsive.radius(28, min: 26, max: 30)),
+                    borderRadius: BorderRadius.circular(
+                        context.responsive.radius(28, min: 26, max: 30)),
                   ),
                 ),
                 child: Text(
@@ -515,15 +526,16 @@ class _AddMealScreenState extends State<AddMealScreen>
   }
 
   Widget _buildMyMealsEmptyState(Color textColor, bool isDark) {
-    return Expanded(
-      child: Center(
+    return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // Bowl and drink icon
-            Text(
-              '🥗🥤',
-              style: TextStyle(fontSize: context.responsive.fontSize(80, min: 68, max: 88)),
+            Image.asset(
+              'assets/pngwing.com (1).png',
+              width: 120,
+              height: 120,
+              fit: BoxFit.contain,
             ),
             context.responsive.heightBox(24, min: 20, max: 27),
             Text(
@@ -555,7 +567,8 @@ class _AddMealScreenState extends State<AddMealScreen>
                   backgroundColor: Color(0xFF1C1C1C),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(context.responsive.radius(28, min: 26, max: 30)),
+                    borderRadius: BorderRadius.circular(
+                        context.responsive.radius(28, min: 26, max: 30)),
                   ),
                 ),
                 child: Text(
@@ -574,8 +587,7 @@ class _AddMealScreenState extends State<AddMealScreen>
   }
 
   Widget _buildSavedFoodsEmptyState(Color textColor, bool isDark) {
-    return Expanded(
-      child: Center(
+    return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -585,7 +597,8 @@ class _AddMealScreenState extends State<AddMealScreen>
               padding: context.responsive.paddingAll(16, min: 12, max: 18),
               decoration: BoxDecoration(
                 color: isDark ? Color(0xFF2A2D2A) : Colors.grey[100],
-                borderRadius: BorderRadius.circular(context.responsive.radius(16, min: 14, max: 17)),
+                borderRadius: BorderRadius.circular(
+                    context.responsive.radius(16, min: 14, max: 17)),
               ),
               child: Row(
                 children: [
@@ -603,7 +616,8 @@ class _AddMealScreenState extends State<AddMealScreen>
                         Text(
                           '9 AM',
                           style: TextStyle(
-                            fontSize: context.responsive.fontSize(12, min: 9, max: 13),
+                            fontSize: context.responsive
+                                .fontSize(12, min: 9, max: 13),
                             color:
                                 isDark ? Color(0xFFB8C1B5) : Colors.grey[600],
                           ),
@@ -611,7 +625,8 @@ class _AddMealScreenState extends State<AddMealScreen>
                         Text(
                           'Smoked Salmon\nAvocado Salad',
                           style: TextStyle(
-                            fontSize: context.responsive.fontSize(16, min: 12, max: 18),
+                            fontSize: context.responsive
+                                .fontSize(16, min: 12, max: 18),
                             fontWeight: FontWeight.w600,
                             color: textColor,
                           ),
@@ -621,10 +636,17 @@ class _AddMealScreenState extends State<AddMealScreen>
                   ),
                   // Quantity controls
                   Container(
-                    padding: context.responsive.paddingSymmetric(horizontal: 12, vertical: 6, minH: 9, maxH: 13, minV: 4, maxV: 6),
+                    padding: context.responsive.paddingSymmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                        minH: 9,
+                        maxH: 13,
+                        minV: 4,
+                        maxV: 6),
                     decoration: BoxDecoration(
                       color: isDark ? Color(0xFF3A3D3A) : Colors.white,
-                      borderRadius: BorderRadius.circular(context.responsive.radius(20, min: 18, max: 22)),
+                      borderRadius: BorderRadius.circular(
+                          context.responsive.radius(20, min: 18, max: 22)),
                     ),
                     child: Row(
                       children: [
