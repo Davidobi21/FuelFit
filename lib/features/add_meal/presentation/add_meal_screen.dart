@@ -521,7 +521,6 @@ class _AddMealScreenState extends State<AddMealScreen>
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -582,7 +581,6 @@ class _AddMealScreenState extends State<AddMealScreen>
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -680,7 +678,6 @@ class _AddMealScreenState extends State<AddMealScreen>
             ),
           ],
         ),
-      ),
     );
   }
 }

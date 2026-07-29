@@ -436,21 +436,18 @@ class _NewHomePageState extends State<NewHomePage>
     ];
 
     return Scaffold(
-      backgroundColor: Theme.of(context).brightness == Brightness.light
-          ? Color(0xFFFFF9F0)
-          : Theme.of(context).scaffoldBackgroundColor,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            // Main content based on selected tab
-            _selectedNavIndex == 0
+      extendBody: true,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: Stack(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: _selectedNavIndex == 0
                 ? Column(
                     children: [
-                      // Sticky Header - doesn't scroll
                       _buildHeader(),
                       _buildSyncingIndicator(),
                       _buildResumeRunBanner(context.responsive),
-                      // Scrollable content
                       Expanded(
                         child: RefreshIndicator(
                           onRefresh: () => _refreshDashboard(showSyncing: true),
@@ -458,63 +455,63 @@ class _NewHomePageState extends State<NewHomePage>
                             physics: const AlwaysScrollableScrollPhysics(),
                             child: Builder(
                               builder: (context) {
-                              final supabaseTotals =
-                                  _getDailyTotalsFromSupabase();
+                                final supabaseTotals =
+                                    _getDailyTotalsFromSupabase();
 
-                              // Combine Hive and Supabase data
-                              final totalSupplied = state.totalKcalSupplied +
-                                  supabaseTotals['caloriesConsumed']!
-                                      .toDouble();
-                              final totalBurned = state.totalKcalBurned +
-                                  supabaseTotals['caloriesBurned']!.toDouble();
-                              final totalLeft = state.totalKcalLeft -
-                                  supabaseTotals['caloriesConsumed']!
-                                      .toDouble() +
-                                  supabaseTotals['caloriesBurned']!.toDouble();
+                                // Combine Hive and Supabase data
+                                final totalSupplied = state.totalKcalSupplied +
+                                    supabaseTotals['caloriesConsumed']!
+                                        .toDouble();
+                                final totalBurned = state.totalKcalBurned +
+                                    supabaseTotals['caloriesBurned']!
+                                        .toDouble();
+                                final totalLeft = state.totalKcalLeft -
+                                    supabaseTotals['caloriesConsumed']!
+                                        .toDouble() +
+                                    supabaseTotals['caloriesBurned']!
+                                        .toDouble();
 
-                              final totalProtein = state.totalProteinsIntake +
-                                  supabaseTotals['protein']!.toDouble();
-                              final totalCarbs = state.totalCarbsIntake +
-                                  supabaseTotals['carbs']!.toDouble();
-                              final totalFats = state.totalFatsIntake +
-                                  supabaseTotals['fats']!.toDouble();
+                                final totalProtein =
+                                    state.totalProteinsIntake +
+                                        supabaseTotals['protein']!.toDouble();
+                                final totalCarbs = state.totalCarbsIntake +
+                                    supabaseTotals['carbs']!.toDouble();
+                                final totalFats = state.totalFatsIntake +
+                                    supabaseTotals['fats']!.toDouble();
 
-                              return Column(
-                                children: [
-                                  // Week Calendar
-                                  _buildWeekCalendar(),
-                                  context.responsive
-                                      .heightBox(16, min: 12, max: 18),
-                                  // Horizontal PageView with calorie card, macros, and health info
-                                  NutritionPager(
-                                    caloriesLeft: totalLeft,
-                                    supplied: totalSupplied,
-                                    burned: totalBurned,
-                                    proteinIntake: totalProtein,
-                                    proteinGoal: state.totalProteinsGoal,
-                                    carbsIntake: totalCarbs,
-                                    carbsGoal: state.totalCarbsGoal,
-                                    fatIntake: totalFats,
-                                    fatGoal: state.totalFatsGoal,
-                                    waterIntake: _waterIntake,
-                                    waterGoal: _waterGoal,
-                                    onWaterLog: (amount) {
-                                      setState(() {
-                                        _waterIntake = (_waterIntake + amount)
-                                            .clamp(0, 1000);
-                                      });
-                                      _saveWaterIntake();
-                                    },
-                                    meals: recentMeals,
-                                  ),
-                                  context.responsive
-                                      .heightBox(16, min: 12, max: 18),
-                                  // Recently uploaded section - with combined data
-                                  _buildRecentlyUploaded(recentMeals),
-                                  const SizedBox(
-                                      height: 120), // Space for bottom nav
-                                ],
-                              );
+                                return Column(
+                                  children: [
+                                    _buildWeekCalendar(),
+                                    context.responsive
+                                        .heightBox(16, min: 12, max: 18),
+                                    NutritionPager(
+                                      caloriesLeft: totalLeft,
+                                      supplied: totalSupplied,
+                                      burned: totalBurned,
+                                      proteinIntake: totalProtein,
+                                      proteinGoal: state.totalProteinsGoal,
+                                      carbsIntake: totalCarbs,
+                                      carbsGoal: state.totalCarbsGoal,
+                                      fatIntake: totalFats,
+                                      fatGoal: state.totalFatsGoal,
+                                      waterIntake: _waterIntake,
+                                      waterGoal: _waterGoal,
+                                      onWaterLog: (amount) {
+                                        setState(() {
+                                          _waterIntake =
+                                              (_waterIntake + amount)
+                                                  .clamp(0, 1000);
+                                        });
+                                        _saveWaterIntake();
+                                      },
+                                      meals: recentMeals,
+                                    ),
+                                    context.responsive
+                                        .heightBox(16, min: 12, max: 18),
+                                    _buildRecentlyUploaded(recentMeals),
+                                    const SizedBox(height: 116),
+                                  ],
+                                );
                               },
                             ),
                           ),
@@ -539,82 +536,76 @@ class _NewHomePageState extends State<NewHomePage>
                                       fontWeight: FontWeight.w700),
                                 ),
                               ),
-            // Navigation Bar and FAB
-            _buildBottomNavigation(),
-            _buildFloatingActionButton(),
-          ],
-        ),
+          ),
+          _buildBottomNavigation(),
+          _buildFloatingActionButton(),
+        ],
       ),
     );
   }
 
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 16, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // FuelFit Logo - matching splash screen proportions
           SizedBox(
-            width: 64,
-            height: 64,
+            width: 38,
+            height: 38,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(
-                  context.responsive.radius(12, min: 10, max: 13)),
+                  context.responsive.radius(9, min: 8, max: 10)),
               child: Image.asset(
                 'assets/icon/fuelfit_logo_square.png',
                 fit: BoxFit.cover,
               ),
             ),
           ),
-          Transform.translate(
-            offset: const Offset(-12, 0),
-            child: Text(
-              'FuelFit',
-              style: TextStyle(
-                fontSize: context.responsive.fontSize(32, min: 24, max: 36),
-                fontWeight: FontWeight.w900,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-                letterSpacing: -1.0,
-              ),
+          const SizedBox(width: 10),
+          Text(
+            'FuelFit',
+            style: TextStyle(
+              fontSize: context.responsive.fontSize(22, min: 20, max: 24),
+              fontWeight: FontWeight.w700,
+              color: Theme.of(context).colorScheme.onSurface,
+              letterSpacing: 0,
             ),
           ),
-          Spacer(),
-          // Streak counter
+          const Spacer(),
           Container(
             padding: context.responsive.paddingSymmetric(
-                horizontal: 16,
-                vertical: 8,
-                minH: 12,
-                maxH: 18,
-                minV: 6,
-                maxV: 9),
+                horizontal: 12,
+                vertical: 6,
+                minH: 10,
+                maxH: 14,
+                minV: 5,
+                maxV: 7),
             decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
+              color: Theme.of(context).colorScheme.surface.withOpacity(0.68),
               borderRadius: BorderRadius.circular(
-                  context.responsive.radius(20, min: 18, max: 22)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
+                  context.responsive.radius(18, min: 16, max: 20)),
+              border: Border.all(
+                color: Theme.of(context).brightness == Brightness.light
+                    ? Colors.black.withOpacity(0.08)
+                    : Colors.white.withOpacity(0.12),
+              ),
             ),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text('🔥',
                     style: TextStyle(
                         fontSize:
-                            context.responsive.fontSize(20, min: 15, max: 23))),
-                SizedBox(width: 4),
+                            context.responsive.fontSize(15, min: 13, max: 16))),
+                const SizedBox(width: 5),
                 Text(
                   '$_streakDays',
                   style: TextStyle(
-                    fontSize: context.responsive.fontSize(18, min: 13, max: 20),
+                    fontSize: context.responsive.fontSize(15, min: 13, max: 16),
                     fontWeight: FontWeight.w700,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ],
@@ -1724,43 +1715,45 @@ class _NewHomePageState extends State<NewHomePage>
 
   Widget _buildBottomNavigation() {
     return Positioned(
-      left: context.responsive.spacing(32, min: 28, max: 36),
-      right: context.responsive.spacing(80, min: 76, max: 84),
-      bottom: context.responsive.spacing(24, min: 20, max: 28),
-      child: Container(
-        height: context.responsive.spacing(50, min: 46, max: 54),
-        decoration: BoxDecoration(
-          color: Theme.of(context).brightness == Brightness.light
-              ? Colors.white
-              : Color(0xFF2C2C2E),
-          borderRadius: BorderRadius.circular(
-              context.responsive.radius(25, min: 23, max: 27)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.15),
-              blurRadius: 16,
-              offset: Offset(0, 4),
-              spreadRadius: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      child: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          child: Container(
+            height: 82 + MediaQuery.of(context).padding.bottom,
+            padding: EdgeInsets.only(
+              left: 8,
+              right: 72,
+              top: 8,
+              bottom: MediaQuery.of(context).padding.bottom,
             ),
-          ],
-        ),
-        child: Padding(
-          padding: context.responsive.paddingSymmetric(
-              horizontal: 2, vertical: 6, minH: 2, maxH: 4, minV: 4, maxV: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _buildNavItem(Icons.home, 'Home', 0, null),
-              _buildNavItem(Icons.bar_chart_outlined, 'Progress', 1, null),
-              _buildNavItem(Icons.people_outline, 'Friends', 2, null),
-              _buildNavItem(
-                Icons.person_outline,
-                'Profile',
-                3,
-                _buildProfileAvatar(),
+            decoration: BoxDecoration(
+              color: Theme.of(context).brightness == Brightness.light
+                  ? Colors.white.withOpacity(0.72)
+                  : const Color(0xFF1C1C1E).withOpacity(0.74),
+              border: Border(
+                top: BorderSide(
+                  color: Theme.of(context).brightness == Brightness.light
+                      ? Colors.black.withOpacity(0.08)
+                      : Colors.white.withOpacity(0.10),
+                ),
               ),
-            ],
+            ),
+            child: Row(
+              children: [
+                _buildNavItem(Icons.home_rounded, 'Home', 0, null),
+                _buildNavItem(Icons.bar_chart_rounded, 'Progress', 1, null),
+                _buildNavItem(Icons.people_alt_rounded, 'Friends', 2, null),
+                _buildNavItem(
+                  Icons.person_rounded,
+                  'Profile',
+                  3,
+                  _buildProfileAvatar(),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1769,38 +1762,39 @@ class _NewHomePageState extends State<NewHomePage>
 
   Widget _buildFloatingActionButton() {
     return Positioned(
-      right: context.responsive.spacing(20, min: 18, max: 22),
-      bottom: context.responsive.spacing(28, min: 24, max: 32),
-      child: Container(
-        width: context.responsive.spacing(44, min: 40, max: 48),
-        height: context.responsive.spacing(44, min: 40, max: 48),
-        decoration: BoxDecoration(
-          color: Color(0xFF1C1C1C),
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.25),
-              blurRadius: 12,
-              offset: Offset(0, 4),
+      right: 16,
+      bottom: MediaQuery.of(context).padding.bottom + 18,
+      child: ClipOval(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: Theme.of(context).brightness == Brightness.light
+                  ? Colors.black.withOpacity(0.88)
+                  : Colors.white.withOpacity(0.18),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Theme.of(context).brightness == Brightness.light
+                    ? Colors.white.withOpacity(0.18)
+                    : Colors.white.withOpacity(0.22),
+              ),
             ),
-          ],
-        ),
-        child: AnimatedRotation(
-          turns: _isActionSheetOpen
-              ? 0.125
-              : 0, // 45 degrees (1/8 turn) for X shape
-          duration: Duration(milliseconds: 400),
-          child: IconButton(
-            icon: Icon(Icons.add,
-                color: Colors.white,
-                size: context.responsive.fontSize(22, min: 20, max: 24)),
-            onPressed: () {
-              if (_isActionSheetOpen) {
-                Navigator.pop(context);
-              } else {
-                _showActionSheet();
-              }
-            },
+            child: AnimatedRotation(
+              turns: _isActionSheetOpen ? 0.125 : 0,
+              duration: const Duration(milliseconds: 250),
+              child: IconButton(
+                icon: const Icon(Icons.add, color: Colors.white, size: 24),
+                onPressed: () {
+                  if (_isActionSheetOpen) {
+                    Navigator.pop(context);
+                  } else {
+                    _showActionSheet();
+                  }
+                },
+              ),
+            ),
           ),
         ),
       ),
@@ -1856,58 +1850,48 @@ class _NewHomePageState extends State<NewHomePage>
   Widget _buildNavItem(
       IconData icon, String label, int index, Widget? customWidget) {
     final isActive = _selectedNavIndex == index;
-    return GestureDetector(
-      onTap: () => _onNavTap(index),
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: Duration(milliseconds: 250),
-        curve: Curves.easeInOut,
-        padding: EdgeInsets.symmetric(
-          horizontal: isActive ? 10 : 3,
-          vertical: 8,
-        ),
-        decoration: BoxDecoration(
-          color: isActive
-              ? (Theme.of(context).brightness == Brightness.light
-                  ? Color(0xFFF0F0F0)
-                  : Colors.white.withOpacity(0.15))
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(
-              context.responsive.radius(18, min: 16, max: 20)),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              customWidget ??
-                  Icon(
-                    icon,
-                    color: isActive
-                        ? (Theme.of(context).brightness == Brightness.light
-                            ? Color(0xFF1C1C1C)
-                            : Colors.white)
-                        : (Theme.of(context).brightness == Brightness.light
-                            ? Color(0xFF9E9E9E)
-                            : Colors.white.withOpacity(0.5)),
-                    size: 20,
-                  ),
-              if (isActive) ...[
-                SizedBox(width: 4),
+    final activeColor = Theme.of(context).colorScheme.primary;
+    final inactiveColor = Theme.of(context).brightness == Brightness.light
+        ? const Color(0xFF8E8E93)
+        : Colors.white.withOpacity(0.54);
+
+    return Expanded(
+      child: Semantics(
+        selected: isActive,
+        button: true,
+        label: label,
+        child: GestureDetector(
+          onTap: () => _onNavTap(index),
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox(
+            height: 60,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedScale(
+                  scale: isActive ? 1.04 : 1,
+                  duration: const Duration(milliseconds: 180),
+                  child: customWidget ??
+                      Icon(
+                        icon,
+                        color: isActive ? activeColor : inactiveColor,
+                        size: 23,
+                      ),
+                ),
+                const SizedBox(height: 3),
                 Text(
                   label,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: context.responsive.fontSize(11, min: 9, max: 12),
-                    color: Theme.of(context).brightness == Brightness.light
-                        ? Color(0xFF1C1C1C)
-                        : Colors.white,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.5,
+                    fontSize: 10,
+                    height: 1.1,
+                    color: isActive ? activeColor : inactiveColor,
+                    fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+                    letterSpacing: 0,
                   ),
                 ),
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -1921,7 +1905,7 @@ class _NewHomePageState extends State<NewHomePage>
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withOpacity(0.5),
+      barrierColor: Colors.black.withOpacity(0.22),
       isScrollControlled: true,
       builder: (context) => _buildActionSheet(),
     ).then((_) {
@@ -1933,24 +1917,49 @@ class _NewHomePageState extends State<NewHomePage>
 
   Widget _buildActionSheet() {
     final r = context.responsive;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Padding(
-      padding: EdgeInsets.only(bottom: 110), // Position above FAB
-      child: Container(
-        padding: r.paddingSymmetric(
-            horizontal: 24,
-            vertical: 16,
-            minH: 20,
-            maxH: 27,
-            minV: 12,
-            maxV: 18),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Row(
+      padding: EdgeInsets.fromLTRB(
+        12,
+        0,
+        12,
+        MediaQuery.of(context).padding.bottom + 92,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(r.radius(28, min: 24, max: 30)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          child: Container(
+            padding: r.paddingAll(14, min: 12, max: 16),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? const Color(0xFF1C1C1E).withOpacity(0.82)
+                  : Colors.white.withOpacity(0.80),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withOpacity(0.12)
+                    : Colors.black.withOpacity(0.08),
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: _buildActionCard(
+                Container(
+                  width: 36,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? Colors.white.withOpacity(0.22)
+                        : Colors.black.withOpacity(0.18),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildActionCard(
                     Icons.fitness_center,
                     'Log exercise',
                     () async {
@@ -1966,10 +1975,10 @@ class _NewHomePageState extends State<NewHomePage>
                       }
                     },
                   ),
-                ),
-                SizedBox(width: 16),
-                Expanded(
-                  child: _buildActionCard(
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildActionCard(
                     Icons.bookmark,
                     'Saved foods',
                     () {
@@ -1977,14 +1986,14 @@ class _NewHomePageState extends State<NewHomePage>
                       // TODO: Navigate to saved foods
                     },
                   ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            SizedBox(height: r.spacing(16, min: 12, max: 18)),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildActionCard(
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildActionCard(
                     Icons.search,
                     'Food Database',
                     () async {
@@ -2007,10 +2016,10 @@ class _NewHomePageState extends State<NewHomePage>
                       }
                     },
                   ),
-                ),
-                SizedBox(width: 16),
-                Expanded(
-                  child: _buildActionCard(
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildActionCard(
                     Icons.photo_camera,
                     'Scan food',
                     () {
@@ -2033,10 +2042,12 @@ class _NewHomePageState extends State<NewHomePage>
                       );
                     },
                   ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -2048,17 +2059,12 @@ class _NewHomePageState extends State<NewHomePage>
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: r.spacing(110, min: 100, max: 115),
+        height: r.spacing(88, min: 80, max: 96),
         decoration: BoxDecoration(
-          color: isDark ? Color(0xFF2A2D2A) : Colors.white,
-          borderRadius: BorderRadius.circular(r.radius(28, min: 26, max: 30)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.2 : 0.06),
-              blurRadius: 10,
-              offset: Offset(0, 3),
-            ),
-          ],
+          color: isDark
+              ? Colors.white.withOpacity(0.08)
+              : Colors.black.withOpacity(0.035),
+          borderRadius: BorderRadius.circular(r.radius(18, min: 16, max: 20)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -2066,10 +2072,10 @@ class _NewHomePageState extends State<NewHomePage>
           children: [
             Icon(
               icon,
-              size: r.iconSize(36, min: 32, max: 38),
-              color: isDark ? Color(0xFFE2E3DD) : Color(0xFF1C1C1C),
+              size: r.iconSize(25, min: 23, max: 28),
+              color: isDark ? const Color(0xFFE2E3DD) : const Color(0xFF1C1C1C),
             ),
-            SizedBox(height: r.spacing(10, min: 7, max: 11)),
+            SizedBox(height: r.spacing(7, min: 5, max: 8)),
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
@@ -2078,8 +2084,8 @@ class _NewHomePageState extends State<NewHomePage>
                 style: TextStyle(
                   fontSize: r.fontSize(14, min: 10, max: 16),
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Color(0xFFE2E3DD) : Color(0xFF1C1C1C),
-                  letterSpacing: -0.2,
+                  color: isDark ? const Color(0xFFE2E3DD) : const Color(0xFF1C1C1C),
+                  letterSpacing: 0,
                 ),
                 maxLines: 1,
               ),

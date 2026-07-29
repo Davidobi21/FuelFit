@@ -23,10 +23,9 @@ const lightColorScheme = ColorScheme(
   errorContainer: Color(0xFFFFDAD6),
   onError: Color(0xFFFFFFFF),
   onErrorContainer: Color(0xFF410002),
-  // Soft cream background for FuelFit light mode
-  surface: Color(0xFFFFF8E1), // soft cream
+  surface: Color(0xFFF7F8F5),
   onSurface: Color(0xFF212121), // charcoal black
-  surfaceContainerHighest: Color(0xFFF1EEDC),
+  surfaceContainerHighest: Color(0xFFE8ECE4),
   onSurfaceVariant: Color(0xFF424940),
   outline: Color(0xFF727970),
   onInverseSurface: Color(0xFFF0F1EB),

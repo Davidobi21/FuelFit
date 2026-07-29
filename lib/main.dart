@@ -88,11 +88,49 @@ class OpenNutriTrackerApp extends StatelessWidget {
       theme: ThemeData(
           useMaterial3: true,
           colorScheme: lightColorScheme,
-          textTheme: appTextTheme),
+          textTheme: appTextTheme,
+          scaffoldBackgroundColor: lightColorScheme.surface,
+          appBarTheme: AppBarTheme(
+            centerTitle: true,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            backgroundColor: lightColorScheme.surface.withOpacity(0.78),
+            foregroundColor: lightColorScheme.onSurface,
+            titleTextStyle: appTextTheme.titleLarge?.copyWith(
+              color: lightColorScheme.onSurface,
+              fontWeight: FontWeight.w600,
+            ),
+            iconTheme: const IconThemeData(size: 22),
+          ),
+          iconButtonTheme: IconButtonThemeData(
+            style: IconButton.styleFrom(
+              minimumSize: const Size.square(44),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+          )),
       darkTheme: ThemeData(
           useMaterial3: true,
           colorScheme: darkColorScheme,
-          textTheme: appTextTheme),
+          textTheme: appTextTheme,
+          scaffoldBackgroundColor: darkColorScheme.surface,
+          appBarTheme: AppBarTheme(
+            centerTitle: true,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            backgroundColor: darkColorScheme.surface.withOpacity(0.78),
+            foregroundColor: darkColorScheme.onSurface,
+            titleTextStyle: appTextTheme.titleLarge?.copyWith(
+              color: darkColorScheme.onSurface,
+              fontWeight: FontWeight.w600,
+            ),
+            iconTheme: const IconThemeData(size: 22),
+          ),
+          iconButtonTheme: IconButtonThemeData(
+            style: IconButton.styleFrom(
+              minimumSize: const Size.square(44),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+          )),
       themeMode: Provider.of<ThemeModeProvider>(context).themeMode,
       localizationsDelegates: const [
         S.delegate,

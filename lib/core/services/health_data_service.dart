@@ -163,13 +163,9 @@ class HealthDataService {
       );
       int total = 0;
       for (var point in data) {
-        final v = point.value;
-        if (v is NumericHealthValue) {
-          total += v.numericValue.toInt();
-        } else if (v is int) {
-          total += v;
-        } else if (v is double) {
-          total += v.toInt();
+        final value = point.value;
+        if (value is NumericHealthValue) {
+          total += value.numericValue.toInt();
         }
       }
       return total;

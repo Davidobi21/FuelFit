@@ -223,37 +223,38 @@ class _NutritionPagerState extends State<NutritionPager> {
     });
 
     try {
-      // First check if Health Connect is available
-      final healthConnectAvailable =
-          await _healthService.isHealthConnectAvailable();
+      if (_healthService.isAndroid) {
+        final healthConnectAvailable =
+            await _healthService.isHealthConnectAvailable();
 
-      if (!healthConnectAvailable) {
-        if (!mounted) return;
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('Health Connect Required'),
-            content: const Text(
-                'Health Connect is not available on your device. Please install Health Connect from the Google Play Store to sync your health data.'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  _openHealthConnectInstall();
-                },
-                child: const Text('Install'),
-              ),
-            ],
-          ),
-        );
-        setState(() {
-          _isConnectingHealth = false;
-        });
-        return;
+        if (!healthConnectAvailable) {
+          if (!mounted) return;
+          showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Health Connect Required'),
+              content: const Text(
+                  'Health Connect is not available on your device. Please install Health Connect from the Google Play Store to sync your health data.'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _openHealthConnectInstall();
+                  },
+                  child: const Text('Install'),
+                ),
+              ],
+            ),
+          );
+          setState(() {
+            _isConnectingHealth = false;
+          });
+          return;
+        }
       }
 
       final granted = await _healthService.requestHealthPermissions(const [
@@ -266,9 +267,10 @@ class _NutritionPagerState extends State<NutritionPager> {
       if (!granted) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text(
-                  'Health Connect permissions were denied. Please check your Health Connect app settings.')),
+          SnackBar(
+              content: Text(_healthService.isIOS
+                  ? 'Apple Health permissions were denied. Please check the Health app settings.'
+                  : 'Health Connect permissions were denied. Please check your Health Connect app settings.')),
         );
         setState(() {
           _isConnectingHealth = false;
@@ -278,7 +280,10 @@ class _NutritionPagerState extends State<NutritionPager> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to connect to Health Connect: $e')),
+        SnackBar(
+            content: Text(_healthService.isIOS
+                ? 'Failed to connect to Apple Health: $e'
+                : 'Failed to connect to Health Connect: $e')),
       );
       setState(() {
         _isConnectingHealth = false;
