@@ -1,0 +1,102 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "app.name" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FuelFit"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FuelFit"
+          }
+        },
+        "en-NG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FuelFit"
+          }
+        }
+      }
+    },
+    "dashboard.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "en-NG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        }
+      }
+    },
+    "food.search.hint.us" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USDA/FDC, Open Food Facts, saved foods, and barcode lookup."
+          }
+        }
+      }
+    },
+    "food.search.hint.uk" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Food Facts, UK label conventions, saved foods, and barcode lookup."
+          }
+        }
+      }
+    },
+    "food.search.hint.ng" : {
+      "localizations" : {
+        "en-NG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nigerian foods, Open Food Facts, saved foods, and barcode lookup."
+          }
+        }
+      }
+    },
+    "settings.region.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Region & Units"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Region & Units"
+          }
+        },
+        "en-NG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Region & Units"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
