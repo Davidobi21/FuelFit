@@ -15,8 +15,8 @@ struct FuelFitRunLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: FuelFitRunActivityAttributes.self) { context in
             FuelFitRunLiveActivityView(context: context)
-                .activityBackgroundTint(.white)
-                .activitySystemActionForegroundColor(.black)
+                .activityBackgroundTint(.black)
+                .activitySystemActionForegroundColor(fuelFitAccent)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -49,45 +49,40 @@ private struct FuelFitRunLiveActivityView: View {
     let context: ActivityViewContext<FuelFitRunActivityAttributes>
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
-                HStack(spacing: 8) {
-                    Image(systemName: "leaf.fill")
-                        .font(.headline.weight(.black))
-                        .foregroundStyle(.white)
-                        .frame(width: 30, height: 30)
-                        .background(fuelFitAccent, in: Circle())
-                    Text(context.attributes.title)
-                        .font(.headline.weight(.black))
-                        .foregroundStyle(.black)
-                }
                 Spacer()
-                Text(context.state.isPaused ? "Paused" : context.attributes.mode)
-                    .font(.caption.weight(.black))
-                    .foregroundStyle(.black.opacity(0.65))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(fuelFitAccent.opacity(0.14), in: Capsule())
+                Image("BrandLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 46, height: 24)
+                    .accessibilityLabel("FuelFit")
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 18) {
-                liveMetric(value: String(format: "%.2f", context.state.distanceKilometers), label: "Kilometers")
+            HStack(alignment: .lastTextBaseline, spacing: 22) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(format: "%.2f", context.state.distanceKilometers))
+                        .font(.system(size: 54, weight: .black, design: .rounded))
+                        .foregroundStyle(fuelFitAccent)
+                        .monospacedDigit()
+                        .minimumScaleFactor(0.70)
+                        .lineLimit(1)
+                    Text("Kilometers")
+                        .font(.caption.weight(.black))
+                        .foregroundStyle(.white.opacity(0.62))
+                }
                 liveMetric(value: Self.duration(context.state.elapsedSeconds), label: "Time")
                 liveMetric(value: context.state.paceText, label: "Avg. Pace")
             }
 
-            Capsule()
-                .fill(fuelFitAccent.opacity(0.32))
-                .frame(height: 4)
-
-            Text("\(context.state.calories) calories burned")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.black.opacity(0.55))
+            Text(context.state.isPaused ? "Paused · \(context.state.calories) calories burned" : "\(context.state.calories) calories burned")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white.opacity(0.56))
                 .frame(maxWidth: .infinity, alignment: .center)
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 18)
-        .activityBackgroundTint(Color.white)
+        .padding(.vertical, 16)
+        .activityBackgroundTint(Color.black)
     }
 
     private func liveMetric(value: String, label: String) -> some View {
@@ -100,7 +95,7 @@ private struct FuelFitRunLiveActivityView: View {
                 .lineLimit(1)
             Text(label)
                 .font(.caption.weight(.black))
-                .foregroundStyle(.black.opacity(0.55))
+                .foregroundStyle(.white.opacity(0.62))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -5,6 +5,7 @@ struct DiaryView: View {
     @State private var selectedDate = Date.now.startOfDay
     @State private var focusedMonth = Date.now.startOfDay
     @State private var showingAddMealType: IntakeType?
+    @State private var isCalendarExpanded = false
 
     private let calendar = Calendar.current
 
@@ -13,7 +14,10 @@ struct DiaryView: View {
         let day = appModel.snapshotForDay(selectedDate)
 
         FuelFitFlutterScreen(bottomPadding: 120) {
-            calendarCard
+            selectedDateHeader
+            if isCalendarExpanded {
+                calendarCard
+            }
             dayInfo(day)
         }
         .navigationTitle("Diary")
@@ -24,6 +28,7 @@ struct DiaryView: View {
                     withAnimation(.snappy) {
                         selectedDate = Date.now.startOfDay
                         focusedMonth = Date.now.startOfDay
+                        isCalendarExpanded.toggle()
                     }
                     FuelFitHaptics.selection()
                 }
@@ -41,19 +46,52 @@ struct DiaryView: View {
         }
     }
 
+    private var selectedDateHeader: some View {
+        Button {
+            withAnimation(.snappy) {
+                selectedDate = Date.now.startOfDay
+                focusedMonth = Date.now.startOfDay
+                isCalendarExpanded.toggle()
+            }
+            FuelFitHaptics.selection()
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(selectedDate.isSameDay(as: .now) ? "Today" : selectedDate.formatted(.dateTime.weekday(.wide)))
+                        .font(.title3.weight(.black))
+                        .foregroundStyle(.black)
+                    Text(selectedDate, format: .dateTime.month(.wide).day().year())
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: isCalendarExpanded ? "chevron.up" : "calendar")
+                    .font(.headline.weight(.black))
+                    .foregroundStyle(FuelFitTheme.accent)
+                    .frame(width: 44, height: 44)
+                    .background(Color.white, in: Circle())
+            }
+            .padding(14)
+            .background(Color.white, in: FuelFitTheme.compactShape)
+            .overlay { FuelFitTheme.compactShape.stroke(FuelFitTheme.flutterDivider, lineWidth: 1) }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Open calendar")
+    }
+
     private var calendarCard: some View {
         FuelFitGlassCard {
-            VStack(spacing: 14) {
+            VStack(spacing: 10) {
                 HStack {
                     Button {
                         changeMonth(by: -1)
                     } label: {
                         Image(systemName: "chevron.left")
-                            .frame(width: 38, height: 38)
+                            .frame(width: 30, height: 30)
                     }
-                    .font(.system(size: 22, weight: .black))
+                    .font(.system(size: 18, weight: .black))
                     .foregroundStyle(FuelFitTheme.accent)
-                    .frame(width: 86, height: 86)
+                    .frame(width: 52, height: 52)
                     .background(FuelFitTheme.accent.opacity(0.16), in: Circle())
                     .buttonStyle(.plain)
 
@@ -66,17 +104,17 @@ struct DiaryView: View {
                         changeMonth(by: 1)
                     } label: {
                         Image(systemName: "chevron.right")
-                            .frame(width: 38, height: 38)
+                            .frame(width: 30, height: 30)
                     }
-                    .font(.system(size: 22, weight: .black))
+                    .font(.system(size: 18, weight: .black))
                     .foregroundStyle(FuelFitTheme.accent)
-                    .frame(width: 86, height: 86)
+                    .frame(width: 52, height: 52)
                     .background(FuelFitTheme.accent.opacity(0.16), in: Circle())
                     .buttonStyle(.plain)
                 }
 
                 weekdayHeader
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 8) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
                     ForEach(monthDays, id: \.self) { date in
                         DiaryDayCell(
                             date: date,
@@ -87,6 +125,7 @@ struct DiaryView: View {
                         ) {
                             selectedDate = date.startOfDay
                             focusedMonth = date.startOfDay
+                            isCalendarExpanded = false
                             FuelFitHaptics.selection()
                         }
                     }
@@ -303,13 +342,13 @@ private struct DiaryDayCell: View {
         Button(action: action) {
             VStack(spacing: 4) {
                 Text("\(Calendar.current.component(.day, from: date))")
-                    .font(.system(size: 17, weight: isSelected ? .black : .bold))
+                    .font(.system(size: 14, weight: isSelected ? .black : .bold))
                     .foregroundStyle(textColor)
-                    .frame(width: 42, height: 42)
+                    .frame(width: 34, height: 34)
                     .background(selectedBackground)
                     .overlay(dayRing)
             }
-            .frame(maxWidth: .infinity, minHeight: 58)
+            .frame(maxWidth: .infinity, minHeight: 42)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(date.formatted(date: .complete, time: .omitted))

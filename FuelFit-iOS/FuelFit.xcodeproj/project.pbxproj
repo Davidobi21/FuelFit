@@ -19,6 +19,7 @@
 		3868FAC4C60273C4123464C1 /* ProgressFriendsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E421CCC37A35377AD779471E /* ProgressFriendsViews.swift */; };
 		38A2354A7EA9810D85BE66D4 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B569803496CA4CB0ABC32D24 /* DashboardView.swift */; };
 		395C1D6EEB916EA6D2BF545A /* FuelFitLiveActivityExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1D71EA1CE24AC2E01CC80E9B /* FuelFitLiveActivityExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		3F9A17C6D2B84D7A91E426B8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3F9A17C5D2B84D7A91E426B8 /* Assets.xcassets */; };
 		3AE83A835DE676EC83FC8D76 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 4FCC3EBF56506F75F1EFA895 /* Sentry */; };
 		3CAAB94E093F1CC8FE62D1B8 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 106E4E3107980CFB98E668E9 /* AppModel.swift */; };
 		3DBD509D01E0C7F6CC943F75 /* DiaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95ED04D5BE743ACF15AF1577 /* DiaryView.swift */; };
@@ -116,6 +117,7 @@
 		7FA597D3CA0A564FD17094A4 /* SupabaseBackendSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseBackendSyncService.swift; sourceTree = "<group>"; };
 		853B809D2988919A7BFC0DF8 /* SupabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseService.swift; sourceTree = "<group>"; };
 		8704B3A6C1100F3985CA7898 /* FuelFitLiveActivityBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelFitLiveActivityBundle.swift; sourceTree = "<group>"; };
+		3F9A17C5D2B84D7A91E426B8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		88B71AF64D298F107A75A930 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		89FD7BCDC45881D4676E448D /* FuelFit.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FuelFit.entitlements; sourceTree = "<group>"; };
 		8B2599060F03831EBF943D04 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
@@ -285,6 +287,7 @@
 			isa = PBXGroup;
 			children = (
 				8704B3A6C1100F3985CA7898 /* FuelFitLiveActivityBundle.swift */,
+				3F9A17C5D2B84D7A91E426B8 /* Assets.xcassets */,
 				C99E1E7C81BBDFFDDD0CE9A6 /* Info.plist */,
 			);
 			path = FuelFitLiveActivityExtension;
@@ -483,6 +486,7 @@
 			buildPhases = (
 				6D7EAF8F9ADB67FDD609454B /* Sources */,
 				77CB815E462743913855F1E3 /* Frameworks */,
+				3F9A17C7D2B84D7A91E426B8 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -540,6 +544,14 @@
 				2449B4FFC926BAB10E4539AA /* Assets.xcassets in Resources */,
 				2E1DD1291D756111925B03F3 /* LaunchScreen.storyboard in Resources */,
 				C8C01541CEDDCFCE5B18C4C4 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3F9A17C7D2B84D7A91E426B8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3F9A17C6D2B84D7A91E426B8 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

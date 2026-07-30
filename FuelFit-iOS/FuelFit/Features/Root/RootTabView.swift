@@ -31,18 +31,19 @@ struct RootTabView: View {
                     ProfileRootNavButton(profile: profile)
                 }
                 .padding(6)
+                .background(Color.white.opacity(0.18), in: Capsule())
                 .background(.ultraThinMaterial, in: Capsule())
-                .overlay(Capsule().stroke(Color.white.opacity(0.86), lineWidth: 1.5))
-                .shadow(color: Color.black.opacity(0.10), radius: 24, x: 0, y: 12)
+                .overlay(Capsule().stroke(Color.white.opacity(0.72), lineWidth: 1.4))
+                .shadow(color: Color.black.opacity(0.16), radius: 26, x: 0, y: 14)
 
                 Button {
                     appModel.isQuickAddPresented = true
                     FuelFitHaptics.selection()
                 } label: {
                     Image(systemName: "plus")
-                        .font(.system(size: 36, weight: .medium))
+                        .font(.system(size: 32, weight: .medium))
                         .foregroundStyle(.white)
-                        .frame(width: 68, height: 68)
+                        .frame(width: 64, height: 64)
                         .background(FuelFitTheme.accent, in: Circle())
                         .shadow(color: FuelFitTheme.accent.opacity(0.28), radius: 18, x: 0, y: 10)
                 }
@@ -78,7 +79,7 @@ private struct ProfileRootNavButton: View {
             }
             .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.black)
             .frame(width: 65, height: 62)
-            .background(isSelected ? Color.black.opacity(0.06) : Color.clear, in: Capsule())
+            .background(isSelected ? Color.white.opacity(0.44) : Color.clear, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -120,13 +121,13 @@ private struct RootNavButton: View {
         } label: {
             VStack(spacing: 5) {
                 Image(systemName: symbol)
-                    .font(.system(size: 25, weight: .black))
+                .font(.system(size: 24, weight: .black))
                 Text(title)
                     .font(.system(size: 13, weight: .black))
             }
             .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.black)
             .frame(width: 65, height: 62)
-            .background(isSelected ? Color.black.opacity(0.06) : Color.clear, in: Capsule())
+            .background(isSelected ? Color.white.opacity(0.44) : Color.clear, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
