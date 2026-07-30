@@ -82,7 +82,7 @@ struct DashboardView: View {
                 }
                 .padding(.horizontal, FuelFitTheme.screenInset)
             }
-            .frame(height: 80)
+            .frame(height: 68)
             .padding(.horizontal, -FuelFitTheme.screenInset)
             .onAppear {
                 proxy.scrollTo(Date.now.startOfDay, anchor: .center)
@@ -163,7 +163,7 @@ struct DashboardView: View {
                 onRefresh: { Task { await appModel.refreshHealthKit() } }
             )
         }
-        .frame(height: 286)
+        .frame(height: 310)
         .tabViewStyle(.page(indexDisplayMode: .automatic))
         .task { await appModel.refreshHealthKit() }
     }
@@ -261,6 +261,7 @@ struct DashboardView: View {
                 }
             }
         }
+        .padding(.top, 12)
     }
 
     private var groupedMeals: [(String, [Meal])] {
@@ -287,9 +288,9 @@ private struct CalendarDayButton: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 7) {
+            VStack(spacing: 5) {
                 Text(weekday)
-                    .font(.system(size: 12, weight: isToday || isSelected ? .heavy : .semibold))
+                    .font(.system(size: 11, weight: isToday || isSelected ? .bold : .medium))
                     .foregroundStyle(isToday || isSelected ? .primary : .secondary)
                     .lineLimit(1)
                 ZStack {
@@ -301,15 +302,15 @@ private struct CalendarDayButton: View {
                             .stroke(ringColor, lineWidth: isToday || isSelected ? 3 : 2)
                     }
                     Text("\(Calendar.current.component(.day, from: day))")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: 15, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(numberColor)
                 }
-                .frame(width: 38, height: 38)
-                .padding(3)
+                .frame(width: 34, height: 34)
+                .padding(2)
             }
-            .frame(width: 54, height: isSelected ? 70 : 58)
-            .background(isSelected ? Color.white.opacity(0.94) : Color.clear, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .frame(width: 50, height: isSelected ? 62 : 54)
+            .background(isSelected ? Color.white.opacity(0.94) : Color.clear, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
             .shadow(color: isSelected ? Color.black.opacity(0.055) : .clear, radius: 16, x: 0, y: 8)
             .contentShape(Rectangle())
         }
