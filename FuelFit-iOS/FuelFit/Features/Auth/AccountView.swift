@@ -16,6 +16,10 @@ struct AccountView: View {
 
         NavigationStack {
             FuelFitFlutterScreen {
+                Text("Profile")
+                    .font(.system(size: 31, weight: .heavy))
+                    .foregroundStyle(.black)
+                    .accessibilityAddTraits(.isHeader)
                 profileHeader
                 summaryStrip
                 profileSection("Account") {
@@ -41,7 +45,7 @@ struct AccountView: View {
                 }
                 accountActions
             }
-            .navigationTitle("Profile")
+            .toolbar(.hidden, for: .navigationBar)
             .alert("Sign out of FuelFit?", isPresented: $showSignOut) {
                 Button("Cancel", role: .cancel) { }
                 Button("Sign out", role: .destructive) { Task { await authStore.signOut() } }
@@ -71,10 +75,10 @@ struct AccountView: View {
                     avatar
                     VStack(alignment: .leading, spacing: 5) {
                         Text(profile.displayName)
-                            .font(.title2.bold())
+                            .font(.headline.weight(.bold))
                             .foregroundStyle(.primary)
                         Text(profile.username.isEmpty ? "Add your name and username" : "@\(profile.username)")
-                            .font(.subheadline)
+                            .font(.caption)
                             .foregroundStyle(.secondary)
                         Text(profile.goal == "Not set" ? "Finish profile setup" : profile.goal)
                             .font(.caption.weight(.semibold))
@@ -113,8 +117,8 @@ struct AccountView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
-        .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
-        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+        .padding(12)
         .background(Color.white, in: FuelFitTheme.compactShape)
         .overlay { FuelFitTheme.compactShape.stroke(FuelFitTheme.flutterDivider, lineWidth: 1) }
     }
@@ -122,7 +126,7 @@ struct AccountView: View {
     private func profileSection<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
-                .font(.headline)
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 4)
             FuelFitGlassCard(padding: 12) {
@@ -138,18 +142,18 @@ struct AccountView: View {
             menuRowLabel(title, symbol: symbol)
         }
         .buttonStyle(.plain)
-        .frame(minHeight: 48)
+        .frame(minHeight: 44)
     }
 
     private func menuRowLabel(_ title: String, symbol: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.body.weight(.semibold))
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
-                .frame(width: 34, height: 34)
+                .frame(width: 30, height: 30)
                 .background(.primary.opacity(0.08), in: Circle())
             Text(title)
-                .font(.body.weight(.medium))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(.primary)
             Spacer()
             Image(systemName: "chevron.right")
@@ -176,14 +180,14 @@ struct AccountView: View {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
-                .frame(width: 72, height: 72)
+                .frame(width: 60, height: 60)
                 .clipShape(Circle())
                 .accessibilityHidden(true)
         } else {
             Text(profile.displayName.prefix(2).uppercased())
                 .font(.headline)
                 .foregroundStyle(.white)
-                .frame(width: 72, height: 72)
+                .frame(width: 60, height: 60)
                 .background(FuelFitTheme.accent, in: Circle())
                 .accessibilityHidden(true)
         }

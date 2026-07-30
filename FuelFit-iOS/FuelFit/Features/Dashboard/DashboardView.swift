@@ -35,13 +35,8 @@ struct DashboardView: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 10) {
-            Image("BrandLogo")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 34, height: 34)
-                .accessibilityHidden(true)
             Text("FuelFit")
-                .font(.system(size: 34, weight: .heavy))
+                .font(.system(size: 32, weight: .heavy))
                 .foregroundStyle(.black)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
@@ -87,7 +82,7 @@ struct DashboardView: View {
                 }
                 .padding(.horizontal, FuelFitTheme.screenInset)
             }
-            .frame(height: 92)
+            .frame(height: 80)
             .padding(.horizontal, -FuelFitTheme.screenInset)
             .onAppear {
                 proxy.scrollTo(Date.now.startOfDay, anchor: .center)
@@ -168,7 +163,7 @@ struct DashboardView: View {
                 onRefresh: { Task { await appModel.refreshHealthKit() } }
             )
         }
-        .frame(height: 260)
+        .frame(height: 286)
         .tabViewStyle(.page(indexDisplayMode: .automatic))
         .task { await appModel.refreshHealthKit() }
     }
@@ -294,7 +289,7 @@ private struct CalendarDayButton: View {
         Button(action: action) {
             VStack(spacing: 7) {
                 Text(weekday)
-                    .font(.system(size: 13, weight: isToday || isSelected ? .black : .bold))
+                    .font(.system(size: 12, weight: isToday || isSelected ? .heavy : .semibold))
                     .foregroundStyle(isToday || isSelected ? .primary : .secondary)
                     .lineLimit(1)
                 ZStack {
@@ -306,15 +301,15 @@ private struct CalendarDayButton: View {
                             .stroke(ringColor, lineWidth: isToday || isSelected ? 3 : 2)
                     }
                     Text("\(Calendar.current.component(.day, from: day))")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: 17, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(numberColor)
                 }
-                .frame(width: 42, height: 42)
+                .frame(width: 38, height: 38)
                 .padding(3)
             }
-            .frame(width: isSelected ? 54 : 58, height: isSelected ? 86 : 62)
-            .background(isSelected ? Color.white : Color.clear, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .frame(width: 54, height: isSelected ? 70 : 58)
+            .background(isSelected ? Color.white.opacity(0.94) : Color.clear, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .shadow(color: isSelected ? Color.black.opacity(0.055) : .clear, radius: 16, x: 0, y: 8)
             .contentShape(Rectangle())
         }
@@ -352,7 +347,7 @@ private struct CalorieRing: View {
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 2) {
                 Image(systemName: "flame.fill")
-                    .font(.system(size: 30, weight: .semibold))
+                .font(.system(size: 27, weight: .semibold))
                     .foregroundStyle(.black)
             }
         }
@@ -372,7 +367,7 @@ private struct MetricCard: View {
                 .frame(width: 32, height: 32)
                 .background(.primary.opacity(0.08), in: Circle())
             Text(value)
-                .font(.title3.bold())
+                .font(.headline.weight(.bold))
                 .monospacedDigit()
             Text(title)
                 .font(.caption.weight(.semibold))
@@ -380,7 +375,7 @@ private struct MetricCard: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
-        .frame(maxWidth: .infinity, minHeight: 128, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 110, alignment: .leading)
         .padding(14)
         .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .shadow(color: Color.black.opacity(0.045), radius: 14, x: 0, y: 8)
@@ -396,10 +391,10 @@ private struct MacroCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             Text("\(max(0, goal - amount))g")
-                .font(.system(size: 21, weight: .semibold))
+                .font(.system(size: 19, weight: .semibold))
                 .foregroundStyle(.black)
             Text("\(title) left")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
             Spacer(minLength: 0)
             ZStack {
@@ -412,7 +407,7 @@ private struct MacroCard: View {
                     .font(.headline.weight(.medium))
                     .foregroundStyle(tint)
             }
-            .frame(width: 60, height: 60)
+            .frame(width: 54, height: 54)
             .frame(maxWidth: .infinity, alignment: .center)
         }
         .frame(maxWidth: .infinity, minHeight: 124, alignment: .leading)
@@ -443,20 +438,20 @@ private struct NutritionPageOne: View {
                 HStack(spacing: 14) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(max(0, summary.calorieGoal - summary.caloriesConsumed + summary.caloriesBurned))")
-                            .font(.system(size: 40, weight: .heavy))
+                            .font(.system(size: 34, weight: .heavy))
                             .foregroundStyle(.black)
                             .monospacedDigit()
                         Text("Calories left⌄")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
                     CalorieRing(consumed: summary.caloriesConsumed, burned: summary.caloriesBurned, goal: summary.calorieGoal)
-                        .frame(width: 96, height: 96)
+                        .frame(width: 86, height: 86)
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 18)
-                .frame(maxWidth: .infinity, minHeight: 128)
+                .frame(maxWidth: .infinity, minHeight: 122)
                 .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                 .shadow(color: Color.black.opacity(0.055), radius: 18, x: 0, y: 10)
             }
