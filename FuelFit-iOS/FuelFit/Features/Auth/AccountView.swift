@@ -1,6 +1,7 @@
 import PhotosUI
 import SwiftUI
 import UIKit
+import UserNotifications
 
 struct AccountView: View {
     @Environment(AuthenticationStore.self) private var authStore
@@ -19,6 +20,7 @@ struct AccountView: View {
                 summaryStrip
                 profileSection("Account") {
                     profileRow("Settings", symbol: "gearshape") { SettingsCenterView() }
+                    profileRow("Friends", symbol: "person.2") { FriendsView() }
                     profileRow("Personal Details", symbol: "person.text.rectangle") { PersonalDetailsView(profile: profile) }
                     profileRow("Preferences", symbol: "slider.horizontal.3") { PreferencesView(appearance: $appearanceStore.preference) }
                     profileRow("Region & Language", symbol: "globe") { RegionLanguageView() }
@@ -113,7 +115,7 @@ struct AccountView: View {
         }
         .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
         .padding(14)
-        .background(.regularMaterial, in: FuelFitTheme.compactShape)
+        .background(Color.white, in: FuelFitTheme.compactShape)
         .overlay { FuelFitTheme.compactShape.stroke(FuelFitTheme.flutterDivider, lineWidth: 1) }
     }
 
@@ -523,15 +525,72 @@ private struct PreferencesView: View {
 private struct TrackingRemindersView: View {
     @AppStorage("reminderEnabled") private var enabled = false
     @AppStorage("reminderTime") private var time = Date.now
+    @State private var notificationStatus = "Not checked"
 
     var body: some View {
         Form {
-            Toggle("Daily tracking reminder", isOn: $enabled)
+            Section {
+                Toggle("Daily tracking reminder", isOn: $enabled)
+                    .onChange(of: enabled) { _, value in
+                        Task { await updateReminder(enabled: value) }
+                    }
+                LabeledContent("Notification access", value: notificationStatus)
+            }
             if enabled {
-                DatePicker("Reminder time", selection: $time, displayedComponents: .hourAndMinute)
+                Section("Time") {
+                    DatePicker("Reminder time", selection: $time, displayedComponents: .hourAndMinute)
+                        .onChange(of: time) { _, _ in
+                            Task { await scheduleReminder() }
+                        }
+                    Text("FuelFit will ask iOS for notification permission before scheduling reminders.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .navigationTitle("Tracking Reminders")
+        .task { await refreshAuthorizationStatus() }
+    }
+
+    private func updateReminder(enabled: Bool) async {
+        if enabled {
+            let granted = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+            await refreshAuthorizationStatus()
+            if granted == true {
+                await scheduleReminder()
+            } else {
+                self.enabled = false
+            }
+        } else {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["dailyTrackingReminder"])
+            await refreshAuthorizationStatus()
+        }
+    }
+
+    private func scheduleReminder() async {
+        let content = UNMutableNotificationContent()
+        content.title = "Log your FuelFit day"
+        content.body = "Add your meals, water, and workouts to keep your streak going."
+        content.sound = .default
+
+        let components = Calendar.current.dateComponents([.hour, .minute], from: time)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+        let request = UNNotificationRequest(identifier: "dailyTrackingReminder", content: content, trigger: trigger)
+        try? await UNUserNotificationCenter.current().add(request)
+    }
+
+    private func refreshAuthorizationStatus() async {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        switch settings.authorizationStatus {
+        case .authorized, .provisional, .ephemeral:
+            notificationStatus = "Allowed"
+        case .denied:
+            notificationStatus = "Denied"
+        case .notDetermined:
+            notificationStatus = "Not requested"
+        @unknown default:
+            notificationStatus = "Unknown"
+        }
     }
 }
 

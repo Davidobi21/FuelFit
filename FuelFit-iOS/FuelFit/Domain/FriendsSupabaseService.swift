@@ -2,9 +2,11 @@ import Foundation
 
 final class FriendsSupabaseService {
     private let configuration: AppConfiguration?
+    private let decoder = JSONDecoder()
 
     init(configuration: AppConfiguration? = try? AppConfiguration()) {
         self.configuration = configuration
+        decoder.dateDecodingStrategy = .iso8601
     }
 
     func searchUsers(query: String, limit: Int = 20) async -> [FriendProfile] {
@@ -21,18 +23,26 @@ final class FriendsSupabaseService {
         return await decodeProfiles(request)
     }
 
-    func sendFriendRequest(userId: String, friendUserId: String) async -> Bool {
-        guard let configuration else { return false }
+    func sendFriendRequest(to friendUserId: String) async -> FriendRelationship? {
+        guard let configuration,
+              let userId = await currentUserId()
+        else { return nil }
         var request = URLRequest(url: configuration.supabaseURL.appending(path: "rest/v1/friends"))
         request.httpMethod = "POST"
         await applyHeaders(to: &request, configuration: configuration)
-        request.setValue("return=minimal", forHTTPHeaderField: "Prefer")
+        request.setValue("return=representation", forHTTPHeaderField: "Prefer")
         request.httpBody = try? JSONEncoder().encode([
             "user_id": userId,
             "friend_user_id": friendUserId,
             "status": "pending"
         ])
-        return await isSuccess(request)
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let status = (response as? HTTPURLResponse)?.statusCode, (200..<300).contains(status) else { return nil }
+            return try decoder.decode([FriendRelationshipDTO].self, from: data).first?.toFriendRelationship
+        } catch {
+            return nil
+        }
     }
 
     func updateFriendStatus(friendId: String, status: FriendRelationship.Status) async -> Bool {
@@ -64,7 +74,7 @@ final class FriendsSupabaseService {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { return [] }
-            return try JSONDecoder().decode([UserProfileDTO].self, from: data).map(\.toFriendProfile)
+            return try decoder.decode([UserProfileDTO].self, from: data).map(\.toFriendProfile)
         } catch {
             return []
         }
@@ -91,6 +101,40 @@ final class FriendsSupabaseService {
         }
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+    }
+
+    private func currentUserId() async -> String? {
+        guard let client = SupabaseService.shared.client,
+              let session = try? await client.auth.session
+        else { return nil }
+        return session.user.id.uuidString
+    }
+}
+
+private struct FriendRelationshipDTO: Codable {
+    var id: String?
+    var userId: String
+    var friendUserId: String
+    var status: String
+    var createdAt: Date?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case userId = "user_id"
+        case friendUserId = "friend_user_id"
+        case status
+        case createdAt = "created_at"
+    }
+
+    var toFriendRelationship: FriendRelationship? {
+        guard
+            let id = id.flatMap(UUID.init(uuidString:)),
+            let user = UUID(uuidString: userId),
+            let friend = UUID(uuidString: friendUserId),
+            let status = FriendRelationship.Status(rawValue: status)
+        else { return nil }
+        return FriendRelationship(id: id, userId: user, friendUserId: friend, status: status, createdAt: createdAt ?? .now)
     }
 }
 

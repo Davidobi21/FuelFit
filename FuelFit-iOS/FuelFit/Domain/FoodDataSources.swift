@@ -24,9 +24,11 @@ enum FoodSearchService {
         }
 
         do {
+            let supabaseFoods = await searchSupabaseFoods(query: query)
             let remote = try await searchOpenFoodFacts(query: query)
-            return merge(local + remote.map { meal in
-                FoodSearchResult(meal: meal, subtitle: subtitle(for: meal), sourceLabel: label(for: meal.source))
+            let combinedRemote = supabaseFoods + remote
+            return merge(local + combinedRemote.map { meal in
+                FoodSearchResult(meal: meal, subtitle: subtitle(for: meal), sourceLabel: "")
             })
         } catch {
             return local
@@ -40,7 +42,7 @@ enum FoodSearchService {
 
         switch segment {
         case .all:
-            sourceMeals = sampleFoods + snapshot.customFoods + snapshot.savedMeals + snapshot.savedFoods + localRecent
+            sourceMeals = snapshot.customFoods + snapshot.savedMeals + snapshot.savedFoods + localRecent
         case .myFoods:
             sourceMeals = snapshot.customFoods
         case .myMeals:
@@ -56,7 +58,7 @@ enum FoodSearchService {
         }
 
         return unique(filtered).map { meal in
-            FoodSearchResult(meal: meal, subtitle: subtitle(for: meal), sourceLabel: label(for: meal.source))
+            FoodSearchResult(meal: meal, subtitle: subtitle(for: meal), sourceLabel: "")
         }
     }
 
@@ -78,6 +80,67 @@ enum FoodSearchService {
         let decoder = JSONDecoder()
         let dto = try decoder.decode(OpenFoodFactsSearchResponseDTO.self, from: data)
         return dto.products.map { $0.toMeal() }
+    }
+
+    private static func searchSupabaseFoods(query: String) async -> [FuelFitMeal] {
+        guard let configuration = try? AppConfiguration() else { return [] }
+        async let globalFoods = searchGlobalFoods(query: query, configuration: configuration)
+        async let nigerianFoods = searchNigerianFoods(query: query, configuration: configuration)
+        let resolved = await (globalFoods, nigerianFoods)
+        return resolved.0 + resolved.1
+    }
+
+    private static func searchGlobalFoods(query: String, configuration: AppConfiguration) async -> [FuelFitMeal] {
+        var components = URLComponents(url: configuration.supabaseURL.appending(path: "rest/v1/global_foods"), resolvingAgainstBaseURL: false)
+        components?.queryItems = [
+            URLQueryItem(name: "select", value: "*"),
+            URLQueryItem(name: "name", value: "ilike.*\(query)*"),
+            URLQueryItem(name: "limit", value: "20")
+        ]
+        guard let url = components?.url else { return [] }
+        var request = URLRequest(url: url)
+        await applySupabaseHeaders(to: &request, configuration: configuration)
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return [] }
+            return try JSONDecoder().decode([GlobalFoodDTO].self, from: data).map { $0.toMeal() }
+        } catch {
+            return []
+        }
+    }
+
+    private static func searchNigerianFoods(query: String, configuration: AppConfiguration) async -> [FuelFitMeal] {
+        var components = URLComponents(url: configuration.supabaseURL.appending(path: "rest/v1/nigerian_foods"), resolvingAgainstBaseURL: false)
+        components?.queryItems = [
+            URLQueryItem(name: "select", value: "*,food_variants(id,preparation,nutrition_per_100g(*),food_portions(*))"),
+            URLQueryItem(name: "name", value: "ilike.*\(query)*"),
+            URLQueryItem(name: "limit", value: "20")
+        ]
+        guard let url = components?.url else { return [] }
+        var request = URLRequest(url: url)
+        await applySupabaseHeaders(to: &request, configuration: configuration)
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return [] }
+            return try JSONDecoder().decode([SupabaseNigerianFoodDTO].self, from: data).map { $0.toMeal() }
+        } catch {
+            return []
+        }
+    }
+
+    private static func applySupabaseHeaders(to request: inout URLRequest, configuration: AppConfiguration) async {
+        request.setValue(configuration.supabaseKey, forHTTPHeaderField: "apikey")
+        let accessToken: String
+        if let client = SupabaseService.shared.client,
+           let session = try? await client.auth.session {
+            accessToken = session.accessToken
+        } else {
+            accessToken = configuration.supabaseKey
+        }
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
     }
 
     static func defaultSuggestions(snapshot: FuelFitLocalSnapshot) -> [FoodSearchResult] {
@@ -114,70 +177,6 @@ enum FoodSearchService {
         return "\(calories) kcal · \(protein)g protein · \(unit)"
     }
 
-    private static func label(for source: MealSource) -> String {
-        switch source {
-        case .unknown: return "Food source"
-        case .custom: return "My foods"
-        case .off: return "Open Food Facts"
-        case .fdc: return "USDA/FDC"
-        case .nigerianFoods: return "Nigerian foods"
-        }
-    }
-
-    static let sampleFoods: [FuelFitMeal] = [
-        FuelFitMeal(
-            id: UUID(uuidString: "23D7A5AA-9D20-4A56-B924-001100110001")!,
-            code: "nigeria-jollof-rice",
-            name: "Jollof rice",
-            brands: "Nigerian foods",
-            mealQuantity: "100",
-            mealUnit: "g",
-            servingQuantity: 220,
-            servingUnit: "plate",
-            servingSize: "1 plate",
-            source: .nigerianFoods,
-            nutriments: MealNutriments(energyKcal100: 176, carbohydrates100: 31, fat100: 4, proteins100: 4, sugars100: 3, saturatedFat100: 1, fiber100: 2)
-        ),
-        FuelFitMeal(
-            id: UUID(uuidString: "23D7A5AA-9D20-4A56-B924-001100110002")!,
-            code: "nigeria-egusi-soup",
-            name: "Egusi soup",
-            brands: "Nigerian foods",
-            mealQuantity: "100",
-            mealUnit: "g",
-            servingQuantity: 250,
-            servingUnit: "bowl",
-            servingSize: "1 bowl",
-            source: .nigerianFoods,
-            nutriments: MealNutriments(energyKcal100: 212, carbohydrates100: 8, fat100: 16, proteins100: 10, sugars100: 2, saturatedFat100: 4, fiber100: 3)
-        ),
-        FuelFitMeal(
-            id: UUID(uuidString: "23D7A5AA-9D20-4A56-B924-001100110003")!,
-            code: "fdc-chicken-breast",
-            name: "Chicken breast, grilled",
-            brands: "USDA foundation",
-            mealQuantity: "100",
-            mealUnit: "g",
-            servingQuantity: 100,
-            servingUnit: "g",
-            servingSize: "100 g",
-            source: .fdc,
-            nutriments: MealNutriments(energyKcal100: 165, carbohydrates100: 0, fat100: 3.6, proteins100: 31, sugars100: 0, saturatedFat100: 1, fiber100: 0)
-        ),
-        FuelFitMeal(
-            id: UUID(uuidString: "23D7A5AA-9D20-4A56-B924-001100110004")!,
-            code: "off-oats",
-            name: "Rolled oats",
-            brands: "Open Food Facts",
-            mealQuantity: "100",
-            mealUnit: "g",
-            servingQuantity: 40,
-            servingUnit: "serving",
-            servingSize: "40 g",
-            source: .off,
-            nutriments: MealNutriments(energyKcal100: 379, carbohydrates100: 67.7, fat100: 6.5, proteins100: 13.2, sugars100: 1, saturatedFat100: 1.1, fiber100: 10)
-        )
-    ]
 }
 
 struct OpenFoodFactsSearchResponseDTO: Codable {
@@ -356,4 +355,78 @@ struct NigerianFoodPortionDTO: Codable, Hashable {
     var protein: Double
     var carbs: Double
     var fat: Double
+}
+
+private struct SupabaseNigerianFoodDTO: Codable {
+    var id: String?
+    var name: String?
+    var description: String?
+    var category: String?
+    var foodVariants: [SupabaseNigerianVariantDTO]?
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, description, category
+        case foodVariants = "food_variants"
+    }
+
+    func toMeal() -> FuelFitMeal {
+        let variant = foodVariants?.first
+        let nutrition = variant?.nutritionPer100g?.first
+        let portion = variant?.foodPortions?.first
+        return FuelFitMeal(
+            id: UUID(),
+            code: id,
+            name: name,
+            brands: "Nigerian foods",
+            mealQuantity: "100",
+            mealUnit: "g",
+            servingQuantity: portion?.grams,
+            servingUnit: portion?.label ?? portion?.name,
+            servingSize: portion?.label ?? portion?.name,
+            source: .nigerianFoods,
+            nutriments: MealNutriments(
+                energyKcal100: nutrition?.calories,
+                carbohydrates100: nutrition?.carbs ?? nutrition?.carbohydrates,
+                fat100: nutrition?.fat ?? nutrition?.fats,
+                proteins100: nutrition?.protein,
+                sugars100: nutrition?.sugar,
+                fiber100: nutrition?.fiber
+            )
+        )
+    }
+}
+
+private struct SupabaseNigerianVariantDTO: Codable {
+    var id: String?
+    var preparation: String?
+    var nutritionPer100g: [SupabaseNigerianNutritionDTO]?
+    var foodPortions: [SupabaseNigerianPortionDTO]?
+
+    enum CodingKeys: String, CodingKey {
+        case id, preparation
+        case nutritionPer100g = "nutrition_per_100g"
+        case foodPortions = "food_portions"
+    }
+}
+
+private struct SupabaseNigerianNutritionDTO: Codable {
+    var calories: Double?
+    var protein: Double?
+    var carbs: Double?
+    var carbohydrates: Double?
+    var fat: Double?
+    var fats: Double?
+    var sugar: Double?
+    var fiber: Double?
+
+    enum CodingKeys: String, CodingKey {
+        case calories, protein, carbs, carbohydrates, fat, fats, sugar, fiber
+    }
+}
+
+private struct SupabaseNigerianPortionDTO: Codable {
+    var label: String?
+    var name: String?
+    var grams: Double?
+    var calories: Double?
 }

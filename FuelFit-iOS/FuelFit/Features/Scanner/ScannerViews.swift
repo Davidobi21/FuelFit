@@ -20,7 +20,7 @@ enum ScanMode: String, CaseIterable, Identifiable {
 
     var tutorial: String {
         switch self {
-        case .food: return "Place the meal inside the frame, keep the camera steady, then capture."
+        case .food: return "AI food recognition will live here. For now, capture the meal to keep the scanner flow ready."
         case .label: return "Fill the scanner window with the nutrition label so text is sharp."
         case .barcode: return "Align the barcode within the frame. Lookup starts automatically."
         }

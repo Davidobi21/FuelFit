@@ -3,10 +3,9 @@ import UIKit
 
 struct DashboardView: View {
     @Environment(AppModel.self) private var appModel
-    @Environment(AppLocaleStore.self) private var localeStore
     @State private var profile = ProfileStore()
     @State private var showingCalorieBreakdown = false
-    @State private var showingDiary = false
+    @State private var showingHealthConnect = false
 
     var body: some View {
         @Bindable var appModel = appModel
@@ -15,32 +14,18 @@ struct DashboardView: View {
             FuelFitFlutterScreen {
                 header
                 weekCalendarStrip
-                calorieCard
                 nutritionPager
                 mealsSection
             }
-            .navigationTitle("Today")
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Diary", systemImage: "calendar") {
-                        showingDiary = true
-                    }
-                    .accessibilityLabel("Open diary")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Add", systemImage: "plus") {
-                        appModel.isQuickAddPresented = true
-                    }
-                    .accessibilityLabel("Add food, activity, or water")
-                    .buttonStyle(.glassProminent)
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showingCalorieBreakdown) {
                 CalorieBreakdownSheet(summary: appModel.dailySummary)
                     .presentationDetents([.medium])
             }
-            .navigationDestination(isPresented: $showingDiary) {
-                DiaryView()
+            .fullScreenCover(isPresented: $showingHealthConnect) {
+                HealthConnectView {
+                    Task { await appModel.requestHealthKit() }
+                }
             }
             .navigationDestination(isPresented: $appModel.shouldOpenRunWorkoutFromLink) {
                 RunWorkoutView(mode: .run)
@@ -49,24 +34,15 @@ struct DashboardView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("FuelFit")
-                    .font(.title2.weight(.bold))
-                    .accessibilityAddTraits(.isHeader)
-                Text(appModel.selectedDay, format: .dateTime.weekday(.wide).month().day())
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
-                Text("\(localeStore.selectedRegion.title) · \(localeStore.selectedRegion.foodSourceHint)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
+        HStack(alignment: .center) {
+            Text("FuelFit")
+                .font(.system(size: 44, weight: .black))
+                .foregroundStyle(.black)
+                .accessibilityAddTraits(.isHeader)
             Spacer()
             streakPill
-            avatar
         }
-        .padding(.top, 8)
+        .padding(.top, 20)
     }
 
     private var streakPill: some View {
@@ -79,8 +55,9 @@ struct DashboardView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(.regularMaterial, in: Capsule())
-        .overlay(Capsule().stroke(.primary.opacity(0.08)))
+        .background(Color.white, in: Capsule())
+        .overlay(Capsule().stroke(Color.black.opacity(0.04)))
+        .shadow(color: Color.black.opacity(0.055), radius: 14, x: 0, y: 8)
         .accessibilityLabel("\(appModel.dailySummary.streakDays) day streak")
     }
 
@@ -89,7 +66,7 @@ struct DashboardView: View {
 
         return ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
+                HStack(spacing: 14) {
                     ForEach(days, id: \.startOfDay) { day in
                         CalendarDayButton(
                             day: day,
@@ -105,7 +82,7 @@ struct DashboardView: View {
                 }
                 .padding(.horizontal, FuelFitTheme.screenInset)
             }
-            .frame(height: 100)
+            .frame(height: 88)
             .padding(.horizontal, -FuelFitTheme.screenInset)
             .onAppear {
                 proxy.scrollTo(Date.now.startOfDay, anchor: .center)
@@ -174,24 +151,19 @@ struct DashboardView: View {
 
     private var nutritionPager: some View {
         TabView {
-            NutritionPageOne(summary: appModel.dailySummary)
-            WaterDashboardPage(
-                summary: appModel.dailySummary,
-                recentWater: Array(appModel.snapshot.waterIntakes.filter { $0.loggedDate.isSameDay(as: appModel.selectedDay) }.prefix(3)),
-                onLog: { appModel.logWater(millilitres: $0) },
-                onDelete: appModel.deleteWater
-            )
+            NutritionPageOne(summary: appModel.dailySummary, onCaloriesTap: { showingCalorieBreakdown = true })
             NutritionPageTwo(summary: appModel.dailySummary)
             HealthPage(
                 summary: appModel.dailySummary,
                 healthState: appModel.healthState,
                 isLoading: appModel.isHealthLoading,
                 errorMessage: appModel.healthErrorMessage,
-                onConnect: { Task { await appModel.requestHealthKit() } },
+                onConnect: { showingHealthConnect = true },
+                onLogWater: { appModel.logWater(millilitres: 250) },
                 onRefresh: { Task { await appModel.refreshHealthKit() } }
             )
         }
-        .frame(height: 334)
+        .frame(height: 396)
         .tabViewStyle(.page(indexDisplayMode: .automatic))
         .task { await appModel.refreshHealthKit() }
     }
@@ -259,20 +231,15 @@ struct DashboardView: View {
 
     private var mealsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                FuelFitSectionHeader(title: "Today’s meals", subtitle: localeStore.selectedRegion.foodSourceHint)
-                Spacer()
-                Button("See all") { showingDiary = true }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(FuelFitTheme.accent)
-            }
+            FuelFitSectionHeader(title: "Recently logged", subtitle: nil)
             if appModel.meals.isEmpty {
                 FuelFitGlassCard {
                     VStack(spacing: 12) {
                         Image("EmptyFood")
                             .resizable()
                             .scaledToFit()
-                            .frame(maxWidth: 150)
+                            .frame(maxWidth: 170)
+                            .frame(maxWidth: .infinity, alignment: .center)
                             .accessibilityHidden(true)
                         ContentUnavailableView("No meals yet", systemImage: "fork.knife", description: Text("Use the add button to log food, activity, or water."))
                     }
@@ -320,9 +287,9 @@ private struct CalendarDayButton: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 8) {
+            VStack(spacing: 7) {
                 Text(weekday)
-                    .font(.caption.weight(isToday ? .bold : .medium))
+                    .font(.system(size: 15, weight: isToday || isSelected ? .black : .bold))
                     .foregroundStyle(isToday || isSelected ? .primary : .secondary)
                     .lineLimit(1)
                 ZStack {
@@ -331,18 +298,18 @@ private struct CalendarDayButton: View {
                             .stroke(.secondary.opacity(0.38), style: StrokeStyle(lineWidth: 2, dash: [3, 4]))
                     } else {
                         Circle()
-                            .stroke(ringColor, lineWidth: isToday || isSelected ? 2.5 : 2)
+                            .stroke(ringColor, lineWidth: isToday || isSelected ? 3 : 2)
                     }
                     Text("\(Calendar.current.component(.day, from: day))")
-                        .font(.title3.weight(.bold))
+                        .font(.system(size: 21, weight: .black))
                         .monospacedDigit()
                         .foregroundStyle(numberColor)
                 }
-                .frame(width: 52, height: 52)
-                .padding(6)
-                .background(isSelected ? Color.primary.opacity(0.08) : Color.clear, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .frame(width: 48, height: 48)
+                .padding(5)
+                .background(isSelected ? Color.white : Color.clear, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             }
-            .frame(width: 70)
+            .frame(width: 70, height: isSelected ? 78 : 68)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -368,21 +335,19 @@ private struct CalorieRing: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(.primary.opacity(0.10), lineWidth: 13)
+            Circle().stroke(Color(red: 0.94, green: 0.94, blue: 0.98), lineWidth: 13)
             Circle()
                 .trim(from: 0, to: min(1, Double(consumed) / Double(max(goal, 1))))
-                .stroke(FuelFitTheme.brand.gradient, style: StrokeStyle(lineWidth: 13, lineCap: .round))
+                .stroke(Color.black, style: StrokeStyle(lineWidth: 13, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Circle()
                 .trim(from: 0, to: min(1, Double(burned) / Double(max(goal, 1))))
                 .stroke(FuelFitTheme.accent.opacity(0.55), style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 2) {
-                Text(consumed.formatted())
-                    .font(.title2.bold())
-                Text("kcal")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 34, weight: .black))
+                    .foregroundStyle(.black)
             }
         }
     }
@@ -411,7 +376,8 @@ private struct MetricCard: View {
         }
         .frame(maxWidth: .infinity, minHeight: 128, alignment: .leading)
         .padding(14)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .shadow(color: Color.black.opacity(0.045), radius: 14, x: 0, y: 8)
     }
 }
 
@@ -422,50 +388,149 @@ private struct MacroCard: View {
     let tint: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.subheadline.weight(.semibold))
-            Text("\(amount)g")
-                .font(.title3.bold())
-            ProgressView(value: Double(amount), total: Double(max(goal, 1)))
-                .tint(tint)
-            Text("of \(goal)g")
-                .font(.caption)
+        VStack(alignment: .leading, spacing: 12) {
+            Text("\(max(0, goal - amount))g")
+                .font(.system(size: 28, weight: .black))
+                .foregroundStyle(.black)
+            Text("\(title) left")
+                .font(.system(size: 15, weight: .black))
                 .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+            ZStack {
+                Circle().stroke(Color(red: 0.94, green: 0.94, blue: 0.98), lineWidth: 8)
+                Circle()
+                    .trim(from: 0, to: min(1, Double(amount) / Double(max(goal, 1))))
+                    .stroke(tint, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Image(systemName: macroSymbol)
+                    .font(.headline.weight(.black))
+                    .foregroundStyle(tint)
+            }
+            .frame(width: 82, height: 82)
+            .frame(maxWidth: .infinity, alignment: .center)
         }
-        .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
-        .padding(12)
-        .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .frame(maxWidth: .infinity, minHeight: 172, alignment: .leading)
+        .padding(16)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
+    }
+
+    private var macroSymbol: String {
+        switch title {
+        case "Protein": return "fork.knife"
+        case "Carbs": return "leaf.fill"
+        case "Fat": return "drop.circle.fill"
+        case "Fiber": return "circle.hexagongrid.fill"
+        case "Sugar": return "capsule.fill"
+        default: return "circle.fill"
+        }
     }
 }
 
 private struct NutritionPageOne: View {
     let summary: DailySummary
+    let onCaloriesTap: () -> Void
 
     var body: some View {
-        FuelFitGlassCard {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack {
+        VStack(spacing: 16) {
+            Button(action: onCaloriesTap) {
+                HStack(spacing: 18) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Calories")
-                            .font(.headline)
-                        Text("\(max(0, summary.calorieGoal - summary.caloriesConsumed + summary.caloriesBurned)) left")
-                            .font(.system(.title2, design: .rounded).weight(.bold))
+                        Text("\(max(0, summary.calorieGoal - summary.caloriesConsumed + summary.caloriesBurned))")
+                            .font(.system(size: 58, weight: .black))
+                            .foregroundStyle(.black)
                             .monospacedDigit()
+                        Text("Calories left⌄")
+                            .font(.system(size: 17, weight: .black))
+                            .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Text("\(summary.caloriesConsumed) / \(summary.calorieGoal)")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
+                    CalorieRing(consumed: summary.caloriesConsumed, burned: summary.caloriesBurned, goal: summary.calorieGoal)
+                        .frame(width: 126, height: 126)
                 }
-                HStack(spacing: 10) {
-                    MacroCard(title: "Protein", amount: summary.proteinGrams, goal: summary.proteinGoal, tint: .primary)
-                    MacroCard(title: "Carbs", amount: summary.carbsGrams, goal: summary.carbsGoal, tint: .secondary)
-                    MacroCard(title: "Fat", amount: summary.fatGrams, goal: summary.fatGoal, tint: .gray)
-                }
+                .padding(30)
+                .frame(maxWidth: .infinity, minHeight: 178)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .shadow(color: Color.black.opacity(0.055), radius: 18, x: 0, y: 10)
+            }
+            .buttonStyle(.plain)
+
+            HStack(spacing: 16) {
+                MacroCard(title: "Protein", amount: summary.proteinGrams, goal: summary.proteinGoal, tint: Color(red: 0.86, green: 0.32, blue: 0.34))
+                MacroCard(title: "Carbs", amount: summary.carbsGrams, goal: summary.carbsGoal, tint: Color(red: 0.78, green: 0.50, blue: 0.26))
+                MacroCard(title: "Fat", amount: summary.fatGrams, goal: summary.fatGoal, tint: Color(red: 0.37, green: 0.58, blue: 0.86))
             }
         }
-        .padding(.horizontal, 2)
+        .padding(.horizontal, 14)
+    }
+}
+
+private struct NutritionPageTwo: View {
+    let summary: DailySummary
+
+    var body: some View {
+        VStack(spacing: 16) {
+            HStack(spacing: 16) {
+                MacroCard(title: "Fiber", amount: summary.fiberGrams, goal: max(summary.fiberGrams, 38), tint: Color(red: 0.58, green: 0.42, blue: 0.82))
+                MacroCard(title: "Sugar", amount: summary.sugarGrams, goal: max(summary.sugarGrams, 58), tint: Color(red: 0.91, green: 0.39, blue: 0.59))
+                NutrientMiniCard(title: "Sodium", value: "2300mg", subtitle: "Sodium left", symbol: "takeoutbag.and.cup.and.straw", tint: Color(red: 0.82, green: 0.58, blue: 0.23))
+            }
+
+            VStack(alignment: .leading, spacing: 18) {
+                HStack {
+                    Text("Health Score")
+                        .font(.system(size: 25, weight: .black))
+                    Spacer()
+                    Text(summary.healthScore == 0 ? "N/A" : "\(summary.healthScore)")
+                        .font(.system(size: 25, weight: .black))
+                }
+                Capsule()
+                    .fill(Color(red: 0.94, green: 0.94, blue: 0.98))
+                    .frame(height: 9)
+                Text("Track a few foods to generate your health score for today. Your score reflects nutritional content and how processed your meals are.")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity, minHeight: 150)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
+        }
+        .padding(.horizontal, 14)
+    }
+}
+
+private struct NutrientMiniCard: View {
+    let title: String
+    let value: String
+    let subtitle: String
+    let symbol: String
+    let tint: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(value)
+                .font(.system(size: 25, weight: .black))
+                .foregroundStyle(.black)
+                .minimumScaleFactor(0.72)
+                .lineLimit(1)
+            Text(subtitle)
+                .font(.system(size: 15, weight: .black))
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+            ZStack {
+                Circle().stroke(Color(red: 0.94, green: 0.94, blue: 0.98), lineWidth: 8)
+                Image(systemName: symbol)
+                    .font(.headline.weight(.black))
+                    .foregroundStyle(tint)
+            }
+            .frame(width: 82, height: 82)
+            .frame(maxWidth: .infinity, alignment: .center)
+        }
+        .frame(maxWidth: .infinity, minHeight: 172, alignment: .leading)
+        .padding(16)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
     }
 }
 
@@ -567,105 +632,152 @@ private struct WaterDashboardPage: View {
     }
 }
 
-private struct NutritionPageTwo: View {
-    let summary: DailySummary
-
-    var body: some View {
-        FuelFitGlassCard {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Nutrition")
-                    .font(.headline)
-                HStack(spacing: 10) {
-                    SmallNutritionMetric(title: "Sugar", value: "\(summary.sugarGrams)g", symbol: "cube")
-                    SmallNutritionMetric(title: "Fiber", value: "\(summary.fiberGrams)g", symbol: "leaf")
-                    SmallNutritionMetric(title: "Sodium", value: "--", symbol: "takeoutbag.and.cup.and.straw")
-                }
-                HStack(spacing: 10) {
-                    SmallNutritionMetric(title: "Health Score", value: summary.healthScore == 0 ? "--" : "\(summary.healthScore)", symbol: "heart.text.square")
-                    SmallNutritionMetric(title: "Water", value: "\(summary.waterMilliliters) ml", symbol: "drop")
-                }
-            }
-        }
-        .padding(.horizontal, 2)
-    }
-}
-
 private struct HealthPage: View {
     let summary: DailySummary
     let healthState: HealthKitDashboardState
     let isLoading: Bool
     let errorMessage: String?
     let onConnect: () -> Void
+    let onLogWater: () -> Void
     let onRefresh: () -> Void
 
     var body: some View {
-        FuelFitGlassCard {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Text("Apple Health")
-                        .font(.headline)
-                    Spacer()
-                    if summary.hasHealthPermission {
-                        Button("Refresh", systemImage: "arrow.clockwise", action: onRefresh)
-                            .labelStyle(.iconOnly)
-                            .accessibilityLabel("Refresh Apple Health data")
-                    }
-                }
+        VStack(spacing: 16) {
+            HStack(spacing: 16) {
                 if summary.shouldShowHealthConnectionCard {
-                    healthConnectionCard
+                    connectHealthCard
+                } else {
+                    stepsCard
                 }
-                HStack(spacing: 10) {
-                    HealthMetricPage(title: "Steps", value: summary.healthSteps.map(String.init) ?? "--", caption: stepsSource, symbol: "figure.walk")
-                    HealthMetricPage(title: "Burned", value: summary.activeEnergy.map { "\($0) kcal" } ?? "--", caption: caloriesSource, symbol: "bolt.heart")
-                }
-                HStack(spacing: 10) {
-                    HealthMetricPage(title: "Heart rate", value: summary.heartRate.map { "\($0) bpm" } ?? "--", caption: heartRateSource, symbol: "heart")
-                    recentRunCard
-                }
+
+                burnedCard
             }
+
+            HStack(spacing: 18) {
+                Image(systemName: "drop.fill")
+                    .font(.system(size: 26, weight: .black))
+                    .foregroundStyle(.blue)
+                    .frame(width: 38, height: 38)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Water")
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(.secondary)
+                    Text("\(summary.waterMilliliters) ml")
+                        .font(.system(size: 25, weight: .black))
+                        .foregroundStyle(.black)
+                }
+                Spacer()
+                Button("Log Water") {
+                    onLogWater()
+                }
+                .font(.system(size: 20, weight: .black))
+                .foregroundStyle(.black)
+                .frame(width: 160, height: 58)
+                .background(Color.white, in: Capsule())
+                .overlay(Capsule().stroke(Color.black.opacity(0.10), lineWidth: 1.2))
+            }
+            .padding(.horizontal, 24)
+            .frame(maxWidth: .infinity, minHeight: 96)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
         }
-        .padding(.horizontal, 2)
+        .padding(.horizontal, 14)
     }
 
-    private var healthConnectionCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 12) {
-                Image("WalkingHealth")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 54, height: 54)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(healthTitle)
-                        .font(.subheadline.bold())
-                    Text(healthMessage)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+    private var connectHealthCard: some View {
+        VStack(spacing: 18) {
+            Spacer(minLength: 0)
+            Image(systemName: "heart.fill")
+                .font(.system(size: 42, weight: .black))
+                .foregroundStyle(LinearGradient(colors: [.pink, .red], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: 82, height: 82)
+                .background(Color.black.opacity(0.035), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            VStack(spacing: 2) {
+                Text("Connect Apple Health")
+                    .font(.system(size: 18, weight: .black))
+                    .multilineTextAlignment(.center)
+                Text("Track your steps")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(.secondary)
             }
             if let errorMessage {
                 Text(errorMessage)
                     .font(.footnote)
                     .foregroundStyle(.red)
+                    .multilineTextAlignment(.center)
             }
             Button {
                 onConnect()
             } label: {
-                HStack {
-                    if isLoading {
-                        ProgressView()
-                    }
-                    Text(isLoading ? "Connecting..." : healthButtonTitle)
-                }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                Text(isLoading ? "Connecting..." : "Connect")
+                    .font(.system(size: 20, weight: .black))
+                    .foregroundStyle(.white)
+                    .frame(width: 170, height: 58)
+                    .background(Color.black, in: Capsule())
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.primary)
-            .clipShape(Capsule())
+            .buttonStyle(.plain)
             .disabled(isLoading || healthState.authorization == .unavailable)
+            Spacer(minLength: 0)
         }
-        .padding(14)
-        .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .frame(maxWidth: .infinity, minHeight: 250)
+        .padding(18)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
+    }
+
+    private var stepsCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Steps")
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text("\(summary.healthSteps ?? 0)")
+                    .font(.system(size: 37, weight: .black))
+                Text("/10,000")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            ZStack {
+                Circle().stroke(Color(red: 0.94, green: 0.94, blue: 0.98), lineWidth: 13)
+                Circle()
+                    .trim(from: 0, to: min(1, Double(summary.healthSteps ?? 0) / 10_000))
+                    .stroke(Color.black, style: StrokeStyle(lineWidth: 13, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Image(systemName: "figure.walk")
+                    .font(.system(size: 40, weight: .bold))
+            }
+            .frame(width: 142, height: 142)
+            .frame(maxWidth: .infinity, alignment: .center)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, minHeight: 250, alignment: .leading)
+        .padding(24)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
+    }
+
+    private var burnedCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Calories burned")
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text("\(summary.activeEnergy ?? summary.caloriesBurned)")
+                    .font(.system(size: 39, weight: .black))
+                Text("cal")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
+            HealthBurnRow(symbol: "figure.walk", title: "Steps", calories: summary.activeEnergy ?? 0)
+            HealthBurnRow(symbol: "heart.fill", title: "Running", calories: healthState.recentWorkouts.first?.calories ?? 0)
+            HealthBurnRow(symbol: "heart.fill", title: "Running", calories: healthState.recentWorkouts.dropFirst().first?.calories ?? 0)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, minHeight: 250, alignment: .leading)
+        .padding(24)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
     }
 
     private var recentRunCard: some View {
@@ -722,6 +834,92 @@ private struct HealthPage: View {
     private func durationString(_ duration: TimeInterval) -> String {
         let minutes = Int(duration / 60)
         return "\(minutes) min"
+    }
+}
+
+private struct HealthBurnRow: View {
+    let symbol: String
+    let title: String
+    let calories: Int
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol)
+                .font(.headline.weight(.bold))
+                .foregroundStyle(symbol == "heart.fill" ? .pink : .black)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title)
+                    .font(.system(size: 20, weight: .black))
+                Text("\(calories) cal")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+private struct HealthConnectView: View {
+    @Environment(\.dismiss) private var dismiss
+    let onConnect: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "arrow.left")
+                    .font(.system(size: 24, weight: .black))
+                    .foregroundStyle(.black)
+                    .frame(width: 66, height: 66)
+                    .background(Color.white, in: Circle())
+                    .shadow(color: .black.opacity(0.06), radius: 14, x: 0, y: 8)
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 46)
+            .padding(.leading, 30)
+
+            Spacer(minLength: 24)
+
+            Image("WalkingHealth")
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 30)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Sync to Apple Health")
+                    .font(.system(size: 43, weight: .black))
+                    .foregroundStyle(.black)
+                    .minimumScaleFactor(0.7)
+                Text("Sync calories, macros and daily activity from FuelFit to Apple Health.")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 30)
+            .padding(.top, 28)
+
+            Spacer()
+
+            Button {
+                onConnect()
+                dismiss()
+            } label: {
+                Text("Connect")
+                    .font(.system(size: 22, weight: .black))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 76)
+                    .background(Color.black, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 30)
+            .padding(.bottom, 38)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.white.ignoresSafeArea())
     }
 }
 
@@ -803,7 +1001,8 @@ private struct MealRow: View {
                 .frame(width: 44, height: 44)
         }
         .padding(14)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .shadow(color: Color.black.opacity(0.045), radius: 14, x: 0, y: 8)
     }
 }
 

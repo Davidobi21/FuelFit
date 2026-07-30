@@ -2,13 +2,13 @@ import SwiftUI
 
 enum FuelFitTheme {
     // FuelFit iOS keeps the native iOS feel, but the rhythm is copied from
-    // Flutter: warm off-white canvas, white cards, charcoal text, black pill
-    // CTAs, and restrained green only for selected/active states.
+    // Flutter: white cards, black text, black pill CTAs, and restrained green
+    // only for selected/active states.
     static let brand = Color.primary
     static let accent = Color(red: 0.18, green: 0.49, blue: 0.20) // Flutter 0xFF2E7D32
     static let accentBright = Color(red: 0.41, green: 1.00, blue: 0.54) // Flutter 0xFF69FF89
     static let canvas = Color(uiColor: .systemBackground)
-    static let flutterCanvas = Color(uiColor: .secondarySystemBackground)
+    static let flutterCanvas = Color.white
     static let flutterCard = Color(uiColor: .systemBackground)
     static let flutterMuted = Color(uiColor: .tertiarySystemFill)
     static let flutterDivider = Color.primary.opacity(0.10)
@@ -27,7 +27,7 @@ enum FuelFitTheme {
     static let pillShape = Capsule(style: .continuous)
 
     static func screenBackground(_ colorScheme: ColorScheme) -> Color {
-        colorScheme == .dark ? Color(uiColor: .systemBackground) : Color(red: 0.972, green: 0.980, blue: 0.960)
+        colorScheme == .dark ? Color(uiColor: .systemBackground) : Color.white
     }
 
     static func selectedSurface(_ colorScheme: ColorScheme) -> Color {
@@ -47,7 +47,12 @@ struct FuelFitGlassCard<Content: View>: View {
     var body: some View {
         content
             .padding(padding)
-            .glassEffect(.regular.tint(.primary.opacity(0.06)), in: FuelFitTheme.cardShape)
+            .background(Color.white, in: FuelFitTheme.cardShape)
+            .overlay {
+                FuelFitTheme.cardShape
+                    .stroke(Color.black.opacity(0.045), lineWidth: 1)
+            }
+            .shadow(color: Color.black.opacity(0.055), radius: 18, x: 0, y: 10)
     }
 }
 
@@ -69,7 +74,18 @@ struct FuelFitFlutterScreen<Content: View>: View {
             .padding(.horizontal, FuelFitTheme.screenInset)
             .padding(.bottom, bottomPadding)
         }
-        .background(FuelFitTheme.screenBackground(colorScheme).ignoresSafeArea())
+        .background(
+            LinearGradient(
+                colors: [
+                    Color.white,
+                    FuelFitTheme.accent.opacity(colorScheme == .dark ? 0 : 0.055),
+                    Color.white
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+        )
     }
 }
 
@@ -129,7 +145,7 @@ struct FuelFitCardRow: View {
         }
         .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
         .padding(FuelFitTheme.compactCardPadding)
-        .background(.regularMaterial, in: FuelFitTheme.compactShape)
+        .background(Color.white, in: FuelFitTheme.compactShape)
         .overlay {
             FuelFitTheme.compactShape
                 .stroke(isSelected ? FuelFitTheme.accent.opacity(0.45) : FuelFitTheme.flutterDivider, lineWidth: 1)
@@ -180,7 +196,8 @@ struct FuelFitPlaceholderCard: View {
         }
         .frame(maxWidth: .infinity, minHeight: 132)
         .padding(FuelFitTheme.cardPadding)
-        .background(.regularMaterial, in: FuelFitTheme.cardShape)
+        .background(Color.white, in: FuelFitTheme.cardShape)
+        .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
         .overlay {
             FuelFitTheme.cardShape
                 .stroke(FuelFitTheme.flutterDivider, lineWidth: 1)
@@ -216,7 +233,7 @@ struct FuelFitStatTile: View {
         }
         .frame(maxWidth: .infinity, minHeight: 124, alignment: .leading)
         .padding(FuelFitTheme.compactCardPadding)
-        .background(.regularMaterial, in: FuelFitTheme.compactShape)
+        .background(Color.white, in: FuelFitTheme.compactShape)
         .overlay {
             FuelFitTheme.compactShape
                 .stroke(FuelFitTheme.flutterDivider, lineWidth: 1)

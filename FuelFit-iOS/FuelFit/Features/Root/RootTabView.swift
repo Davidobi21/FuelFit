@@ -1,34 +1,134 @@
 import SwiftUI
+import UIKit
 
 struct RootTabView: View {
     @Environment(AppModel.self) private var appModel
+    @State private var profile = ProfileStore()
 
     var body: some View {
         @Bindable var appModel = appModel
 
-        TabView(selection: $appModel.selectedTab) {
-            Tab("Today", systemImage: "house.fill", value: .home) {
-                DashboardView()
+        ZStack(alignment: .bottom) {
+            Group {
+                switch appModel.selectedTab {
+                case .home:
+                    DashboardView()
+                case .diary:
+                    NavigationStack { DiaryView() }
+                case .progress:
+                    ProgressFeatureView()
+                case .profile:
+                    AccountView()
+                }
             }
-            Tab("Progress", systemImage: "chart.line.uptrend.xyaxis", value: .progress) {
-                ProgressFeatureView()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            HStack(alignment: .bottom, spacing: 10) {
+                HStack(spacing: 0) {
+                    RootNavButton(tab: .home, title: "Home", symbol: "square.grid.2x2.fill")
+                    RootNavButton(tab: .diary, title: "Diary", symbol: "book.pages")
+                    RootNavButton(tab: .progress, title: "Progress", symbol: "chart.bar.xaxis")
+                    ProfileRootNavButton(profile: profile)
+                }
+                .padding(6)
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().stroke(Color.white.opacity(0.86), lineWidth: 1.5))
+                .shadow(color: Color.black.opacity(0.10), radius: 24, x: 0, y: 12)
+
+                Button {
+                    appModel.isQuickAddPresented = true
+                    FuelFitHaptics.selection()
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 36, weight: .medium))
+                        .foregroundStyle(.white)
+                        .frame(width: 68, height: 68)
+                        .background(FuelFitTheme.accent, in: Circle())
+                        .shadow(color: FuelFitTheme.accent.opacity(0.28), radius: 18, x: 0, y: 10)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Add")
             }
-            Tab("Friends", systemImage: "person.2.fill", value: .friends) {
-                FriendsView()
-            }
-            Tab("Profile", systemImage: "person.crop.circle.fill", value: .profile) {
-                AccountView()
-            }
+            .padding(.horizontal, 14)
+            .padding(.bottom, 18)
         }
-        // On iOS 26 the system TabView adopts Liquid Glass and keeps the
-        // navigation treatment platform-native. Green is reserved for the
-        // selected destination and primary actions.
-        .tint(FuelFitTheme.accent)
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .sensoryFeedback(.selection, trigger: appModel.selectedTab)
-        .sheet(isPresented: $appModel.isQuickAddPresented) {
+        .fullScreenCover(isPresented: $appModel.isQuickAddPresented) {
             QuickAddView()
-                .presentationDetents([.height(470)])
-                .presentationDragIndicator(.visible)
         }
+    }
+}
+
+private struct ProfileRootNavButton: View {
+    @Environment(AppModel.self) private var appModel
+    let profile: ProfileStore
+
+    private var isSelected: Bool { appModel.selectedTab == .profile }
+
+    var body: some View {
+        Button {
+            appModel.selectedTab = .profile
+        } label: {
+            VStack(spacing: 5) {
+                avatar
+                    .frame(width: 27, height: 27)
+                Text("Profile")
+                    .font(.system(size: 13, weight: .black))
+            }
+            .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.black)
+            .frame(width: 65, height: 62)
+            .background(isSelected ? Color.black.opacity(0.06) : Color.clear, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder private var avatar: some View {
+        if let data = profile.avatarData, let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .clipShape(Circle())
+        } else {
+            Text(profileInitials)
+                .font(.system(size: 10, weight: .black))
+                .foregroundStyle(.white)
+                .frame(width: 27, height: 27)
+                .background(isSelected ? FuelFitTheme.accent : Color.black, in: Circle())
+        }
+    }
+
+    private var profileInitials: String {
+        let parts = profile.displayName.split(separator: " ")
+        let letters = parts.prefix(2).compactMap(\.first).map(String.init).joined()
+        return letters.isEmpty ? "P" : letters.uppercased()
+    }
+}
+
+private struct RootNavButton: View {
+    @Environment(AppModel.self) private var appModel
+    let tab: AppTab
+    let title: String
+    let symbol: String
+
+    private var isSelected: Bool { appModel.selectedTab == tab }
+
+    var body: some View {
+        Button {
+            appModel.selectedTab = tab
+        } label: {
+            VStack(spacing: 5) {
+                Image(systemName: symbol)
+                    .font(.system(size: 25, weight: .black))
+                Text(title)
+                    .font(.system(size: 13, weight: .black))
+            }
+            .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.black)
+            .frame(width: 65, height: 62)
+            .background(isSelected ? Color.black.opacity(0.06) : Color.clear, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

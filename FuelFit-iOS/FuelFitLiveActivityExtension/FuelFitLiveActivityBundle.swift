@@ -49,29 +49,60 @@ private struct FuelFitRunLiveActivityView: View {
     let context: ActivityViewContext<FuelFitRunActivityAttributes>
 
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: context.attributes.mode.lowercased() == "walk" ? "figure.walk.circle.fill" : "figure.run.circle.fill")
-                .font(.title)
-                .foregroundStyle(.black)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(context.attributes.title)
-                    .font(.headline)
-                    .foregroundStyle(.black)
-                Text(context.state.status)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(context.state.isPaused ? .secondary : fuelFitAccent)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                HStack(spacing: 8) {
+                    Image(systemName: "leaf.fill")
+                        .font(.headline.weight(.black))
+                        .foregroundStyle(.white)
+                        .frame(width: 30, height: 30)
+                        .background(fuelFitAccent, in: Circle())
+                    Text(context.attributes.title)
+                        .font(.headline.weight(.black))
+                        .foregroundStyle(.black)
+                }
+                Spacer()
+                Text(context.state.isPaused ? "Paused" : context.attributes.mode)
+                    .font(.caption.weight(.black))
+                    .foregroundStyle(.black.opacity(0.65))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(fuelFitAccent.opacity(0.14), in: Capsule())
             }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 4) {
-                Text(String(format: "%.2f km", context.state.distanceKilometers))
-                    .font(.headline.monospacedDigit())
-                    .foregroundStyle(.black)
-                Text("\(Self.duration(context.state.elapsedSeconds)) · \(context.state.paceText)")
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+
+            HStack(alignment: .firstTextBaseline, spacing: 18) {
+                liveMetric(value: String(format: "%.2f", context.state.distanceKilometers), label: "Kilometers")
+                liveMetric(value: Self.duration(context.state.elapsedSeconds), label: "Time")
+                liveMetric(value: context.state.paceText, label: "Avg. Pace")
             }
+
+            Capsule()
+                .fill(fuelFitAccent.opacity(0.32))
+                .frame(height: 4)
+
+            Text("\(context.state.calories) calories burned")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.black.opacity(0.55))
+                .frame(maxWidth: .infinity, alignment: .center)
         }
-        .padding(16)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 18)
+        .activityBackgroundTint(Color.white)
+    }
+
+    private func liveMetric(value: String, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(.system(size: 28, weight: .black, design: .rounded))
+                .foregroundStyle(fuelFitAccent)
+                .monospacedDigit()
+                .minimumScaleFactor(0.68)
+                .lineLimit(1)
+            Text(label)
+                .font(.caption.weight(.black))
+                .foregroundStyle(.black.opacity(0.55))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private static func duration(_ seconds: Int) -> String {

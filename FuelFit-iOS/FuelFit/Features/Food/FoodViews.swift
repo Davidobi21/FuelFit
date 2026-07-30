@@ -28,11 +28,11 @@ struct AddMealView: View {
             VStack(spacing: 14) {
                 FuelFitSectionHeader(
                     title: "\(mealType.displayTitle) food",
-                    subtitle: "\(localeStore.formattedDate(day)) · \(localeStore.selectedRegion.foodSourceHint)"
+                    subtitle: localeStore.formattedDate(day)
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
                 searchBar
-                Picker("Food source", selection: $selectedSegment) {
+                Picker("Foods", selection: $selectedSegment) {
                     ForEach(FoodSearchSegment.allCases) { segment in
                         Text(segment.rawValue).tag(segment)
                     }
@@ -280,9 +280,11 @@ private struct FoodResultCard: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
-                Text(result.sourceLabel)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(FuelFitTheme.accent)
+                if !result.sourceLabel.isEmpty {
+                    Text(result.sourceLabel)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(FuelFitTheme.accent)
+                }
             }
             Spacer()
             Image(systemName: isSaved ? "bookmark.fill" : "chevron.right")
@@ -307,7 +309,6 @@ struct FoodDetailView: View {
     @State private var amount: Double
     @State private var showingOtherFacts = false
     @State private var isBookmarked = false
-    @State private var showingSourceInfo = false
 
     init(meal: FuelFitMeal, mealType: IntakeType, day: Date) {
         self.meal = meal
@@ -337,7 +338,6 @@ struct FoodDetailView: View {
                 }
 
                 portionControl
-                sourceInfoCard
                 caloriesCard
                 macroCards
                 otherFacts
@@ -419,25 +419,6 @@ struct FoodDetailView: View {
         .buttonStyle(.plain)
     }
 
-    private var sourceInfoCard: some View {
-        Button {
-            showingSourceInfo.toggle()
-        } label: {
-            FuelFitCardRow(
-                title: meal.source.displayTitle,
-                subtitle: meal.source == .off ? "Open Food Facts data can be incomplete. Tap for details." : "Food source and barcode/details.",
-                symbol: meal.source.symbol,
-                trailing: meal.code
-            )
-        }
-        .buttonStyle(.plain)
-        .alert("Food source", isPresented: $showingSourceInfo) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text(sourceInfoMessage)
-        }
-    }
-
     private var caloriesCard: some View {
         FuelFitGlassCard {
             VStack(spacing: 8) {
@@ -495,32 +476,10 @@ struct FoodDetailView: View {
                 NutritionFactRow("Sugar", value: scaled(meal.nutriments.sugars100), unit: "g")
                 NutritionFactRow("Fiber", value: scaled(meal.nutriments.fiber100), unit: "g")
                 NutritionFactRow("Saturated Fat", value: scaled(meal.nutriments.saturatedFat100), unit: "g")
-                NutritionFactRow("Source", text: meal.source.displayTitle)
                 if let code = meal.code {
                     NutritionFactRow("Barcode / ID", text: code)
                 }
-                if meal.source == .off {
-                    Label("Open Food Facts data can be incomplete. Verify labels when accuracy matters.", systemImage: "info.circle")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 8)
-                }
             }
-        }
-    }
-
-    private var sourceInfoMessage: String {
-        switch meal.source {
-        case .off:
-            return "This food comes from Open Food Facts. The Flutter app shows this disclaimer because community nutrition data may be incomplete or inconsistent."
-        case .fdc:
-            return "This food comes from USDA/FDC-style nutrition data."
-        case .nigerianFoods:
-            return "This food comes from the Nigerian foods source used by FuelFit suggestions."
-        case .custom:
-            return "This is a custom or user-created food."
-        case .unknown:
-            return "The food source is unknown."
         }
     }
 

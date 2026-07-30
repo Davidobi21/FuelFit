@@ -243,7 +243,7 @@ struct FuelFitLocalSnapshot: Codable, Sendable {
     var runSessions: [RunSessionRecord] = []
     var runPoints: [RunPointRecord] = []
     var friends: [FriendRelationship] = []
-    var friendProfiles: [FriendProfile] = FriendProfile.samples
+    var friendProfiles: [FriendProfile] = []
     var trackedDays: [TrackedDayRecord] = []
     var waterIntakes: [WaterIntakeRecord] = []
     var pendingSyncEvents: [LocalSyncEvent] = []
@@ -283,7 +283,7 @@ struct FuelFitLocalSnapshot: Codable, Sendable {
         runSessions = try container.decodeIfPresent([RunSessionRecord].self, forKey: .runSessions) ?? []
         runPoints = try container.decodeIfPresent([RunPointRecord].self, forKey: .runPoints) ?? []
         friends = try container.decodeIfPresent([FriendRelationship].self, forKey: .friends) ?? []
-        friendProfiles = try container.decodeIfPresent([FriendProfile].self, forKey: .friendProfiles) ?? FriendProfile.samples
+        friendProfiles = try container.decodeIfPresent([FriendProfile].self, forKey: .friendProfiles) ?? []
         trackedDays = try container.decodeIfPresent([TrackedDayRecord].self, forKey: .trackedDays) ?? []
         waterIntakes = try container.decodeIfPresent([WaterIntakeRecord].self, forKey: .waterIntakes) ?? []
         pendingSyncEvents = try container.decodeIfPresent([LocalSyncEvent].self, forKey: .pendingSyncEvents) ?? []
@@ -298,14 +298,6 @@ extension PhysicalActivity {
         PhysicalActivity(id: UUID(uuidString: "50C493AF-2E9C-4B2F-9A30-101010101004")!, name: "Weight lifting", category: "Strength", met: 6.0, description: "Resistance training with moderate effort.", symbol: "dumbbell"),
         PhysicalActivity(id: UUID(uuidString: "50C493AF-2E9C-4B2F-9A30-101010101005")!, name: "Football", category: "Sport", met: 8.0, description: "Casual or competitive football.", symbol: "soccerball"),
         PhysicalActivity(id: UUID(uuidString: "50C493AF-2E9C-4B2F-9A30-101010101006")!, name: "Yoga", category: "Flexibility", met: 2.5, description: "Yoga, mobility, and stretching.", symbol: "figure.mind.and.body")
-    ]
-}
-
-extension FriendProfile {
-    static let samples: [FriendProfile] = [
-        FriendProfile(id: UUID(uuidString: "8957540B-55C3-44A1-AF39-202020202001")!, displayName: "Adrii", username: "adrii", avatarURL: nil, streakDays: 5, sharedCalories: 1840, sharedGoal: 2200),
-        FriendProfile(id: UUID(uuidString: "8957540B-55C3-44A1-AF39-202020202002")!, displayName: "Maya", username: "maya_moves", avatarURL: nil, streakDays: 12, sharedCalories: 2010, sharedGoal: 2100),
-        FriendProfile(id: UUID(uuidString: "8957540B-55C3-44A1-AF39-202020202003")!, displayName: "Tunde", username: "tunde_fit", avatarURL: nil, streakDays: 3, sharedCalories: nil, sharedGoal: nil)
     ]
 }
 

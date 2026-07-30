@@ -9,11 +9,12 @@ final class AppModel {
     private let localDataStore = LocalDataStore()
     private let healthKitService = HealthKitService()
     private let supabaseBackendSyncService = SupabaseBackendSyncService()
+    private let friendsSupabaseService = FriendsSupabaseService()
 
     var selectedTab: AppTab = .home
     var isQuickAddPresented = false
     var shouldOpenRunWorkoutFromLink = false
-    var dailySummary = DailySummary.preview
+    var dailySummary = DailySummary.empty
     var meals: [Meal] = []
     var snapshot = FuelFitLocalSnapshot()
     var healthState = HealthKitDashboardState()
@@ -305,6 +306,17 @@ final class AppModel {
         }
     }
 
+    func searchBackendFriends(_ query: String) async -> [FriendProfile] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return [] }
+        let remote = await friendsSupabaseService.searchUsers(query: trimmed)
+        let existingIDs = Set(snapshot.friends.map(\.friendUserId))
+        let fresh = remote.filter { !existingIDs.contains($0.id) }
+        snapshot.friendProfiles = mergeByID(local: snapshot.friendProfiles, remote: remote)
+        persist()
+        return fresh
+    }
+
     func acceptedFriends() -> [FriendProfile] {
         let acceptedIDs = Set(snapshot.friends.filter { $0.status == .accepted }.map(\.friendUserId))
         return snapshot.friendProfiles.filter { acceptedIDs.contains($0.id) }
@@ -316,11 +328,17 @@ final class AppModel {
     }
 
     func sendFriendRequest(to profile: FriendProfile) {
-        guard !snapshot.friends.contains(where: { $0.friendUserId == profile.id }) else { return }
-        let relationship = FriendRelationship(id: UUID(), userId: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!, friendUserId: profile.id, status: .pending, createdAt: .now)
-        snapshot.friends.insert(relationship, at: 0)
-        queueSync(table: "friends", recordId: relationship.id.uuidString, operation: .insert)
-        persist()
+        Task {
+            if let relationship = await friendsSupabaseService.sendFriendRequest(to: profile.id.uuidString) {
+                snapshot.friends.insert(relationship, at: 0)
+            } else if !snapshot.friends.contains(where: { $0.friendUserId == profile.id }) {
+                let relationship = FriendRelationship(id: UUID(), userId: UUID(), friendUserId: profile.id, status: .pending, createdAt: .now)
+                snapshot.friends.insert(relationship, at: 0)
+                queueSync(table: "friends", recordId: relationship.id.uuidString, operation: .insert)
+            }
+            snapshot.friendProfiles = mergeByID(local: snapshot.friendProfiles, remote: [profile])
+            persist()
+        }
     }
 
     func acceptFriendRequest(profile: FriendProfile) {
@@ -329,6 +347,7 @@ final class AppModel {
             return
         }
         snapshot.friends[index].status = .accepted
+        Task { _ = await friendsSupabaseService.updateFriendStatus(friendId: snapshot.friends[index].id.uuidString, status: .accepted) }
         queueSync(table: "friends", recordId: snapshot.friends[index].id.uuidString, operation: .update)
         persist()
     }
@@ -336,6 +355,7 @@ final class AppModel {
     func rejectFriendRequest(profile: FriendProfile) {
         guard let index = snapshot.friends.firstIndex(where: { $0.friendUserId == profile.id }) else { return }
         snapshot.friends[index].status = .rejected
+        Task { _ = await friendsSupabaseService.updateFriendStatus(friendId: snapshot.friends[index].id.uuidString, status: .rejected) }
         queueSync(table: "friends", recordId: snapshot.friends[index].id.uuidString, operation: .update)
         persist()
     }
@@ -343,6 +363,9 @@ final class AppModel {
     func removeFriend(profile: FriendProfile) {
         let removed = snapshot.friends.filter { $0.friendUserId == profile.id }
         snapshot.friends.removeAll { $0.friendUserId == profile.id }
+        removed.forEach { relationship in
+            Task { _ = await friendsSupabaseService.removeFriend(friendId: relationship.id.uuidString) }
+        }
         removed.forEach { queueSync(table: "friends", recordId: $0.id.uuidString, operation: .delete) }
         persist()
     }
@@ -612,8 +635,8 @@ struct OnboardingDraft: Codable {
 
 enum AppTab: Hashable {
     case home
+    case diary
     case progress
-    case friends
     case profile
 }
 

@@ -18,6 +18,17 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>FuelFit Auth Callback</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.noble.fuelfit</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSHealthShareUsageDescription</key>
 	<string>FuelFit reads steps, active energy, heart rate, and workouts to show your daily activity and recent runs.</string>
 	<key>NSHealthUpdateUsageDescription</key>
@@ -26,6 +37,10 @@
 	<string>FuelFit uses your location during runs and walks to track distance, pace, and route, including when the workout continues in the background.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>FuelFit uses your location during runs and walks to track distance, pace, and route.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
+	<true/>
 	<key>SupabaseAnonKey</key>
 	<string>$(SUPABASE_ANON_KEY)</string>
 	<key>SupabaseProjectAnonKey</key>

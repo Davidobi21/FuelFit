@@ -12,7 +12,7 @@ struct DiaryView: View {
         @Bindable var appModel = appModel
         let day = appModel.snapshotForDay(selectedDate)
 
-        FuelFitFlutterScreen(bottomPadding: 80) {
+        FuelFitFlutterScreen(bottomPadding: 120) {
             calendarCard
             dayInfo(day)
         }
@@ -27,9 +27,14 @@ struct DiaryView: View {
                     }
                     FuelFitHaptics.selection()
                 }
+                .font(.headline.weight(.black))
+                .foregroundStyle(FuelFitTheme.accent)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .background(Color.white, in: Capsule())
             }
         }
-        .sheet(item: $showingAddMealType) { type in
+        .fullScreenCover(item: $showingAddMealType) { type in
             NavigationStack {
                 AddMealView(mealType: type, day: selectedDate)
             }
@@ -46,8 +51,11 @@ struct DiaryView: View {
                         Image(systemName: "chevron.left")
                             .frame(width: 38, height: 38)
                     }
-                    .buttonStyle(.bordered)
-                    .clipShape(Circle())
+                    .font(.system(size: 22, weight: .black))
+                    .foregroundStyle(FuelFitTheme.accent)
+                    .frame(width: 86, height: 86)
+                    .background(FuelFitTheme.accent.opacity(0.16), in: Circle())
+                    .buttonStyle(.plain)
 
                     Spacer()
                     Text(focusedMonth, format: .dateTime.month(.wide).year())
@@ -60,8 +68,11 @@ struct DiaryView: View {
                         Image(systemName: "chevron.right")
                             .frame(width: 38, height: 38)
                     }
-                    .buttonStyle(.bordered)
-                    .clipShape(Circle())
+                    .font(.system(size: 22, weight: .black))
+                    .foregroundStyle(FuelFitTheme.accent)
+                    .frame(width: 86, height: 86)
+                    .background(FuelFitTheme.accent.opacity(0.16), in: Circle())
+                    .buttonStyle(.plain)
                 }
 
                 weekdayHeader
@@ -183,7 +194,7 @@ struct DiaryView: View {
                         .labelStyle(.iconOnly)
                     }
                     .padding(14)
-                    .background(.regularMaterial, in: FuelFitTheme.compactShape)
+                    .background(Color.white, in: FuelFitTheme.compactShape)
                     .overlay { FuelFitTheme.compactShape.stroke(FuelFitTheme.flutterDivider, lineWidth: 1) }
                 }
             }
@@ -292,16 +303,13 @@ private struct DiaryDayCell: View {
         Button(action: action) {
             VStack(spacing: 4) {
                 Text("\(Calendar.current.component(.day, from: date))")
-                    .font(.subheadline.weight(isSelected ? .bold : .regular))
+                    .font(.system(size: 17, weight: isSelected ? .black : .bold))
                     .foregroundStyle(textColor)
-                    .frame(width: 34, height: 34)
+                    .frame(width: 42, height: 42)
                     .background(selectedBackground)
-                    .overlay(todayRing)
-                Circle()
-                    .fill(rating?.color ?? .clear)
-                    .frame(width: 5, height: 5)
+                    .overlay(dayRing)
             }
-            .frame(maxWidth: .infinity, minHeight: 46)
+            .frame(maxWidth: .infinity, minHeight: 58)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(date.formatted(date: .complete, time: .omitted))
@@ -318,9 +326,11 @@ private struct DiaryDayCell: View {
         }
     }
 
-    @ViewBuilder private var todayRing: some View {
+    @ViewBuilder private var dayRing: some View {
         if isToday && !isSelected {
-            Circle().stroke(.primary, lineWidth: 2)
+            Circle().stroke(Color.black, lineWidth: 2)
+        } else if rating != nil && !isSelected {
+            Circle().stroke(FuelFitTheme.accent, lineWidth: 2.5)
         }
     }
 }
@@ -374,7 +384,7 @@ private struct DiaryMealRow: View {
             }
         }
         .padding(14)
-        .background(.regularMaterial, in: FuelFitTheme.compactShape)
+        .background(Color.white, in: FuelFitTheme.compactShape)
         .overlay { FuelFitTheme.compactShape.stroke(FuelFitTheme.flutterDivider, lineWidth: 1) }
     }
 }

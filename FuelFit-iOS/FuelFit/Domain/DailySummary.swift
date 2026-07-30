@@ -22,17 +22,17 @@ struct DailySummary: Equatable, Sendable {
     let hasHealthPermission: Bool
     let shouldShowHealthConnectionCard: Bool
 
-    static let preview = DailySummary(
-        caloriesConsumed: 1_240,
+    static let empty = DailySummary(
+        caloriesConsumed: 0,
         caloriesBurned: 0,
-        calorieGoal: 2_100,
-        proteinGrams: 74,
-        proteinGoal: 120,
-        carbsGrams: 142,
-        carbsGoal: 240,
-        fatGrams: 38,
-        fatGoal: 70,
-        waterMilliliters: 1_250,
+        calorieGoal: 0,
+        proteinGrams: 0,
+        proteinGoal: 0,
+        carbsGrams: 0,
+        carbsGoal: 0,
+        fatGrams: 0,
+        fatGoal: 0,
+        waterMilliliters: 0,
         waterGoal: 2_500,
         sugarGrams: 0,
         fiberGrams: 0,

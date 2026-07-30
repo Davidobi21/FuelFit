@@ -22,7 +22,7 @@ actor FoodScanningService {
         if let off = await lookupViaOpenFoodFacts(barcode) {
             return off
         }
-        return FoodSearchService.sampleFoods.first { $0.code == barcode }
+        return nil
     }
 
     func getFoodById(_ id: String) async -> FuelFitMeal? {

@@ -359,6 +359,8 @@ private struct BMILabel: View {
 struct FriendsView: View {
     @Environment(AppModel.self) private var appModel
     @State private var query = ""
+    @State private var backendResults: [FriendProfile] = []
+    @State private var isSearching = false
     @State private var selectedProfile: FriendProfile?
 
     var body: some View {
@@ -380,7 +382,7 @@ struct FriendsView: View {
                     }
                 }
 
-                Section("My friends") {
+                Section("Friends") {
                     if appModel.acceptedFriends().isEmpty {
                         ContentUnavailableView("No friends yet", systemImage: "person.2", description: Text("Search for friends and send a request."))
                     } else {
@@ -397,7 +399,47 @@ struct FriendsView: View {
                     }
                 }
 
-                Section("Suggested") {
+                Section("Following") {
+                    let sent = appModel.snapshot.friends.filter { $0.status == .pending }
+                    if sent.isEmpty {
+                        Text("No outgoing friend requests.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(sent, id: \.id) { relationship in
+                            if let profile = appModel.snapshot.friendProfiles.first(where: { $0.id == relationship.friendUserId }) {
+                                FriendRow(profile: profile) {
+                                    Text("Pending")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(FuelFitTheme.accent)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Section("Search by username") {
+                    if isSearching {
+                        ProgressView("Searching FuelFit...")
+                    } else if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text("Type a username or name to find people on FuelFit.")
+                            .foregroundStyle(.secondary)
+                    } else if backendResults.isEmpty {
+                        ContentUnavailableView("No users found", systemImage: "person.crop.circle.badge.questionmark", description: Text("Try another username."))
+                    } else {
+                        ForEach(backendResults) { profile in
+                            FriendRow(profile: profile) {
+                                Button("Add") {
+                                    appModel.sendFriendRequest(to: profile)
+                                    backendResults.removeAll { $0.id == profile.id }
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .tint(.primary)
+                            }
+                        }
+                    }
+                }
+
+                Section("Local cached profiles") {
                     ForEach(appModel.searchFriends(query)) { profile in
                         FriendRow(profile: profile) {
                             Button("Add") {
@@ -413,6 +455,18 @@ struct FriendsView: View {
             .navigationTitle("Friends")
             .sheet(item: $selectedProfile) { profile in
                 FriendProfileSheet(profile: profile)
+            }
+            .task(id: query) {
+                let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty else {
+                    backendResults = []
+                    return
+                }
+                isSearching = true
+                try? await Task.sleep(for: .milliseconds(280))
+                guard trimmed == query.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
+                backendResults = await appModel.searchBackendFriends(trimmed)
+                isSearching = false
             }
         }
     }
