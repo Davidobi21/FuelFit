@@ -2,6 +2,7 @@ import Foundation
 import Supabase
 
 struct SupabaseRemoteSnapshot: Sendable {
+    var currentUserID: UUID?
     var intakes: [IntakeRecord] = []
     var activities: [UserActivityRecord] = []
     var trackedDays: [TrackedDayRecord] = []
@@ -79,6 +80,7 @@ actor SupabaseBackendSyncService {
         let friendDTOs = try await friends
         let profileDTOs = try await profiles
         var remote = SupabaseRemoteSnapshot()
+        remote.currentUserID = UUID(uuidString: context.userId)
         remote.intakes = itemDTOs.compactMap(\.toIntakeRecord)
         remote.activities = itemDTOs.compactMap(\.toActivityRecord)
         remote.waterIntakes = waterDTOs.map(\.toWaterIntakeRecord)

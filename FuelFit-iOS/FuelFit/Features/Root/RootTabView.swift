@@ -3,9 +3,11 @@ import UIKit
 
 struct RootTabView: View {
     @Environment(AppModel.self) private var appModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var profile = ProfileStore()
     @State private var pendingQuickAddDestination: QuickAddDestination?
     @State private var activeQuickAddDestination: QuickAddDestination?
+    @Namespace private var tabGlassNamespace
 
     var body: some View {
         @Bindable var appModel = appModel
@@ -26,18 +28,41 @@ struct RootTabView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             HStack(alignment: .bottom, spacing: 10) {
-                HStack(spacing: 0) {
-                    RootNavButton(tab: .home, title: "Home", symbol: "square.grid.2x2.fill")
-                    RootNavButton(tab: .diary, title: "Diary", symbol: "calendar")
-                    RootNavButton(tab: .progress, title: "Progress", symbol: "chart.bar.xaxis")
-                    ProfileRootNavButton(profile: profile)
+                GlassEffectContainer(spacing: 8) {
+                    HStack(spacing: 0) {
+                        RootNavButton(
+                            tab: .home,
+                            title: "Home",
+                            symbol: "square.grid.2x2.fill",
+                            glassNamespace: tabGlassNamespace,
+                            reduceMotion: reduceMotion
+                        )
+                        RootNavButton(
+                            tab: .diary,
+                            title: "Diary",
+                            symbol: "calendar",
+                            glassNamespace: tabGlassNamespace,
+                            reduceMotion: reduceMotion
+                        )
+                        RootNavButton(
+                            tab: .progress,
+                            title: "Progress",
+                            symbol: "chart.bar.xaxis",
+                            glassNamespace: tabGlassNamespace,
+                            reduceMotion: reduceMotion
+                        )
+                        ProfileRootNavButton(
+                            profile: profile,
+                            glassNamespace: tabGlassNamespace,
+                            reduceMotion: reduceMotion
+                        )
+                    }
+                    .padding(5)
+                    .background(Color.primary.opacity(0.055), in: Capsule())
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().stroke(Color.primary.opacity(0.12), lineWidth: 1.2))
+                    .shadow(color: Color.black.opacity(0.16), radius: 26, x: 0, y: 14)
                 }
-                .padding(5)
-                .background(Color.primary.opacity(0.06), in: Capsule())
-                .background(.ultraThinMaterial, in: Capsule())
-                .overlay(Capsule().stroke(Color.primary.opacity(0.12), lineWidth: 1.2))
-                .glassEffect(.regular, in: Capsule())
-                .shadow(color: Color.black.opacity(0.16), radius: 26, x: 0, y: 14)
 
                 Button {
                     appModel.isQuickAddPresented = true
@@ -102,12 +127,14 @@ struct RootTabView: View {
 private struct ProfileRootNavButton: View {
     @Environment(AppModel.self) private var appModel
     let profile: ProfileStore
+    let glassNamespace: Namespace.ID
+    let reduceMotion: Bool
 
     private var isSelected: Bool { appModel.selectedTab == .profile }
 
     var body: some View {
         Button {
-            appModel.selectedTab = .profile
+            select(.profile)
         } label: {
             VStack(spacing: 3) {
                 avatar
@@ -117,10 +144,21 @@ private struct ProfileRootNavButton: View {
             }
             .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.primary)
             .frame(width: 70, height: 52)
-            .background(isSelected ? Color.primary.opacity(0.10) : Color.clear, in: Capsule())
+            .background {
+                if isSelected {
+                    RootTabSelectionGlass(namespace: glassNamespace)
+                }
+            }
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func select(_ tab: AppTab) {
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.38, bounce: 0.16)) {
+            appModel.selectedTab = tab
+        }
     }
 
     @ViewBuilder private var avatar: some View {
@@ -150,12 +188,16 @@ private struct RootNavButton: View {
     let tab: AppTab
     let title: String
     let symbol: String
+    let glassNamespace: Namespace.ID
+    let reduceMotion: Bool
 
     private var isSelected: Bool { appModel.selectedTab == tab }
 
     var body: some View {
         Button {
-            appModel.selectedTab = tab
+            withAnimation(reduceMotion ? nil : .spring(duration: 0.38, bounce: 0.16)) {
+                appModel.selectedTab = tab
+            }
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: symbol)
@@ -165,9 +207,25 @@ private struct RootNavButton: View {
             }
             .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.primary)
             .frame(width: 70, height: 52)
-            .background(isSelected ? Color.primary.opacity(0.10) : Color.clear, in: Capsule())
+            .background {
+                if isSelected {
+                    RootTabSelectionGlass(namespace: glassNamespace)
+                }
+            }
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+private struct RootTabSelectionGlass: View {
+    let namespace: Namespace.ID
+
+    var body: some View {
+        Capsule()
+            .fill(FuelFitTheme.accent.opacity(0.08))
+            .glassEffect(.regular.interactive(), in: Capsule())
+            .glassEffectID("selected-root-tab", in: namespace)
     }
 }

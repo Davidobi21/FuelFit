@@ -24,6 +24,8 @@ final class AppModel {
     var hasCompletedOnboarding = UserDefaults.standard.bool(forKey: onboardingCompletedKey)
     var isSupabaseSyncing = false
     var supabaseSyncErrorMessage: String?
+    var friendsErrorMessage: String?
+    private var currentFriendUserID: UUID?
 
     init() {
         snapshot = localDataStore.load()
@@ -303,54 +305,84 @@ final class AppModel {
         }
     }
 
-    func searchFriends(_ query: String) -> [FriendProfile] {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let existingIDs = Set(snapshot.friends.map(\.friendUserId))
-        let candidates = snapshot.friendProfiles.filter { !existingIDs.contains($0.id) }
-        guard !trimmed.isEmpty else { return candidates }
-        return candidates.filter {
-            $0.displayName.localizedCaseInsensitiveContains(trimmed)
-            || $0.username.localizedCaseInsensitiveContains(trimmed)
-        }
-    }
-
     func searchBackendFriends(_ query: String) async -> [FriendProfile] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return [] }
-        let remote = await friendsSupabaseService.searchUsers(query: trimmed)
-        let existingIDs = Set(snapshot.friends.map(\.friendUserId))
-        let fresh = remote.filter { !existingIDs.contains($0.id) }
-        snapshot.friendProfiles = mergeByID(local: snapshot.friendProfiles, remote: remote)
-        persist()
-        return fresh
+        friendsErrorMessage = nil
+        do {
+            if currentFriendUserID == nil {
+                currentFriendUserID = await friendsSupabaseService.authenticatedUserID()
+            }
+            let remote = try await friendsSupabaseService.searchUsers(query: trimmed)
+            let results = remote.filter { $0.id != currentFriendUserID }
+            snapshot.friendProfiles = mergeByID(local: snapshot.friendProfiles, remote: results)
+            persist()
+            return results
+        } catch {
+            friendsErrorMessage = error.localizedDescription
+            DiagnosticsService.capture(error, context: "Search Supabase friend profiles")
+            return []
+        }
     }
 
     func acceptedFriends() -> [FriendProfile] {
-        let acceptedIDs = Set(snapshot.friends.filter { $0.status == .accepted }.map(\.friendUserId))
+        let acceptedIDs = Set(
+            snapshot.friends
+                .filter { $0.status == .accepted }
+                .compactMap { otherUserID(in: $0) }
+        )
         return snapshot.friendProfiles.filter { acceptedIDs.contains($0.id) }
     }
 
     func pendingFriendRequests() -> [FriendProfile] {
-        let pendingIDs = Set(snapshot.friends.filter { $0.status == .pending }.map(\.friendUserId))
+        let pendingIDs = Set(
+            snapshot.friends
+                .filter {
+                    $0.status == .pending
+                    && (currentFriendUserID == nil || $0.friendUserId == currentFriendUserID)
+                }
+                .compactMap { otherUserID(in: $0) }
+        )
         return snapshot.friendProfiles.filter { pendingIDs.contains($0.id) }
+    }
+
+    func outgoingFriendRequests() -> [FriendProfile] {
+        let pendingIDs = Set(
+            snapshot.friends
+                .filter {
+                    $0.status == .pending
+                    && (currentFriendUserID == nil || $0.userId == currentFriendUserID)
+                }
+                .compactMap { otherUserID(in: $0) }
+        )
+        return snapshot.friendProfiles.filter { pendingIDs.contains($0.id) }
+    }
+
+    func friendStatus(for profile: FriendProfile) -> FriendRelationship.Status? {
+        snapshot.friends.first {
+            $0.userId == profile.id || $0.friendUserId == profile.id
+        }?.status
     }
 
     func sendFriendRequest(to profile: FriendProfile) {
         Task {
-            if let relationship = await friendsSupabaseService.sendFriendRequest(to: profile.id.uuidString) {
+            friendsErrorMessage = nil
+            do {
+                let relationship = try await friendsSupabaseService.sendFriendRequest(to: profile.id.uuidString)
                 snapshot.friends.insert(relationship, at: 0)
-            } else if !snapshot.friends.contains(where: { $0.friendUserId == profile.id }) {
-                let relationship = FriendRelationship(id: UUID(), userId: UUID(), friendUserId: profile.id, status: .pending, createdAt: .now)
-                snapshot.friends.insert(relationship, at: 0)
-                queueSync(table: "friends", recordId: relationship.id.uuidString, operation: .insert)
+                snapshot.friendProfiles = mergeByID(local: snapshot.friendProfiles, remote: [profile])
+                persist()
+            } catch {
+                friendsErrorMessage = error.localizedDescription
+                DiagnosticsService.capture(error, context: "Send Supabase friend request")
             }
-            snapshot.friendProfiles = mergeByID(local: snapshot.friendProfiles, remote: [profile])
-            persist()
         }
     }
 
     func acceptFriendRequest(profile: FriendProfile) {
-        guard let index = snapshot.friends.firstIndex(where: { $0.friendUserId == profile.id }) else {
+        guard let index = snapshot.friends.firstIndex(where: {
+            $0.userId == profile.id || $0.friendUserId == profile.id
+        }) else {
             sendFriendRequest(to: profile)
             return
         }
@@ -361,7 +393,9 @@ final class AppModel {
     }
 
     func rejectFriendRequest(profile: FriendProfile) {
-        guard let index = snapshot.friends.firstIndex(where: { $0.friendUserId == profile.id }) else { return }
+        guard let index = snapshot.friends.firstIndex(where: {
+            $0.userId == profile.id || $0.friendUserId == profile.id
+        }) else { return }
         snapshot.friends[index].status = .rejected
         Task { _ = await friendsSupabaseService.updateFriendStatus(friendId: snapshot.friends[index].id.uuidString, status: .rejected) }
         queueSync(table: "friends", recordId: snapshot.friends[index].id.uuidString, operation: .update)
@@ -369,8 +403,12 @@ final class AppModel {
     }
 
     func removeFriend(profile: FriendProfile) {
-        let removed = snapshot.friends.filter { $0.friendUserId == profile.id }
-        snapshot.friends.removeAll { $0.friendUserId == profile.id }
+        let removed = snapshot.friends.filter {
+            $0.userId == profile.id || $0.friendUserId == profile.id
+        }
+        snapshot.friends.removeAll {
+            $0.userId == profile.id || $0.friendUserId == profile.id
+        }
         removed.forEach { relationship in
             Task { _ = await friendsSupabaseService.removeFriend(friendId: relationship.id.uuidString) }
         }
@@ -551,6 +589,9 @@ final class AppModel {
     }
 
     private func merge(_ remote: SupabaseRemoteSnapshot) {
+        if let currentUserID = remote.currentUserID {
+            currentFriendUserID = currentUserID
+        }
         snapshot.intakes = mergeByID(local: snapshot.intakes, remote: remote.intakes)
         snapshot.activities = mergeByID(local: snapshot.activities, remote: remote.activities)
         snapshot.waterIntakes = mergeByID(local: snapshot.waterIntakes, remote: remote.waterIntakes)
@@ -561,6 +602,19 @@ final class AppModel {
         if !remote.trackedDays.isEmpty {
             snapshot.trackedDays = mergeTrackedDays(local: snapshot.trackedDays, remote: remote.trackedDays)
         }
+    }
+
+    private func otherUserID(in relationship: FriendRelationship) -> UUID? {
+        guard let currentFriendUserID else {
+            return relationship.friendUserId
+        }
+        if relationship.userId == currentFriendUserID {
+            return relationship.friendUserId
+        }
+        if relationship.friendUserId == currentFriendUserID {
+            return relationship.userId
+        }
+        return nil
     }
 
     private func mergeByID<T: Identifiable & Hashable>(local: [T], remote: [T]) -> [T] where T.ID: Hashable {

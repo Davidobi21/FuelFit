@@ -4,34 +4,40 @@ struct QuickAddView: View {
     let onSelect: (QuickAddDestination) -> Void
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-            Button {
-                onSelect(.logFood)
-            } label: {
-                QuickAddGridCard(title: "Log Food", symbol: "magnifyingglass", tint: FuelFitTheme.accent)
-            }
-            .buttonStyle(.plain)
+        GlassEffectContainer(spacing: 12) {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                Button {
+                    onSelect(.logFood)
+                } label: {
+                    QuickAddGridCard(title: "Log Food", symbol: "magnifyingglass", tint: FuelFitTheme.accent)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: QuickAddGridCard.shape)
 
-            Button {
-                onSelect(.barcodeScan)
-            } label: {
-                QuickAddGridCard(title: "Barcode Scan", symbol: "barcode.viewfinder", tint: FuelFitTheme.accent)
-            }
-            .buttonStyle(.plain)
+                Button {
+                    onSelect(.barcodeScan)
+                } label: {
+                    QuickAddGridCard(title: "Barcode Scan", symbol: "barcode.viewfinder", tint: FuelFitTheme.accent)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: QuickAddGridCard.shape)
 
-            Button {
-                onSelect(.workout)
-            } label: {
-                QuickAddGridCard(title: "Workout", symbol: "figure.run", tint: FuelFitTheme.accent)
-            }
-            .buttonStyle(.plain)
+                Button {
+                    onSelect(.workout)
+                } label: {
+                    QuickAddGridCard(title: "Workout", symbol: "figure.run", tint: FuelFitTheme.accent)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: QuickAddGridCard.shape)
 
-            Button {
-                onSelect(.mealScan)
-            } label: {
-                QuickAddGridCard(title: "Meal Scan", symbol: "viewfinder", tint: FuelFitTheme.accent)
+                Button {
+                    onSelect(.mealScan)
+                } label: {
+                    QuickAddGridCard(title: "Meal Scan", symbol: "viewfinder", tint: FuelFitTheme.accent)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: QuickAddGridCard.shape)
             }
-            .buttonStyle(.plain)
         }
         .padding(.horizontal, 18)
         .padding(.top, 16)
@@ -49,6 +55,8 @@ enum QuickAddDestination: String, Identifiable {
 }
 
 private struct QuickAddGridCard: View {
+    static let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+
     let title: String
     let symbol: String
     let tint: Color
@@ -66,12 +74,6 @@ private struct QuickAddGridCard: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, minHeight: 104)
-        .background(FuelFitTheme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(Color.primary.opacity(0.07), lineWidth: 1)
-        }
-        .shadow(color: Color.black.opacity(0.05), radius: 14, x: 0, y: 8)
-        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .contentShape(Self.shape)
     }
 }

@@ -364,111 +364,190 @@ struct FriendsView: View {
     @State private var selectedProfile: FriendProfile?
 
     var body: some View {
-        NavigationStack {
-            List {
-                if !appModel.pendingFriendRequests().isEmpty {
-                    Section("Requests") {
-                        ForEach(appModel.pendingFriendRequests()) { profile in
-                            FriendRow(profile: profile, trailing: {
-                                HStack {
-                                    Button("Accept") { appModel.acceptFriendRequest(profile: profile) }
-                                        .buttonStyle(.borderedProminent)
-                                        .tint(.primary)
-                                    Button("Reject", role: .destructive) { appModel.rejectFriendRequest(profile: profile) }
-                                        .buttonStyle(.bordered)
-                                }
-                            })
-                        }
-                    }
-                }
+        List {
+            Section {
+                FriendSearchField(query: $query)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowBackground(Color.clear)
+            } header: {
+                Text("Find people")
+            } footer: {
+                Text("Search FuelFit by username or name.")
+            }
 
-                Section("Friends") {
-                    if appModel.acceptedFriends().isEmpty {
-                        ContentUnavailableView("No friends yet", systemImage: "person.2", description: Text("Search for friends and send a request."))
+            if !trimmedQuery.isEmpty {
+                Section("Search results") {
+                    if isSearching {
+                        HStack(spacing: 10) {
+                            ProgressView()
+                            Text("Searching FuelFit…")
+                                .foregroundStyle(.secondary)
+                        }
+                    } else if let error = appModel.friendsErrorMessage {
+                        Label(error, systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.red)
+                            .font(.subheadline)
+                    } else if backendResults.isEmpty {
+                        ContentUnavailableView(
+                            "No users found",
+                            systemImage: "person.crop.circle.badge.questionmark",
+                            description: Text("Check the username and try again.")
+                        )
                     } else {
-                        ForEach(appModel.acceptedFriends()) { profile in
+                        ForEach(backendResults) { profile in
                             FriendRow(profile: profile) {
-                                Button("Remove", role: .destructive) {
-                                    appModel.removeFriend(profile: profile)
-                                }
-                                .buttonStyle(.bordered)
+                                searchResultAction(for: profile)
                             }
                             .contentShape(Rectangle())
                             .onTapGesture { selectedProfile = profile }
                         }
                     }
                 }
+            }
 
-                Section("Following") {
-                    let sent = appModel.snapshot.friends.filter { $0.status == .pending }
-                    if sent.isEmpty {
-                        Text("No outgoing friend requests.")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(sent, id: \.id) { relationship in
-                            if let profile = appModel.snapshot.friendProfiles.first(where: { $0.id == relationship.friendUserId }) {
-                                FriendRow(profile: profile) {
-                                    Text("Pending")
-                                        .font(.caption.weight(.bold))
-                                        .foregroundStyle(FuelFitTheme.accent)
+            if !appModel.pendingFriendRequests().isEmpty {
+                Section("Requests") {
+                    ForEach(appModel.pendingFriendRequests()) { profile in
+                        FriendRow(profile: profile, trailing: {
+                            HStack(spacing: 8) {
+                                Button("Accept") {
+                                    appModel.acceptFriendRequest(profile: profile)
                                 }
+                                .buttonStyle(.glassProminent)
+                                .tint(FuelFitTheme.accent)
+
+                                Button("Reject", role: .destructive) {
+                                    appModel.rejectFriendRequest(profile: profile)
+                                }
+                                .buttonStyle(.glass)
                             }
-                        }
+                        })
                     }
                 }
+            }
 
-                Section("Search by username") {
-                    if isSearching {
-                        ProgressView("Searching FuelFit...")
-                    } else if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        Text("Type a username or name to find people on FuelFit.")
-                            .foregroundStyle(.secondary)
-                    } else if backendResults.isEmpty {
-                        ContentUnavailableView("No users found", systemImage: "person.crop.circle.badge.questionmark", description: Text("Try another username."))
-                    } else {
-                        ForEach(backendResults) { profile in
-                            FriendRow(profile: profile) {
-                                Button("Add") {
-                                    appModel.sendFriendRequest(to: profile)
-                                    backendResults.removeAll { $0.id == profile.id }
-                                }
-                                .buttonStyle(.borderedProminent)
-                                .tint(.primary)
-                            }
-                        }
-                    }
-                }
-
-                Section("Local cached profiles") {
-                    ForEach(appModel.searchFriends(query)) { profile in
+            Section("Friends") {
+                if appModel.acceptedFriends().isEmpty {
+                    ContentUnavailableView(
+                        "No friends yet",
+                        systemImage: "person.2",
+                        description: Text("Use the search field above to find someone.")
+                    )
+                } else {
+                    ForEach(appModel.acceptedFriends()) { profile in
                         FriendRow(profile: profile) {
-                            Button("Add") {
-                                appModel.sendFriendRequest(to: profile)
+                            Button("Remove", role: .destructive) {
+                                appModel.removeFriend(profile: profile)
                             }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.primary)
+                            .buttonStyle(.glass)
                         }
+                        .contentShape(Rectangle())
+                        .onTapGesture { selectedProfile = profile }
                     }
                 }
             }
-            .searchable(text: $query, prompt: "Search users")
-            .navigationTitle("Friends")
-            .sheet(item: $selectedProfile) { profile in
-                FriendProfileSheet(profile: profile)
-            }
-            .task(id: query) {
-                let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !trimmed.isEmpty else {
-                    backendResults = []
-                    return
+
+            if !appModel.outgoingFriendRequests().isEmpty {
+                Section("Sent requests") {
+                    ForEach(appModel.outgoingFriendRequests()) { profile in
+                        FriendRow(profile: profile) {
+                            Text("Pending")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(FuelFitTheme.accent)
+                        }
+                    }
                 }
-                isSearching = true
-                try? await Task.sleep(for: .milliseconds(280))
-                guard trimmed == query.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
-                backendResults = await appModel.searchBackendFriends(trimmed)
-                isSearching = false
             }
         }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(FuelFitTheme.canvas)
+        .navigationTitle("Friends")
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar(.visible, for: .navigationBar)
+        .sheet(item: $selectedProfile) { profile in
+            FriendProfileSheet(profile: profile)
+        }
+        .task {
+            await appModel.refreshSupabaseSnapshot()
+        }
+        .task(id: query) {
+            guard !trimmedQuery.isEmpty else {
+                backendResults = []
+                isSearching = false
+                appModel.friendsErrorMessage = nil
+                return
+            }
+
+            isSearching = true
+            do {
+                try await Task.sleep(for: .milliseconds(300))
+            } catch {
+                return
+            }
+            guard !Task.isCancelled else { return }
+            backendResults = await appModel.searchBackendFriends(trimmedQuery)
+            isSearching = false
+        }
+    }
+
+    private var trimmedQuery: String {
+        query.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    @ViewBuilder
+    private func searchResultAction(for profile: FriendProfile) -> some View {
+        switch appModel.friendStatus(for: profile) {
+        case .some(.accepted):
+            Label("Friend", systemImage: "checkmark")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(FuelFitTheme.accent)
+        case .some(.pending):
+            Text("Pending")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+        case .some(.rejected):
+            Text("Unavailable")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+        case nil:
+            Button("Add", systemImage: "person.badge.plus") {
+                appModel.sendFriendRequest(to: profile)
+            }
+            .labelStyle(.titleOnly)
+            .buttonStyle(.glassProminent)
+            .tint(FuelFitTheme.accent)
+        }
+    }
+}
+
+private struct FriendSearchField: View {
+    @Binding var query: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+
+            TextField("Search by username", text: $query)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear friend search")
+            }
+        }
+        .padding(.horizontal, 15)
+        .frame(minHeight: 48)
+        .glassEffect(.regular.interactive(), in: Capsule())
     }
 }
 
