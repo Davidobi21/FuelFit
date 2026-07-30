@@ -1,15 +1,18 @@
 import SwiftUI
+import UIKit
 
 enum FuelFitTheme {
-    // FuelFit iOS keeps the native iOS feel, but the rhythm is copied from
-    // Flutter: white cards, black text, black pill CTAs, and restrained green
-    // only for selected/active states.
-    static let brand = Color.black
+    // Flutter's layout rhythm with native, system-adaptive iOS surfaces.
+    // Brand green remains reserved for selected and active states.
+    static let brand = Color.primary
     static let accent = Color(red: 0.18, green: 0.49, blue: 0.20) // Flutter 0xFF2E7D32
     static let accentBright = Color(red: 0.41, green: 1.00, blue: 0.54) // Flutter 0xFF69FF89
-    static let canvas = Color.white
-    static let flutterCanvas = Color.white
-    static let flutterCard = Color.white
+    static let canvas = Color(uiColor: .systemBackground)
+    static let flutterCanvas = Color(uiColor: .systemBackground)
+    static let flutterCard = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? .secondarySystemBackground : .white
+    })
+    static let surface = flutterCard
     static let flutterMuted = Color(uiColor: .tertiarySystemFill)
     static let flutterDivider = Color.primary.opacity(0.10)
 
@@ -27,11 +30,11 @@ enum FuelFitTheme {
     static let pillShape = Capsule(style: .continuous)
 
     static func screenBackground(_ colorScheme: ColorScheme) -> Color {
-        Color.white
+        Color(uiColor: .systemBackground)
     }
 
     static func selectedSurface(_ colorScheme: ColorScheme) -> Color {
-        Color(red: 0.875, green: 0.961, blue: 0.875)
+        accent.opacity(colorScheme == .dark ? 0.28 : 0.13)
     }
 }
 
@@ -47,10 +50,10 @@ struct FuelFitGlassCard<Content: View>: View {
     var body: some View {
         content
             .padding(padding)
-            .background(Color.white, in: FuelFitTheme.cardShape)
+            .background(FuelFitTheme.surface, in: FuelFitTheme.cardShape)
             .overlay {
                 FuelFitTheme.cardShape
-                    .stroke(Color.black.opacity(0.045), lineWidth: 1)
+                    .stroke(Color.primary.opacity(0.07), lineWidth: 1)
             }
             .shadow(color: Color.black.opacity(0.055), radius: 18, x: 0, y: 10)
     }
@@ -77,16 +80,15 @@ struct FuelFitFlutterScreen<Content: View>: View {
         .background(
             LinearGradient(
                 colors: [
-                    Color.white,
+                    FuelFitTheme.canvas,
                     FuelFitTheme.accent.opacity(0.04),
-                    Color.white
+                    FuelFitTheme.canvas
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
             .ignoresSafeArea()
         )
-        .environment(\.colorScheme, .light)
     }
 }
 
@@ -96,9 +98,9 @@ struct FuelFitPrimaryPillButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
-            .foregroundStyle(isProminent ? Color.white : Color.black)
+            .foregroundStyle(isProminent ? FuelFitTheme.canvas : Color.primary)
             .frame(maxWidth: .infinity, minHeight: FuelFitTheme.pillHeight)
-            .background(isProminent ? Color.black : Color.black.opacity(0.06), in: FuelFitTheme.pillShape)
+            .background(isProminent ? Color.primary : Color.primary.opacity(0.07), in: FuelFitTheme.pillShape)
             .opacity(configuration.isPressed ? 0.78 : 1)
             .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
     }
@@ -115,14 +117,14 @@ struct FuelFitCardRow: View {
         HStack(spacing: 14) {
             Image(systemName: symbol)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(isSelected ? FuelFitTheme.accent : .black)
+                .foregroundStyle(isSelected ? FuelFitTheme.accent : .primary)
                 .frame(width: 36, height: 36)
-                .background((isSelected ? FuelFitTheme.accent.opacity(0.16) : Color.black.opacity(0.07)), in: Circle())
+                .background((isSelected ? FuelFitTheme.accent.opacity(0.16) : Color.primary.opacity(0.07)), in: Circle())
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.black)
+                    .foregroundStyle(.primary)
                 if !subtitle.isEmpty {
                     Text(subtitle)
                         .font(.caption)
@@ -142,11 +144,11 @@ struct FuelFitCardRow: View {
 
             Image(systemName: isSelected ? "checkmark.circle.fill" : "chevron.right")
                 .font(.subheadline.weight(.bold))
-                .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.black.opacity(0.22))
+                .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.primary.opacity(0.22))
         }
         .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
         .padding(FuelFitTheme.compactCardPadding)
-        .background(Color.white, in: FuelFitTheme.compactShape)
+        .background(FuelFitTheme.surface, in: FuelFitTheme.compactShape)
         .overlay {
             FuelFitTheme.compactShape
                 .stroke(isSelected ? FuelFitTheme.accent.opacity(0.45) : FuelFitTheme.flutterDivider, lineWidth: 1)
@@ -197,7 +199,7 @@ struct FuelFitPlaceholderCard: View {
         }
         .frame(maxWidth: .infinity, minHeight: 112)
         .padding(FuelFitTheme.cardPadding)
-        .background(Color.white, in: FuelFitTheme.cardShape)
+        .background(FuelFitTheme.surface, in: FuelFitTheme.cardShape)
         .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
         .overlay {
             FuelFitTheme.cardShape
@@ -234,7 +236,7 @@ struct FuelFitStatTile: View {
         }
         .frame(maxWidth: .infinity, minHeight: 106, alignment: .leading)
         .padding(FuelFitTheme.compactCardPadding)
-        .background(Color.white, in: FuelFitTheme.compactShape)
+        .background(FuelFitTheme.surface, in: FuelFitTheme.compactShape)
         .overlay {
             FuelFitTheme.compactShape
                 .stroke(FuelFitTheme.flutterDivider, lineWidth: 1)

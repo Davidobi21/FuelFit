@@ -18,7 +18,7 @@ struct AccountView: View {
             FuelFitFlutterScreen {
                 Text("Profile")
                     .font(.system(size: 31, weight: .heavy))
-                    .foregroundStyle(.black)
+                    .foregroundStyle(.primary)
                     .accessibilityAddTraits(.isHeader)
                 profileHeader
                 summaryStrip
@@ -119,7 +119,7 @@ struct AccountView: View {
         }
         .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
         .padding(12)
-        .background(Color.white, in: FuelFitTheme.compactShape)
+        .background(FuelFitTheme.surface, in: FuelFitTheme.compactShape)
         .overlay { FuelFitTheme.compactShape.stroke(FuelFitTheme.flutterDivider, lineWidth: 1) }
     }
 

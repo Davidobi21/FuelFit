@@ -37,7 +37,7 @@ struct DashboardView: View {
         HStack(alignment: .center, spacing: 10) {
             Text("FuelFit")
                 .font(.system(size: 32, weight: .heavy))
-                .foregroundStyle(.black)
+                .foregroundStyle(.primary)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             streakPill
@@ -55,8 +55,8 @@ struct DashboardView: View {
         }
         .padding(.horizontal, 13)
         .padding(.vertical, 9)
-        .background(Color.white, in: Capsule())
-        .overlay(Capsule().stroke(Color.black.opacity(0.04)))
+        .background(FuelFitTheme.surface, in: Capsule())
+        .overlay(Capsule().stroke(Color.primary.opacity(0.07)))
         .shadow(color: Color.black.opacity(0.055), radius: 14, x: 0, y: 8)
         .accessibilityLabel("\(appModel.dailySummary.streakDays) day streak")
     }
@@ -150,24 +150,32 @@ struct DashboardView: View {
     }
 
     private var nutritionPager: some View {
-        TabView {
-            NutritionPageOne(summary: appModel.dailySummary, onCaloriesTap: { showingCalorieBreakdown = true })
-            NutritionPageTwo(summary: appModel.dailySummary)
-            HealthPage(
-                summary: appModel.dailySummary,
-                healthState: appModel.healthState,
-                isLoading: appModel.isHealthLoading,
-                errorMessage: appModel.healthErrorMessage,
-                onConnect: { showingHealthConnect = true },
-                onLogWater: {
-                    appModel.logWater(millilitres: 250)
-                    FuelFitHaptics.success()
-                },
-                onRefresh: { Task { await appModel.refreshHealthKit() } }
-            )
+        ScrollView(.horizontal) {
+            LazyHStack(spacing: 0) {
+                NutritionPageOne(summary: appModel.dailySummary, onCaloriesTap: { showingCalorieBreakdown = true })
+                    .containerRelativeFrame(.horizontal)
+                NutritionPageTwo(summary: appModel.dailySummary)
+                    .containerRelativeFrame(.horizontal)
+                HealthPage(
+                    summary: appModel.dailySummary,
+                    healthState: appModel.healthState,
+                    isLoading: appModel.isHealthLoading,
+                    errorMessage: appModel.healthErrorMessage,
+                    onConnect: { showingHealthConnect = true },
+                    onLogWater: {
+                        appModel.logWater(millilitres: 250)
+                        FuelFitHaptics.success()
+                    },
+                    onRefresh: { Task { await appModel.refreshHealthKit() } }
+                )
+                .containerRelativeFrame(.horizontal)
+            }
+            .scrollTargetLayout()
         }
-        .frame(height: 330)
-        .tabViewStyle(.page(indexDisplayMode: .automatic))
+        .scrollIndicators(.hidden)
+        .scrollTargetBehavior(.paging)
+        .frame(height: 314)
+        .background(Color.clear)
         .task { await appModel.refreshHealthKit() }
     }
 
@@ -313,7 +321,7 @@ private struct CalendarDayButton: View {
                 .padding(2)
             }
             .frame(width: 50, height: isSelected ? 62 : 54)
-            .background(isSelected ? Color.white.opacity(0.94) : Color.clear, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
+            .background(isSelected ? FuelFitTheme.surface : Color.clear, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
             .shadow(color: isSelected ? Color.black.opacity(0.055) : .clear, radius: 16, x: 0, y: 8)
             .contentShape(Rectangle())
         }
@@ -343,7 +351,7 @@ private struct CalorieRing: View {
             Circle().stroke(Color(red: 0.94, green: 0.94, blue: 0.98), lineWidth: 11)
             Circle()
                 .trim(from: 0, to: min(1, Double(consumed) / Double(max(goal, 1))))
-                .stroke(Color.black, style: StrokeStyle(lineWidth: 11, lineCap: .round))
+                .stroke(Color.primary, style: StrokeStyle(lineWidth: 11, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Circle()
                 .trim(from: 0, to: min(1, Double(burned) / Double(max(goal, 1))))
@@ -352,7 +360,7 @@ private struct CalorieRing: View {
             VStack(spacing: 2) {
                 Image(systemName: "flame.fill")
                 .font(.system(size: 27, weight: .semibold))
-                    .foregroundStyle(.black)
+                    .foregroundStyle(.primary)
             }
         }
     }
@@ -381,7 +389,7 @@ private struct MetricCard: View {
         }
         .frame(maxWidth: .infinity, minHeight: 110, alignment: .leading)
         .padding(14)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(FuelFitTheme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .shadow(color: Color.black.opacity(0.045), radius: 14, x: 0, y: 8)
     }
 }
@@ -396,7 +404,7 @@ private struct MacroCard: View {
         VStack(alignment: .leading, spacing: 7) {
             Text("\(max(0, goal - amount))g")
                 .font(.system(size: 19, weight: .semibold))
-                .foregroundStyle(.black)
+                .foregroundStyle(.primary)
             Text("\(title) left")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
@@ -416,8 +424,11 @@ private struct MacroCard: View {
         }
         .frame(maxWidth: .infinity, minHeight: 124, alignment: .leading)
         .padding(12)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
+        .background(FuelFitTheme.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(Color.primary.opacity(0.06), lineWidth: 1)
+        }
     }
 
     private var macroSymbol: String {
@@ -443,7 +454,7 @@ private struct NutritionPageOne: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(max(0, summary.calorieGoal - summary.caloriesConsumed + summary.caloriesBurned))")
                             .font(.system(size: 34, weight: .heavy))
-                            .foregroundStyle(.black)
+                            .foregroundStyle(.primary)
                             .monospacedDigit()
                         Text("Calories left⌄")
                             .font(.system(size: 13, weight: .semibold))
@@ -456,8 +467,11 @@ private struct NutritionPageOne: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 18)
                 .frame(maxWidth: .infinity, minHeight: 122)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-                .shadow(color: Color.black.opacity(0.055), radius: 18, x: 0, y: 10)
+                .background(FuelFitTheme.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .stroke(Color.primary.opacity(0.06), lineWidth: 1)
+                }
             }
             .buttonStyle(.plain)
 
@@ -469,6 +483,7 @@ private struct NutritionPageOne: View {
         }
         .padding(.horizontal, 1)
         .padding(.vertical, 10)
+        .background(Color.clear)
     }
 }
 
@@ -500,11 +515,15 @@ private struct NutritionPageTwo: View {
             }
             .padding(18)
             .frame(maxWidth: .infinity, minHeight: 104)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
+            .background(FuelFitTheme.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .stroke(Color.primary.opacity(0.06), lineWidth: 1)
+            }
         }
         .padding(.horizontal, 1)
         .padding(.vertical, 10)
+        .background(Color.clear)
     }
 }
 
@@ -519,7 +538,7 @@ private struct NutrientMiniCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(value)
                 .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(.black)
+                .foregroundStyle(.primary)
                 .minimumScaleFactor(0.72)
                 .lineLimit(1)
             Text(subtitle)
@@ -537,8 +556,11 @@ private struct NutrientMiniCard: View {
         }
         .frame(maxWidth: .infinity, minHeight: 132, alignment: .leading)
         .padding(12)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
+        .background(FuelFitTheme.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(Color.primary.opacity(0.06), lineWidth: 1)
+        }
     }
 }
 
@@ -673,7 +695,7 @@ private struct HealthPage: View {
                         .foregroundStyle(.secondary)
                 Text("\(summary.waterMilliliters) ml")
                         .font(.system(size: 20, weight: .heavy))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(.primary)
                 }
                 Spacer()
                 Button(didLogWater ? "250 ml added" : "Log Water") {
@@ -691,18 +713,22 @@ private struct HealthPage: View {
                     }
                 }
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(didLogWater ? FuelFitTheme.accent : .black)
+                .foregroundStyle(didLogWater ? FuelFitTheme.accent : .primary)
                 .frame(width: 118, height: 46)
-                .background(Color.white, in: Capsule())
-                .overlay(Capsule().stroke(didLogWater ? FuelFitTheme.accent.opacity(0.45) : Color.black.opacity(0.10), lineWidth: 1.2))
+                .background(FuelFitTheme.surface, in: Capsule())
+                .overlay(Capsule().stroke(didLogWater ? FuelFitTheme.accent.opacity(0.45) : Color.primary.opacity(0.10), lineWidth: 1.2))
             }
             .padding(.horizontal, 18)
             .frame(maxWidth: .infinity, minHeight: 62)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
+            .background(FuelFitTheme.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .stroke(Color.primary.opacity(0.06), lineWidth: 1)
+            }
         }
         .padding(.horizontal, 1)
         .padding(.vertical, 10)
+        .background(Color.clear)
     }
 
     private var connectHealthCard: some View {
@@ -732,9 +758,9 @@ private struct HealthPage: View {
             } label: {
                 Text(isLoading ? "Connecting..." : "Connect")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(FuelFitTheme.canvas)
                     .frame(width: 118, height: 42)
-                    .background(Color.black, in: Capsule())
+                    .background(Color.primary, in: Capsule())
             }
             .buttonStyle(.plain)
             .disabled(isLoading || healthState.authorization == .unavailable)
@@ -742,8 +768,11 @@ private struct HealthPage: View {
         }
         .frame(maxWidth: .infinity, minHeight: 174)
         .padding(12)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
+        .background(FuelFitTheme.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .stroke(Color.primary.opacity(0.06), lineWidth: 1)
+        }
     }
 
     private var stepsCard: some View {
@@ -763,7 +792,7 @@ private struct HealthPage: View {
                 Circle().stroke(Color(red: 0.94, green: 0.94, blue: 0.98), lineWidth: 10)
                 Circle()
                     .trim(from: 0, to: min(1, Double(summary.healthSteps ?? 0) / 10_000))
-                    .stroke(Color.black, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                    .stroke(Color.primary, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Image(systemName: "figure.walk")
                     .font(.system(size: 25, weight: .semibold))
@@ -774,8 +803,11 @@ private struct HealthPage: View {
         }
         .frame(maxWidth: .infinity, minHeight: 174, alignment: .leading)
         .padding(14)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
+        .background(FuelFitTheme.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .stroke(Color.primary.opacity(0.06), lineWidth: 1)
+        }
     }
 
     private var burnedCard: some View {
@@ -797,8 +829,11 @@ private struct HealthPage: View {
         }
         .frame(maxWidth: .infinity, minHeight: 174, alignment: .leading)
         .padding(14)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
+        .background(FuelFitTheme.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .stroke(Color.primary.opacity(0.06), lineWidth: 1)
+        }
     }
 
     private var recentRunCard: some View {
@@ -867,7 +902,7 @@ private struct HealthBurnRow: View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.headline.weight(.medium))
-                .foregroundStyle(symbol == "heart.fill" ? .pink : .black)
+                .foregroundStyle(symbol == "heart.fill" ? .pink : .primary)
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
@@ -891,9 +926,9 @@ private struct HealthConnectView: View {
             } label: {
                 Image(systemName: "arrow.left")
                     .font(.system(size: 24, weight: .black))
-                    .foregroundStyle(.black)
+                    .foregroundStyle(.primary)
                     .frame(width: 66, height: 66)
-                    .background(Color.white, in: Circle())
+                    .background(FuelFitTheme.surface, in: Circle())
                     .shadow(color: .black.opacity(0.06), radius: 14, x: 0, y: 8)
             }
             .buttonStyle(.plain)
@@ -913,7 +948,7 @@ private struct HealthConnectView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Sync to Apple Health")
                     .font(.system(size: 43, weight: .black))
-                    .foregroundStyle(.black)
+                    .foregroundStyle(.primary)
                     .minimumScaleFactor(0.7)
                 Text("Sync calories, macros and daily activity from FuelFit to Apple Health.")
                     .font(.system(size: 24, weight: .bold))
@@ -931,16 +966,16 @@ private struct HealthConnectView: View {
             } label: {
                 Text("Connect")
                     .font(.system(size: 22, weight: .black))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(FuelFitTheme.canvas)
                     .frame(maxWidth: .infinity, minHeight: 76)
-                    .background(Color.black, in: Capsule())
+                    .background(Color.primary, in: Capsule())
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 30)
             .padding(.bottom, 38)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.white.ignoresSafeArea())
+        .background(FuelFitTheme.canvas.ignoresSafeArea())
     }
 }
 
@@ -1022,7 +1057,7 @@ private struct MealRow: View {
                 .frame(width: 44, height: 44)
         }
         .padding(14)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(FuelFitTheme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .shadow(color: Color.black.opacity(0.045), radius: 14, x: 0, y: 8)
     }
 }

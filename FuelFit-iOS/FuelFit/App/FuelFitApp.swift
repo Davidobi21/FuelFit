@@ -29,7 +29,7 @@ struct FuelFitApp: App {
             .environment(appearanceStore)
             .environment(localeStore)
             .environment(\.locale, localeStore.locale)
-            .preferredColorScheme(.light)
+            .preferredColorScheme(appearanceStore.colorScheme)
             .task { await bootstrapStore.initialize() }
             .onOpenURL { url in
                 appModel.handleDeepLink(url)

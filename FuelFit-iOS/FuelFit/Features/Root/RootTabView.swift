@@ -4,6 +4,8 @@ import UIKit
 struct RootTabView: View {
     @Environment(AppModel.self) private var appModel
     @State private var profile = ProfileStore()
+    @State private var pendingQuickAddDestination: QuickAddDestination?
+    @State private var activeQuickAddDestination: QuickAddDestination?
 
     var body: some View {
         @Bindable var appModel = appModel
@@ -26,14 +28,14 @@ struct RootTabView: View {
             HStack(alignment: .bottom, spacing: 10) {
                 HStack(spacing: 0) {
                     RootNavButton(tab: .home, title: "Home", symbol: "square.grid.2x2.fill")
-                    RootNavButton(tab: .diary, title: "Diary", symbol: "book.pages")
+                    RootNavButton(tab: .diary, title: "Diary", symbol: "calendar")
                     RootNavButton(tab: .progress, title: "Progress", symbol: "chart.bar.xaxis")
                     ProfileRootNavButton(profile: profile)
                 }
                 .padding(5)
-                .background(Color.white.opacity(0.18), in: Capsule())
+                .background(Color.primary.opacity(0.06), in: Capsule())
                 .background(.ultraThinMaterial, in: Capsule())
-                .overlay(Capsule().stroke(Color.white.opacity(0.72), lineWidth: 1.4))
+                .overlay(Capsule().stroke(Color.primary.opacity(0.12), lineWidth: 1.2))
                 .glassEffect(.regular, in: Capsule())
                 .shadow(color: Color.black.opacity(0.16), radius: 26, x: 0, y: 14)
 
@@ -56,12 +58,40 @@ struct RootTabView: View {
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .sensoryFeedback(.selection, trigger: appModel.selectedTab)
-        .sheet(isPresented: $appModel.isQuickAddPresented) {
-            QuickAddView()
-                .presentationDetents([.height(370)])
-                .presentationDragIndicator(.hidden)
-                .presentationCornerRadius(36)
-                .presentationBackground(.clear)
+        .sheet(isPresented: $appModel.isQuickAddPresented, onDismiss: openPendingQuickAddDestination) {
+            QuickAddView { destination in
+                pendingQuickAddDestination = destination
+                appModel.isQuickAddPresented = false
+            }
+            .presentationDetents([.height(300)])
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(30)
+            .presentationBackground(.regularMaterial)
+        }
+        .fullScreenCover(item: $activeQuickAddDestination) { destination in
+            NavigationStack {
+                quickAddDestinationView(destination)
+            }
+        }
+    }
+
+    private func openPendingQuickAddDestination() {
+        guard let destination = pendingQuickAddDestination else { return }
+        pendingQuickAddDestination = nil
+        activeQuickAddDestination = destination
+    }
+
+    @ViewBuilder
+    private func quickAddDestinationView(_ destination: QuickAddDestination) -> some View {
+        switch destination {
+        case .logFood:
+            AddMealView(mealType: .lunch, day: appModel.selectedDay)
+        case .barcodeScan:
+            FoodScanView(mealType: .snack, day: appModel.selectedDay, initialMode: .barcode)
+        case .workout:
+            LogExerciseView()
+        case .mealScan:
+            FoodScanView(mealType: .dinner, day: appModel.selectedDay, initialMode: .food)
         }
     }
 }
@@ -82,9 +112,9 @@ private struct ProfileRootNavButton: View {
                 Text("Profile")
                     .font(.system(size: 12, weight: .medium))
             }
-            .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.black)
+            .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.primary)
             .frame(width: 70, height: 52)
-            .background(isSelected ? Color.white.opacity(0.50) : Color.clear, in: Capsule())
+            .background(isSelected ? Color.primary.opacity(0.10) : Color.clear, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -99,9 +129,9 @@ private struct ProfileRootNavButton: View {
         } else {
             Text(profileInitials)
                 .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(FuelFitTheme.canvas)
                 .frame(width: 24, height: 24)
-                .background(isSelected ? FuelFitTheme.accent : Color.black, in: Circle())
+                .background(isSelected ? FuelFitTheme.accent : Color.primary, in: Circle())
         }
     }
 
@@ -130,9 +160,9 @@ private struct RootNavButton: View {
                 Text(title)
                     .font(.system(size: 12, weight: .medium))
             }
-            .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.black)
+            .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.primary)
             .frame(width: 70, height: 52)
-            .background(isSelected ? Color.white.opacity(0.50) : Color.clear, in: Capsule())
+            .background(isSelected ? Color.primary.opacity(0.10) : Color.clear, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

@@ -3,6 +3,8 @@ import MapKit
 import SwiftUI
 
 struct LogExerciseView: View {
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         FuelFitFlutterScreen(bottomPadding: 40) {
             FuelFitSectionHeader(title: "Log Exercise", subtitle: "Choose the same exercise paths from the Flutter app.")
@@ -34,6 +36,11 @@ struct LogExerciseView: View {
         }
         .navigationTitle("Log Exercise")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Close") { dismiss() }
+            }
+        }
     }
 }
 
@@ -271,6 +278,7 @@ struct WeightLiftingView: View {
 struct RunWorkoutView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var tracker = RunLocationTracker()
     @State private var liveActivityService = RunLiveActivityService()
     @State var mode: RunTrackingMode
@@ -278,6 +286,12 @@ struct RunWorkoutView: View {
     @State private var elapsed: TimeInterval = 0
     @State private var timer: Timer?
     @State private var showingSummary = false
+    @State private var countdown: Int?
+    @State private var countdownTask: Task<Void, Never>?
+    @State private var mapPosition: MapCameraPosition = .userLocation(
+        followsHeading: false,
+        fallback: .automatic
+    )
 
     private var calories: Int {
         let distanceKm = tracker.distanceMeters / 1000
@@ -288,26 +302,41 @@ struct RunWorkoutView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 18) {
-                Picker("Mode", selection: $mode) {
-                    ForEach(RunTrackingMode.allCases) { mode in
-                        Text(mode.rawValue.capitalized).tag(mode)
+        ZStack {
+            ScrollView {
+                VStack(spacing: 18) {
+                    Picker("Mode", selection: $mode) {
+                        ForEach(RunTrackingMode.allCases) { mode in
+                            Text(mode.rawValue.capitalized).tag(mode)
+                        }
                     }
-                }
-                .pickerStyle(.segmented)
+                    .pickerStyle(.segmented)
+                    .disabled(tracker.isTracking || countdown != nil)
 
-                runMap
-                statsGrid
-                healthImportCard
-                runControls
+                    runMap
+                    statsGrid
+                    runControls
+                }
+                .padding(16)
+                .padding(.bottom, 40)
             }
-            .padding(16)
-            .padding(.bottom, 40)
+            .background(FuelFitTheme.flutterCanvas)
+
+            if let countdown {
+                RunCountdownView(value: countdown, reduceMotion: reduceMotion)
+                    .transition(.opacity)
+                    .zIndex(10)
+            }
         }
-        .background(FuelFitTheme.flutterCanvas)
         .navigationTitle(mode == .run ? "Run" : "Walk")
-        .onDisappear { timer?.invalidate() }
+        .task {
+            tracker.prepareForWorkout()
+        }
+        .onDisappear {
+            timer?.invalidate()
+            cancelCountdown()
+            tracker.stopPreviewIfIdle()
+        }
         .sheet(isPresented: $showingSummary) {
             WorkoutSummarySheet(
                 title: mode == .run ? "Run Summary" : "Walk Summary",
@@ -342,21 +371,21 @@ struct RunWorkoutView: View {
 
     private var runMap: some View {
         let coordinates = tracker.points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
-        return Map {
+        return Map(position: $mapPosition) {
+            UserAnnotation()
             if coordinates.count > 1 {
                 MapPolyline(coordinates: coordinates)
                     .stroke(FuelFitTheme.accent, lineWidth: 5)
             }
         }
+        .mapStyle(.standard(elevation: .flat, emphasis: .muted))
+        .mapControls {
+            MapCompass()
+            MapUserLocationButton()
+        }
         .frame(height: 280)
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .overlay(alignment: .bottomLeading) {
-            Text(tracker.locationError ?? (tracker.locationReady ? "GPS ready" : "Enable Location Services to track your route."))
-                .font(.caption.weight(.semibold))
-                .padding(10)
-                .background(.regularMaterial, in: Capsule())
-                .padding(12)
-        }
+        .accessibilityLabel("Workout route map showing your current location")
     }
 
     private var statsGrid: some View {
@@ -368,65 +397,104 @@ struct RunWorkoutView: View {
         }
     }
 
-    private var healthImportCard: some View {
-        FuelFitGlassCard {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Synced from Apple Health")
-                    .font(.headline)
-                Text("Connect Apple Health to read recent runs and walks from other apps, then save FuelFit workouts back when you finish.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Button("Connect / Refresh") {
-                    Task { await appModel.requestHealthKit() }
-                }
-                .buttonStyle(.bordered)
-                .tint(.primary)
-            }
-        }
-    }
-
     private var runControls: some View {
-        HStack(spacing: 12) {
+        VStack(spacing: 10) {
+            if let locationError = tracker.locationError {
+                Label(locationError, systemImage: "location.slash")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
             if tracker.isTracking {
-                Button(tracker.isPaused ? "Resume" : "Pause", systemImage: tracker.isPaused ? "play.fill" : "pause.fill") {
-                    tracker.togglePause()
-                    tracker.isPaused ? timer?.invalidate() : startTimer()
-                    FuelFitHaptics.selection()
-                    updateLiveActivity()
-                }
-                .buttonStyle(.bordered)
-                .tint(.primary)
-                Button("End", systemImage: "stop.fill", role: .destructive) {
-                    tracker.stop()
-                    timer?.invalidate()
-                    FuelFitHaptics.heavy()
-                    Task { await liveActivityService.end() }
-                    showingSummary = true
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.primary)
-            } else {
-                Button("Start", systemImage: "play.fill") {
-                    startDate = .now
-                    elapsed = 0
-                    tracker.start(mode: mode)
-                    startTimer()
-                    FuelFitHaptics.heavy()
-                    Task {
-                        await liveActivityService.start(
-                            mode: mode,
-                            distanceMeters: tracker.distanceMeters,
-                            elapsed: elapsed,
-                            pace: paceString,
-                            calories: calories
-                        )
+                HStack(spacing: 12) {
+                    Button(tracker.isPaused ? "Resume" : "Pause", systemImage: tracker.isPaused ? "play.fill" : "pause.fill") {
+                        tracker.togglePause()
+                        tracker.isPaused ? timer?.invalidate() : startTimer()
+                        FuelFitHaptics.selection()
+                        updateLiveActivity()
                     }
+                    .buttonStyle(.borderedProminent)
+                    .tint(FuelFitTheme.accent)
+                    .foregroundStyle(.black)
+                    .frame(maxWidth: .infinity, minHeight: 58)
+
+                    Button("End", systemImage: "stop.fill", role: .destructive) {
+                        tracker.stop()
+                        timer?.invalidate()
+                        FuelFitHaptics.heavy()
+                        Task { await liveActivityService.end() }
+                        showingSummary = true
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.primary)
+                    .frame(maxWidth: .infinity, minHeight: 58)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.primary)
+            } else {
+                Button {
+                    beginCountdown()
+                } label: {
+                    Label(mode == .run ? "Run" : "Walk", systemImage: mode == .run ? "figure.run" : "figure.walk")
+                        .font(.title3.weight(.bold))
+                        .frame(maxWidth: .infinity, minHeight: 64)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.black)
+                .background(FuelFitTheme.accent, in: Capsule())
+                .disabled(countdown != nil)
+                .accessibilityHint("Starts a three second countdown")
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func beginCountdown() {
+        guard countdownTask == nil, !tracker.isTracking else { return }
+        countdownTask = Task { @MainActor in
+            for value in stride(from: 3, through: 1, by: -1) {
+                guard !Task.isCancelled else { return }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+                    countdown = value
+                }
+                FuelFitHaptics.heavy()
+                do {
+                    try await Task<Never, Never>.sleep(for: .seconds(1))
+                } catch {
+                    return
+                }
+            }
+
+            guard !Task.isCancelled else { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) {
+                countdown = nil
+            }
+            countdownTask = nil
+            startWorkout()
+        }
+    }
+
+    private func startWorkout() {
+        startDate = .now
+        elapsed = 0
+        tracker.start(mode: mode)
+        startTimer()
+        FuelFitHaptics.heavy()
+        Task {
+            await liveActivityService.start(
+                mode: mode,
+                distanceMeters: tracker.distanceMeters,
+                elapsed: elapsed,
+                pace: paceString,
+                calories: calories
+            )
+        }
+    }
+
+    private func cancelCountdown() {
+        countdownTask?.cancel()
+        countdownTask = nil
+        countdown = nil
     }
 
     private var paceSecondsPerKm: Double? {
@@ -469,6 +537,28 @@ struct RunWorkoutView: View {
         let minutes = (total / 60) % 60
         let secs = total % 60
         return hours > 0 ? "\(hours):\(String(format: "%02d", minutes)):\(String(format: "%02d", secs))" : "\(minutes):\(String(format: "%02d", secs))"
+    }
+}
+
+private struct RunCountdownView: View {
+    let value: Int
+    let reduceMotion: Bool
+
+    var body: some View {
+        ZStack {
+            FuelFitTheme.accent
+                .ignoresSafeArea()
+
+            Text("\(value)")
+                .font(.system(size: 220, weight: .black, design: .rounded))
+                .foregroundStyle(.black)
+                .monospacedDigit()
+                .contentTransition(reduceMotion ? .identity : .numericText())
+                .minimumScaleFactor(0.65)
+                .padding(24)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Workout starts in \(value)")
     }
 }
 
@@ -544,6 +634,7 @@ final class RunLocationTracker: NSObject, ObservableObject, CLLocationManagerDel
     let runId = UUID()
     private let manager = CLLocationManager()
     private var lastLocation: CLLocation?
+    private var pendingStart = false
 
     override init() {
         super.init()
@@ -553,7 +644,27 @@ final class RunLocationTracker: NSObject, ObservableObject, CLLocationManagerDel
         manager.pausesLocationUpdatesAutomatically = false
     }
 
+    func prepareForWorkout() {
+        guard CLLocationManager.locationServicesEnabled() else {
+            locationError = "Location Services are turned off."
+            return
+        }
+        switch manager.authorizationStatus {
+        case .notDetermined:
+            manager.requestWhenInUseAuthorization()
+        case .restricted, .denied:
+            locationError = "Allow location access in Settings to map your route."
+            locationReady = false
+        case .authorizedAlways, .authorizedWhenInUse:
+            locationError = nil
+            manager.startUpdatingLocation()
+        @unknown default:
+            locationError = "Location authorization unavailable."
+        }
+    }
+
     func start(mode: RunTrackingMode) {
+        pendingStart = true
         switch manager.authorizationStatus {
         case .notDetermined:
             manager.requestWhenInUseAuthorization()
@@ -561,14 +672,7 @@ final class RunLocationTracker: NSObject, ObservableObject, CLLocationManagerDel
             locationError = "Location permission denied."
             locationReady = false
         case .authorizedAlways, .authorizedWhenInUse:
-            locationError = nil
-            locationReady = true
-            isTracking = true
-            manager.allowsBackgroundLocationUpdates = manager.authorizationStatus == .authorizedAlways
-            if manager.authorizationStatus == .authorizedWhenInUse {
-                manager.requestAlwaysAuthorization()
-            }
-            manager.startUpdatingLocation()
+            beginTracking()
         @unknown default:
             locationError = "Location authorization unavailable."
         }
@@ -585,15 +689,17 @@ final class RunLocationTracker: NSObject, ObservableObject, CLLocationManagerDel
         manager.stopUpdatingLocation()
     }
 
+    func stopPreviewIfIdle() {
+        guard !isTracking else { return }
+        manager.stopUpdatingLocation()
+    }
+
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         if manager.authorizationStatus == .authorizedAlways || manager.authorizationStatus == .authorizedWhenInUse {
             locationReady = true
             locationError = nil
             manager.allowsBackgroundLocationUpdates = manager.authorizationStatus == .authorizedAlways
-            if manager.authorizationStatus == .authorizedWhenInUse {
-                manager.requestAlwaysAuthorization()
-            }
-            if isTracking { manager.startUpdatingLocation() }
+            pendingStart ? beginTracking() : manager.startUpdatingLocation()
         }
     }
 
@@ -603,7 +709,10 @@ final class RunLocationTracker: NSObject, ObservableObject, CLLocationManagerDel
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard isTracking, !isPaused else { return }
+        guard isTracking, !isPaused else {
+            locationReady = locations.last != nil
+            return
+        }
         for location in locations {
             if let lastLocation {
                 distanceMeters += max(0, location.distance(from: lastLocation))
@@ -611,5 +720,17 @@ final class RunLocationTracker: NSObject, ObservableObject, CLLocationManagerDel
             lastLocation = location
             points.append(RunPointRecord(runId: runId, latitude: location.coordinate.latitude, longitude: location.coordinate.longitude, altitude: location.altitude, timestamp: location.timestamp))
         }
+    }
+
+    private func beginTracking() {
+        pendingStart = false
+        locationError = nil
+        locationReady = true
+        isTracking = true
+        distanceMeters = 0
+        points.removeAll(keepingCapacity: true)
+        lastLocation = nil
+        manager.allowsBackgroundLocationUpdates = manager.authorizationStatus == .authorizedAlways
+        manager.startUpdatingLocation()
     }
 }

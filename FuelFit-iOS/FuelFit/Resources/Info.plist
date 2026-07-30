@@ -29,6 +29,8 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>NSCameraUsageDescription</key>
+	<string>FuelFit uses the camera to scan food barcodes, nutrition labels, and meal photos.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>FuelFit reads steps, active energy, heart rate, and workouts to show your daily activity and recent runs.</string>
 	<key>NSHealthUpdateUsageDescription</key>
@@ -45,14 +47,10 @@
 	<string>$(SENTRY_DNS)</string>
 	<key>SentryDSN</key>
 	<string>$(SENTRY_DSN)</string>
-	<key>SupabaseAnonKey</key>
-	<string>$(SUPABASE_ANON_KEY)</string>
 	<key>SupabaseProjectAnonKey</key>
 	<string>$(SUPABASE_PROJECT_ANON_KEY)</string>
 	<key>SupabaseProjectURL</key>
 	<string>$(SUPABASE_PROJECT_URL)</string>
-	<key>SupabaseURL</key>
-	<string>$(SUPABASE_URL)</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

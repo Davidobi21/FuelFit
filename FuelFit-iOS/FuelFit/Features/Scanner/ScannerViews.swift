@@ -278,8 +278,14 @@ final class ScannerCameraModel: NSObject, ObservableObject, AVCaptureMetadataOut
     private var currentInput: AVCaptureDeviceInput?
     private var completion: ((UIImage?) -> Void)?
     private var position: AVCaptureDevice.Position = .back
+    private var activeMode: ScanMode = .barcode
 
     func requestAccessAndStart(mode: ScanMode) async {
+        activeMode = mode
+        guard AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position) != nil else {
+            permission = .unavailable
+            return
+        }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             permission = .authorized
@@ -296,6 +302,7 @@ final class ScannerCameraModel: NSObject, ObservableObject, AVCaptureMetadataOut
     }
 
     func updateMode(_ mode: ScanMode) {
+        activeMode = mode
         guard permission == .authorized else { return }
         configure(position: position, mode: mode)
     }
@@ -319,10 +326,14 @@ final class ScannerCameraModel: NSObject, ObservableObject, AVCaptureMetadataOut
 
     func switchCamera() {
         position = position == .back ? .front : .back
-        configure(position: position, mode: .barcode)
+        configure(position: position, mode: activeMode)
     }
 
     func capturePhoto(completion: @escaping (UIImage?) -> Void) {
+        guard permission == .authorized, session.isRunning, photoOutput.connection(with: .video) != nil else {
+            completion(nil)
+            return
+        }
         self.completion = completion
         let settings = AVCapturePhotoSettings()
         photoOutput.capturePhoto(with: settings, delegate: self)
@@ -376,7 +387,11 @@ final class ScannerCameraModel: NSObject, ObservableObject, AVCaptureMetadataOut
             if self.session.canAddOutput(self.metadataOutput) {
                 self.session.addOutput(self.metadataOutput)
                 self.metadataOutput.setMetadataObjectsDelegate(self, queue: DispatchQueue.main)
-                self.metadataOutput.metadataObjectTypes = [.ean8, .ean13, .upce, .code128, .qr]
+                let desiredTypes: [AVMetadataObject.ObjectType] = [.ean8, .ean13, .upce, .code128, .qr]
+                let supportedTypes = desiredTypes.filter(self.metadataOutput.availableMetadataObjectTypes.contains)
+                if !supportedTypes.isEmpty {
+                    self.metadataOutput.metadataObjectTypes = supportedTypes
+                }
             }
 
             self.session.commitConfiguration()

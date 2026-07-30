@@ -36,7 +36,7 @@ struct DiaryView: View {
                 .foregroundStyle(FuelFitTheme.accent)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
-                .background(Color.white, in: Capsule())
+                .background(FuelFitTheme.surface, in: Capsule())
             }
         }
         .fullScreenCover(item: $showingAddMealType) { type in
@@ -59,7 +59,7 @@ struct DiaryView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(selectedDate.isSameDay(as: .now) ? "Today" : selectedDate.formatted(.dateTime.weekday(.wide)))
                         .font(.title3.weight(.black))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(.primary)
                     Text(selectedDate, format: .dateTime.month(.wide).day().year())
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.secondary)
@@ -69,10 +69,10 @@ struct DiaryView: View {
                     .font(.headline.weight(.black))
                     .foregroundStyle(FuelFitTheme.accent)
                     .frame(width: 44, height: 44)
-                    .background(Color.white, in: Circle())
+                    .background(FuelFitTheme.surface, in: Circle())
             }
             .padding(14)
-            .background(Color.white, in: FuelFitTheme.compactShape)
+            .background(FuelFitTheme.surface, in: FuelFitTheme.compactShape)
             .overlay { FuelFitTheme.compactShape.stroke(FuelFitTheme.flutterDivider, lineWidth: 1) }
         }
         .buttonStyle(.plain)
@@ -233,7 +233,7 @@ struct DiaryView: View {
                         .labelStyle(.iconOnly)
                     }
                     .padding(14)
-                    .background(Color.white, in: FuelFitTheme.compactShape)
+                    .background(FuelFitTheme.surface, in: FuelFitTheme.compactShape)
                     .overlay { FuelFitTheme.compactShape.stroke(FuelFitTheme.flutterDivider, lineWidth: 1) }
                 }
             }
@@ -423,7 +423,7 @@ private struct DiaryMealRow: View {
             }
         }
         .padding(14)
-        .background(Color.white, in: FuelFitTheme.compactShape)
+        .background(FuelFitTheme.surface, in: FuelFitTheme.compactShape)
         .overlay { FuelFitTheme.compactShape.stroke(FuelFitTheme.flutterDivider, lineWidth: 1) }
     }
 }

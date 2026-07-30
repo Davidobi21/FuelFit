@@ -15,6 +15,7 @@ final class AuthenticationStore {
         case configurationError(message: String)
     }
 
+    private let service: SupabaseService
     private let client: SupabaseClient?
     private var authEventsTask: Task<Void, Never>?
 
@@ -24,6 +25,7 @@ final class AuthenticationStore {
     var confirmationMessage: String?
 
     init(service: SupabaseService = .shared) {
+        self.service = service
         client = service.client
 
         guard let client else {
@@ -128,7 +130,19 @@ final class AuthenticationStore {
             Self.logger.info("Auth action succeeded: \(actionName, privacy: .public)")
         } catch {
             Self.logger.error("Auth action failed: \(actionName, privacy: .public), error: \(error.localizedDescription, privacy: .public)")
-            errorMessage = error.localizedDescription
+            if Self.looksLikeInvalidAPIKey(error) {
+                let check = await service.checkAuthConfiguration()
+                Self.logger.error(
+                    "Invalid API key diagnostic for \(actionName, privacy: .public): \(check.logDescription, privacy: .public)"
+                )
+                if check.statusCode == 200 {
+                    errorMessage = "The Supabase key is valid, but this app build used stale Auth configuration. Delete the app from the device, clean the Xcode build folder, rebuild, and try again."
+                } else {
+                    errorMessage = "Supabase Auth rejected this app build's API key. Check Config/Secrets.xcconfig and rebuild the app."
+                }
+            } else {
+                errorMessage = error.localizedDescription
+            }
         }
     }
 
@@ -145,6 +159,10 @@ final class AuthenticationStore {
         let parts = email.split(separator: "@", maxSplits: 1).map(String.init)
         guard parts.count == 2, let first = parts[0].first else { return "redacted" }
         return "\(first)***@\(parts[1])"
+    }
+
+    private static func looksLikeInvalidAPIKey(_ error: Error) -> Bool {
+        error.localizedDescription.localizedCaseInsensitiveContains("invalid api key")
     }
 
     private func synchronizeProfile(for session: Session) async {
