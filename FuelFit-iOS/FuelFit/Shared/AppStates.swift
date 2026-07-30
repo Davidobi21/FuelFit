@@ -1,22 +1,5 @@
 import SwiftUI
 
-struct FuelFitSplashView: View {
-    var body: some View {
-        HStack(spacing: -10) {
-            Image(systemName: "flame.fill")
-                .font(.system(size: 64, weight: .bold))
-                .foregroundStyle(FuelFitTheme.accent)
-            Text("FuelFit")
-                .font(.system(size: 52, weight: .black, design: .rounded))
-                .minimumScaleFactor(0.7)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("FuelFit is loading")
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(FuelFitTheme.flutterCanvas)
-    }
-}
-
 struct FuelFitErrorState: View {
     let message: String
     let retry: () -> Void

@@ -52,7 +52,7 @@ struct RootTabView: View {
                 .accessibilityLabel("Add")
             }
             .padding(.horizontal, 14)
-            .padding(.bottom, 18)
+            .padding(.bottom, 6)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .sensoryFeedback(.selection, trigger: appModel.selectedTab)

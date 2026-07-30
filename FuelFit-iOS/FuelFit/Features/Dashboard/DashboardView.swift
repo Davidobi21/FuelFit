@@ -42,7 +42,7 @@ struct DashboardView: View {
             Spacer()
             streakPill
         }
-        .padding(.top, 10)
+        .padding(.top, 18)
     }
 
     private var streakPill: some View {
@@ -159,11 +159,14 @@ struct DashboardView: View {
                 isLoading: appModel.isHealthLoading,
                 errorMessage: appModel.healthErrorMessage,
                 onConnect: { showingHealthConnect = true },
-                onLogWater: { appModel.logWater(millilitres: 250) },
+                onLogWater: {
+                    appModel.logWater(millilitres: 250)
+                    FuelFitHaptics.success()
+                },
                 onRefresh: { Task { await appModel.refreshHealthKit() } }
             )
         }
-        .frame(height: 310)
+        .frame(height: 330)
         .tabViewStyle(.page(indexDisplayMode: .automatic))
         .task { await appModel.refreshHealthKit() }
     }
@@ -464,7 +467,8 @@ private struct NutritionPageOne: View {
                 MacroCard(title: "Fat", amount: summary.fatGrams, goal: summary.fatGoal, tint: Color(red: 0.37, green: 0.58, blue: 0.86))
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 1)
+        .padding(.vertical, 10)
     }
 }
 
@@ -499,7 +503,8 @@ private struct NutritionPageTwo: View {
             .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 1)
+        .padding(.vertical, 10)
     }
 }
 
@@ -643,6 +648,7 @@ private struct HealthPage: View {
     let onConnect: () -> Void
     let onLogWater: () -> Void
     let onRefresh: () -> Void
+    @State private var didLogWater = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -670,21 +676,33 @@ private struct HealthPage: View {
                         .foregroundStyle(.black)
                 }
                 Spacer()
-                Button("Log Water") {
+                Button(didLogWater ? "250 ml added" : "Log Water") {
                     onLogWater()
+                    withAnimation(.easeOut(duration: 0.18)) {
+                        didLogWater = true
+                    }
+                    Task {
+                        try? await Task.sleep(for: .seconds(1.4))
+                        await MainActor.run {
+                            withAnimation(.easeOut(duration: 0.18)) {
+                                didLogWater = false
+                            }
+                        }
+                    }
                 }
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.black)
+                .foregroundStyle(didLogWater ? FuelFitTheme.accent : .black)
                 .frame(width: 118, height: 46)
                 .background(Color.white, in: Capsule())
-                .overlay(Capsule().stroke(Color.black.opacity(0.10), lineWidth: 1.2))
+                .overlay(Capsule().stroke(didLogWater ? FuelFitTheme.accent.opacity(0.45) : Color.black.opacity(0.10), lineWidth: 1.2))
             }
             .padding(.horizontal, 18)
             .frame(maxWidth: .infinity, minHeight: 62)
             .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .shadow(color: Color.black.opacity(0.045), radius: 16, x: 0, y: 8)
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 1)
+        .padding(.vertical, 10)
     }
 
     private var connectHealthCard: some View {

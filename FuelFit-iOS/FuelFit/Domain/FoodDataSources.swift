@@ -17,6 +17,11 @@ enum FoodSearchSegment: String, CaseIterable, Identifiable {
 }
 
 enum FoodSearchService {
+    private static let landingCacheKey = "fuelfit.food.landing.cache.v1"
+    private static let landingCacheDateKey = "fuelfit.food.landing.cache.date.v1"
+    private static let landingCacheLifetime: TimeInterval = 6 * 60 * 60
+    private static let landingPoolLimit = 60
+
     static func search(for query: String, segment: FoodSearchSegment, snapshot: FuelFitLocalSnapshot) async -> [FoodSearchResult] {
         let local = results(for: query, segment: segment, snapshot: snapshot)
         guard segment == .all, query.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 else {
@@ -145,6 +150,87 @@ enum FoodSearchService {
 
     static func defaultSuggestions(snapshot: FuelFitLocalSnapshot) -> [FoodSearchResult] {
         results(for: "", segment: .all, snapshot: snapshot)
+    }
+
+    static func landingSuggestions(snapshot: FuelFitLocalSnapshot) -> [FoodSearchResult] {
+        let local = recentMeals(from: snapshot) + snapshot.savedFoods + snapshot.customFoods
+        let pool = unique(local + cachedLandingMeals())
+        return Array(pool.shuffled().prefix(10)).map { meal in
+            FoodSearchResult(meal: meal, subtitle: subtitle(for: meal), sourceLabel: "")
+        }
+    }
+
+    static func refreshLandingSuggestions(snapshot: FuelFitLocalSnapshot) async -> [FoodSearchResult] {
+        await prefetchLandingSuggestions()
+        return landingSuggestions(snapshot: snapshot)
+    }
+
+    static func prefetchLandingSuggestions() async {
+        let defaults = UserDefaults.standard
+        let cachedDate = defaults.object(forKey: landingCacheDateKey) as? Date
+        let cacheIsFresh = cachedDate.map { Date.now.timeIntervalSince($0) < landingCacheLifetime } ?? false
+        guard !cacheIsFresh || cachedLandingMeals().count < 10 else { return }
+
+        let remote = await fetchLandingFoods()
+        guard !remote.isEmpty else { return }
+        let pool = Array(unique(remote).shuffled().prefix(landingPoolLimit))
+        guard let encoded = try? JSONEncoder().encode(pool) else { return }
+        defaults.set(encoded, forKey: landingCacheKey)
+        defaults.set(Date.now, forKey: landingCacheDateKey)
+    }
+
+    private static func cachedLandingMeals() -> [FuelFitMeal] {
+        guard let data = UserDefaults.standard.data(forKey: landingCacheKey),
+              let meals = try? JSONDecoder().decode([FuelFitMeal].self, from: data) else {
+            return []
+        }
+        return meals
+    }
+
+    private static func fetchLandingFoods() async -> [FuelFitMeal] {
+        guard let configuration = try? AppConfiguration() else { return [] }
+        async let globalFoods = fetchGlobalLandingFoods(configuration: configuration)
+        async let nigerianFoods = fetchNigerianLandingFoods(configuration: configuration)
+        let resolved = await (globalFoods, nigerianFoods)
+        return resolved.0 + resolved.1
+    }
+
+    private static func fetchGlobalLandingFoods(configuration: AppConfiguration) async -> [FuelFitMeal] {
+        var components = URLComponents(url: configuration.supabaseURL.appending(path: "rest/v1/global_foods"), resolvingAgainstBaseURL: false)
+        components?.queryItems = [
+            URLQueryItem(name: "select", value: "*"),
+            URLQueryItem(name: "limit", value: "40")
+        ]
+        guard let url = components?.url else { return [] }
+        var request = URLRequest(url: url)
+        await applySupabaseHeaders(to: &request, configuration: configuration)
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return [] }
+            return try JSONDecoder().decode([GlobalFoodDTO].self, from: data).map { $0.toMeal() }
+        } catch {
+            return []
+        }
+    }
+
+    private static func fetchNigerianLandingFoods(configuration: AppConfiguration) async -> [FuelFitMeal] {
+        var components = URLComponents(url: configuration.supabaseURL.appending(path: "rest/v1/nigerian_foods"), resolvingAgainstBaseURL: false)
+        components?.queryItems = [
+            URLQueryItem(name: "select", value: "*,food_variants(id,preparation,nutrition_per_100g(*),food_portions(*))"),
+            URLQueryItem(name: "limit", value: "30")
+        ]
+        guard let url = components?.url else { return [] }
+        var request = URLRequest(url: url)
+        await applySupabaseHeaders(to: &request, configuration: configuration)
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return [] }
+            return try JSONDecoder().decode([SupabaseNigerianFoodDTO].self, from: data).map { $0.toMeal() }
+        } catch {
+            return []
+        }
     }
 
     private static func recentMeals(from snapshot: FuelFitLocalSnapshot) -> [FuelFitMeal] {

@@ -146,6 +146,23 @@ struct AddMealView: View {
         let currentQuery = searchText
         let currentSegment = selectedSegment
         let currentSnapshot = appModel.snapshot
+
+        if currentSegment == .all,
+           currentQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            let immediate = FoodSearchService.landingSuggestions(snapshot: currentSnapshot)
+            if searchResults.isEmpty {
+                searchResults = immediate
+            }
+            isSearching = false
+
+            let refreshed = await FoodSearchService.refreshLandingSuggestions(snapshot: currentSnapshot)
+            guard currentQuery == searchText, currentSegment == selectedSegment else { return }
+            if searchResults.isEmpty {
+                searchResults = refreshed
+            }
+            return
+        }
+
         let results = await FoodSearchService.search(for: currentQuery, segment: currentSegment, snapshot: currentSnapshot)
         guard currentQuery == searchText, currentSegment == selectedSegment else {
             isSearching = false

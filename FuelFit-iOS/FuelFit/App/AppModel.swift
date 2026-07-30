@@ -29,6 +29,7 @@ final class AppModel {
         snapshot = localDataStore.load()
         recalculateToday()
         Task {
+            await FoodSearchService.prefetchLandingSuggestions()
             await refreshSupabaseSnapshot()
             await refreshHealthKit()
             await flushPendingSupabaseSync()
@@ -168,7 +169,14 @@ final class AppModel {
     }
 
     func logWater(millilitres: Double) {
-        let record = WaterIntakeRecord(id: UUID(), userId: "local", amountFlOz: UnitCalc.mlToFlOz(millilitres), loggedAt: .now, loggedDate: selectedDay)
+        guard millilitres.isFinite, millilitres > 0 else { return }
+        let record = WaterIntakeRecord(
+            id: UUID(),
+            userId: "local",
+            amountFlOz: UnitCalc.mlToFlOz(millilitres),
+            loggedAt: .now,
+            loggedDate: selectedDay.startOfDay
+        )
         snapshot.waterIntakes.insert(record, at: 0)
         queueSync(table: "water_intake", recordId: record.id.uuidString, operation: .insert)
         persist()

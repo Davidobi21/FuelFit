@@ -17,7 +17,7 @@ struct FuelFitApp: App {
             Group {
                 switch bootstrapStore.state {
                 case .loading:
-                    FuelFitSplashView()
+                    AuthGateView()
                 case .ready:
                     AuthGateView()
                 case let .failed(message):

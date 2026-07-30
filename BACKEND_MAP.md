@@ -29,6 +29,9 @@ Needs Xcode/device verification:
   - `global_foods`
   - `nigerian_foods`
   - Open Food Facts public API
+- The empty All/search landing state prefetches real `global_foods` and
+  `nigerian_foods` rows, caches a pool locally for six hours, and immediately
+  shows ten shuffled foods on each new visit.
 - Barcode lookup reads:
   - Supabase Edge Function `lookup-food-barcode`
   - `global_foods` barcode fallback
@@ -46,6 +49,8 @@ Needs production schema verification:
 - Food/activity logs sync with `logged_items`.
 - Daily goals sync with `user_daily_goals`.
 - Water records sync with `water_intake`.
+- Log Water writes locally first, immediately recalculates the dashboard total,
+  then queues the same record for authenticated `water_intake` synchronization.
 - Pull refresh merges remote rows back into the local snapshot.
 
 Needs production schema verification:
