@@ -62,28 +62,21 @@ private struct FuelFitRunLiveActivityView: View {
         VStack(alignment: .center, spacing: 8) {
             FuelFitLiveLogo(size: 42)
 
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .center, spacing: 1) {
-                    Text(String(format: "%.2f", context.state.distanceKilometers))
-                        .font(.system(size: 60, weight: .black, design: .default))
-                        .foregroundStyle(fuelFitAccent)
-                        .monospacedDigit()
-                        .minimumScaleFactor(0.62)
-                        .lineLimit(1)
-                    Text("Kilometers")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.white.opacity(0.72))
+            GeometryReader { geometry in
+                HStack(alignment: .center, spacing: 0) {
+                    distanceMetric
+                        .frame(width: geometry.size.width * 0.40)
+                    liveMetric(value: Self.duration(context.state.elapsedSeconds), label: "Time")
+                        .frame(width: geometry.size.width * 0.25)
+                    liveMetric(
+                        value: context.state.paceText.replacingOccurrences(of: " /km", with: ""),
+                        label: "Avg. Pace /km"
+                    )
+                    .frame(width: geometry.size.width * 0.35)
                 }
-                .frame(maxWidth: .infinity, alignment: .center)
-                .layoutPriority(2)
-
-                liveMetric(value: Self.duration(context.state.elapsedSeconds), label: "Time")
-                liveMetric(
-                    value: context.state.paceText.replacingOccurrences(of: " /km", with: ""),
-                    label: "Avg. Pace /km"
-                )
+                .frame(width: geometry.size.width, height: geometry.size.height, alignment: .center)
             }
-            .frame(maxWidth: .infinity, alignment: .center)
+            .frame(height: 80)
 
             Text(context.state.isPaused ? "Paused · \(context.state.calories) calories burned" : "\(context.state.calories) calories burned")
                 .font(.caption.weight(.semibold))
@@ -95,6 +88,21 @@ private struct FuelFitRunLiveActivityView: View {
         .padding(.vertical, 10)
         .activityBackgroundTint(Color.black)
         .accessibilityElement(children: .combine)
+    }
+
+    private var distanceMetric: some View {
+        VStack(alignment: .center, spacing: 1) {
+            Text(String(format: "%.2f", context.state.distanceKilometers))
+                .font(.system(size: 60, weight: .black, design: .default))
+                .foregroundStyle(fuelFitAccent)
+                .monospacedDigit()
+                .minimumScaleFactor(0.62)
+                .lineLimit(1)
+            Text("Kilometers")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white.opacity(0.72))
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
     }
 
     private func liveMetric(value: String, label: String) -> some View {

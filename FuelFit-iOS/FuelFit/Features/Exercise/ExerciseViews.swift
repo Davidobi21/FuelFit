@@ -1,7 +1,9 @@
+import Combine
 import CoreLocation
 import MapKit
 import MediaPlayer
 import SwiftUI
+import UIKit
 
 struct LogExerciseView: View {
     @Environment(\.dismiss) private var dismiss
@@ -685,10 +687,7 @@ private struct WorkoutMusicBar: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: "music.note")
-                .font(.title3.weight(.semibold))
-                .frame(width: 42, height: 42)
-                .background(FuelFitTheme.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            artwork
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(music.trackTitle)
@@ -727,6 +726,23 @@ private struct WorkoutMusicBar: View {
                 .stroke(Color.primary.opacity(0.08), lineWidth: 1)
         }
     }
+
+    @ViewBuilder private var artwork: some View {
+        if let artwork = music.artwork {
+            Image(uiImage: artwork)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 48, height: 48)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .accessibilityLabel("Album artwork for \(music.trackTitle)")
+        } else {
+            Image(systemName: "music.note")
+                .font(.title3.weight(.semibold))
+                .frame(width: 48, height: 48)
+                .background(FuelFitTheme.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .accessibilityHidden(true)
+        }
+    }
 }
 
 @MainActor
@@ -734,8 +750,37 @@ final class WorkoutMusicController: ObservableObject {
     @Published private(set) var isPlaying = false
     @Published private(set) var trackTitle = "Apple Music"
     @Published private(set) var statusText = "Tap play or choose a song in Music"
+    @Published private(set) var artwork: UIImage?
 
     private let player = MPMusicPlayerController.systemMusicPlayer
+    private var cancellables = Set<AnyCancellable>()
+
+    init() {
+        player.beginGeneratingPlaybackNotifications()
+
+        let nowPlayingChanges = NotificationCenter.default.publisher(
+            for: .MPMusicPlayerControllerNowPlayingItemDidChange,
+            object: player
+        )
+        let playbackChanges = NotificationCenter.default.publisher(
+            for: .MPMusicPlayerControllerPlaybackStateDidChange,
+            object: player
+        )
+
+        nowPlayingChanges
+            .merge(with: playbackChanges)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.refreshState()
+            }
+            .store(in: &cancellables)
+
+        refreshState()
+    }
+
+    deinit {
+        player.endGeneratingPlaybackNotifications()
+    }
 
     func play() {
         switch MPMediaLibrary.authorizationStatus() {
@@ -781,10 +826,16 @@ final class WorkoutMusicController: ObservableObject {
 
     private func refreshState() {
         isPlaying = player.playbackState == .playing
-        trackTitle = player.nowPlayingItem?.title ?? "Apple Music"
-        statusText = isPlaying
-            ? (player.nowPlayingItem?.artist ?? "Now playing")
-            : "Paused"
+        let currentItem = player.nowPlayingItem
+        trackTitle = currentItem?.title ?? "Apple Music"
+        artwork = currentItem?.artwork?.image(at: CGSize(width: 160, height: 160))
+        if currentItem == nil {
+            statusText = "Choose a song in Music"
+        } else {
+            statusText = isPlaying
+                ? (currentItem?.artist ?? "Now playing")
+                : "Paused"
+        }
     }
 }
 
