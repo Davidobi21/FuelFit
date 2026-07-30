@@ -31,6 +31,8 @@
 	<string>1</string>
 	<key>NSCameraUsageDescription</key>
 	<string>FuelFit uses the camera to scan food barcodes, nutrition labels, and meal photos.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>FuelFit uses Apple Music to start and control your workout music when you begin a run or walk.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>FuelFit reads steps, active energy, heart rate, and workouts to show your daily activity and recent runs.</string>
 	<key>NSHealthUpdateUsageDescription</key>

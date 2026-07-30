@@ -39,6 +39,7 @@ struct FoodScanView: View {
     @State private var lookupState: FoodScanningLookupState = .idle
     @State private var foundMeal: FuelFitMeal?
     @State private var ocrText = ""
+    @State private var resultWasLogged = false
 
     private let scanningService = FoodScanningService()
 
@@ -79,8 +80,19 @@ struct FoodScanView: View {
                 return
             }
         }
-        .navigationDestination(item: $foundMeal) { meal in
-            FoodDetailView(meal: meal, mealType: mealType, day: day)
+        .sheet(item: $foundMeal, onDismiss: {
+            if resultWasLogged {
+                resultWasLogged = false
+                dismiss()
+            }
+        }) { meal in
+            ScanResultSheet(meal: meal, mealType: mealType, day: day) {
+                resultWasLogged = true
+                foundMeal = nil
+            }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(30)
         }
     }
 
@@ -246,15 +258,200 @@ struct FoodScanView: View {
         let handler = VNImageRequestHandler(cgImage: cgImage)
         do {
             try handler.perform([request])
-            let text = request.results?
-                .compactMap { $0.topCandidates(1).first?.string }
-                .prefix(4)
-                .joined(separator: " · ") ?? ""
+            let lines = request.results?
+                .compactMap { $0.topCandidates(1).first?.string } ?? []
+            let text = lines.prefix(6).joined(separator: " · ")
             ocrText = text
-            lookupState = text.isEmpty ? .failed("No nutrition text detected. Try a closer, brighter capture.") : .idle
+            if let meal = nutritionLabelMeal(from: lines) {
+                lookupState = .found(meal)
+                foundMeal = meal
+                FuelFitHaptics.success()
+            } else {
+                lookupState = .failed(
+                    text.isEmpty
+                        ? "No nutrition text detected. Try a closer, brighter capture."
+                        : "The label was captured, but calories and macros could not be read clearly. Try again with the full label inside the frame."
+                )
+            }
         } catch {
             lookupState = .failed("Nutrition label scan failed. Try again.")
         }
+    }
+
+    private func nutritionLabelMeal(from lines: [String]) -> FuelFitMeal? {
+        guard let calories = nutritionValue(in: lines, labels: ["calories", "energy"]) else {
+            return nil
+        }
+        let protein = nutritionValue(in: lines, labels: ["protein"]) ?? 0
+        let carbs = nutritionValue(in: lines, labels: ["total carbohydrate", "carbohydrate", "carbs"]) ?? 0
+        let fat = nutritionValue(in: lines, labels: ["total fat", "fat"]) ?? 0
+
+        return FuelFitMeal(
+            id: UUID(),
+            code: nil,
+            name: "Scanned nutrition label",
+            mealQuantity: "1",
+            mealUnit: "serving",
+            servingQuantity: 1,
+            servingUnit: "serving",
+            servingSize: "1 serving",
+            source: .custom,
+            nutriments: MealNutriments(
+                energyKcal100: calories * 100,
+                carbohydrates100: carbs * 100,
+                fat100: fat * 100,
+                proteins100: protein * 100
+            )
+        )
+    }
+
+    private func nutritionValue(in lines: [String], labels: [String]) -> Double? {
+        for label in labels {
+            for line in lines {
+                guard line.lowercased().contains(label) else { continue }
+                guard let range = line.range(of: #"\d+(?:\.\d+)?"#, options: .regularExpression) else {
+                    continue
+                }
+                if let value = Double(String(line[range])) {
+                    return value
+                }
+            }
+        }
+        return nil
+    }
+}
+
+private struct ScanResultSheet: View {
+    @Environment(AppModel.self) private var appModel
+    @Environment(\.dismiss) private var dismiss
+
+    let meal: FuelFitMeal
+    let mealType: IntakeType
+    let day: Date
+    let onLogged: () -> Void
+
+    @State private var amount: Double
+
+    init(meal: FuelFitMeal, mealType: IntakeType, day: Date, onLogged: @escaping () -> Void) {
+        self.meal = meal
+        self.mealType = mealType
+        self.day = day
+        self.onLogged = onLogged
+        _amount = State(initialValue: meal.servingQuantity ?? 100)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 18) {
+                    resultImage
+
+                    VStack(spacing: 5) {
+                        Text(meal.name ?? "Scanned food")
+                            .font(.title2.weight(.bold))
+                            .multilineTextAlignment(.center)
+                        Text("\(Int(calories.rounded())) calories")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(FuelFitTheme.accent)
+                    }
+
+                    HStack(spacing: 10) {
+                        resultMacro("Protein", value: meal.nutriments.proteinsPerUnit * amount)
+                        resultMacro("Carbs", value: meal.nutriments.carbohydratesPerUnit * amount)
+                        resultMacro("Fat", value: meal.nutriments.fatPerUnit * amount)
+                    }
+
+                    HStack(spacing: 14) {
+                        Button {
+                            amount = max(meal.servingUnit == "serving" ? 1 : 25, amount - servingStep)
+                        } label: {
+                            Image(systemName: "minus")
+                                .frame(width: 44, height: 44)
+                        }
+                        .buttonStyle(.bordered)
+
+                        Text("\(amount.formatted(.number.precision(.fractionLength(amount.rounded() == amount ? 0 : 1)))) \(unit)")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+
+                        Button {
+                            amount += servingStep
+                        } label: {
+                            Image(systemName: "plus")
+                                .frame(width: 44, height: 44)
+                        }
+                        .buttonStyle(.bordered)
+                    }
+
+                    Button {
+                        appModel.logMeal(meal, type: mealType, amount: amount, unit: unit, date: day)
+                        FuelFitHaptics.success()
+                        onLogged()
+                        dismiss()
+                    } label: {
+                        Text("Log to \(mealType.displayTitle)")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 56)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.black)
+                    .background(FuelFitTheme.accent, in: Capsule())
+                }
+                .padding(18)
+            }
+            .scrollIndicators(.hidden)
+            .background(FuelFitTheme.flutterCanvas)
+            .navigationTitle("Scan result")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var resultImage: some View {
+        if let urlString = meal.thumbnailImageUrl ?? meal.mainImageUrl,
+           let url = URL(string: urlString) {
+            AsyncImage(url: url) { image in
+                image.resizable().scaledToFill()
+            } placeholder: {
+                ProgressView()
+            }
+            .frame(width: 116, height: 116)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        } else {
+            Image(systemName: "barcode.viewfinder")
+                .font(.system(size: 42, weight: .medium))
+                .foregroundStyle(FuelFitTheme.accent)
+                .frame(width: 106, height: 106)
+                .background(FuelFitTheme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+    }
+
+    private func resultMacro(_ title: String, value: Double) -> some View {
+        VStack(spacing: 4) {
+            Text("\(Int(value.rounded()))g")
+                .font(.headline.monospacedDigit())
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, minHeight: 68)
+        .background(FuelFitTheme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private var calories: Double {
+        meal.nutriments.energyPerUnit * amount
+    }
+
+    private var unit: String {
+        meal.servingUnit ?? meal.mealUnit ?? "g"
+    }
+
+    private var servingStep: Double {
+        unit == "serving" ? 1 : 25
     }
 }
 

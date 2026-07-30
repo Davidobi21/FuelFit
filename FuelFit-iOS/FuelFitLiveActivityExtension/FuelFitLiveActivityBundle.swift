@@ -20,12 +20,22 @@ struct FuelFitRunLiveActivity: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Text(context.state.distanceKilometers, format: .number.precision(.fractionLength(2)))
-                        .font(.headline.monospacedDigit())
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(context.state.distanceKilometers, format: .number.precision(.fractionLength(2)))
+                            .font(.title3.weight(.black).monospacedDigit())
+                        Text("km")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(context.state.paceText)
-                        .font(.headline.monospacedDigit())
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(context.state.paceText)
+                            .font(.title3.weight(.black).monospacedDigit())
+                        Text("pace")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     Text(context.state.status)
@@ -33,12 +43,12 @@ struct FuelFitRunLiveActivity: Widget {
                         .foregroundStyle(context.state.isPaused ? .secondary : fuelFitAccent)
                 }
             } compactLeading: {
-                Image(systemName: context.attributes.mode.lowercased() == "walk" ? "figure.walk" : "figure.run")
+                FuelFitLiveLogo(size: 20)
             } compactTrailing: {
                 Text(context.state.distanceKilometers, format: .number.precision(.fractionLength(1)))
-                    .monospacedDigit()
+                    .font(.caption.weight(.black).monospacedDigit())
             } minimal: {
-                Image(systemName: "figure.run")
+                FuelFitLiveLogo(size: 18)
             }
             .keylineTint(fuelFitAccent)
         }
@@ -49,55 +59,58 @@ private struct FuelFitRunLiveActivityView: View {
     let context: ActivityViewContext<FuelFitRunActivityAttributes>
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Spacer()
-                Image("BrandLogo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 46, height: 24)
-                    .accessibilityLabel("FuelFit")
-            }
+        VStack(alignment: .center, spacing: 8) {
+            FuelFitLiveLogo(size: 42)
 
-            HStack(alignment: .lastTextBaseline, spacing: 22) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .center, spacing: 1) {
                     Text(String(format: "%.2f", context.state.distanceKilometers))
-                        .font(.system(size: 54, weight: .black, design: .rounded))
+                        .font(.system(size: 60, weight: .black, design: .default))
                         .foregroundStyle(fuelFitAccent)
                         .monospacedDigit()
-                        .minimumScaleFactor(0.70)
+                        .minimumScaleFactor(0.62)
                         .lineLimit(1)
                     Text("Kilometers")
-                        .font(.caption.weight(.black))
-                        .foregroundStyle(.white.opacity(0.62))
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white.opacity(0.72))
                 }
+                .frame(maxWidth: .infinity, alignment: .center)
+                .layoutPriority(2)
+
                 liveMetric(value: Self.duration(context.state.elapsedSeconds), label: "Time")
-                liveMetric(value: context.state.paceText, label: "Avg. Pace")
+                liveMetric(
+                    value: context.state.paceText.replacingOccurrences(of: " /km", with: ""),
+                    label: "Avg. Pace /km"
+                )
             }
+            .frame(maxWidth: .infinity, alignment: .center)
 
             Text(context.state.isPaused ? "Paused · \(context.state.calories) calories burned" : "\(context.state.calories) calories burned")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(.white.opacity(0.56))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.68))
                 .frame(maxWidth: .infinity, alignment: .center)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .center)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
         .activityBackgroundTint(Color.black)
+        .accessibilityElement(children: .combine)
     }
 
     private func liveMetric(value: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .center, spacing: 1) {
             Text(value)
-                .font(.system(size: 28, weight: .black, design: .rounded))
+                .font(.system(size: 31, weight: .black, design: .default))
                 .foregroundStyle(fuelFitAccent)
                 .monospacedDigit()
-                .minimumScaleFactor(0.68)
+                .minimumScaleFactor(0.58)
                 .lineLimit(1)
             Text(label)
-                .font(.caption.weight(.black))
-                .foregroundStyle(.white.opacity(0.62))
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white.opacity(0.72))
+                .lineLimit(1)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .center)
     }
 
     private static func duration(_ seconds: Int) -> String {
@@ -107,5 +120,21 @@ private struct FuelFitRunLiveActivityView: View {
         return hours > 0
             ? "\(hours):\(String(format: "%02d", minutes)):\(String(format: "%02d", secs))"
             : "\(minutes):\(String(format: "%02d", secs))"
+    }
+}
+
+private struct FuelFitLiveLogo: View {
+    let size: CGFloat
+
+    var body: some View {
+        Image("BrandLogo")
+            .resizable()
+            .scaledToFit()
+            // The source logo has generous transparent padding. Scaling inside
+            // a clipped square keeps the actual mark readable in widget sizes.
+            .scaleEffect(2.25)
+            .frame(width: size, height: size)
+            .clipped()
+            .accessibilityLabel("FuelFit")
     }
 }

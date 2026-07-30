@@ -1,5 +1,6 @@
 import CoreLocation
 import MapKit
+import MediaPlayer
 import SwiftUI
 
 struct LogExerciseView: View {
@@ -280,6 +281,7 @@ struct RunWorkoutView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var tracker = RunLocationTracker()
+    @StateObject private var music = WorkoutMusicController()
     @State private var liveActivityService = RunLiveActivityService()
     @State var mode: RunTrackingMode
     @State private var startDate: Date?
@@ -315,6 +317,7 @@ struct RunWorkoutView: View {
 
                     runMap
                     statsGrid
+                    WorkoutMusicBar(music: music)
                     runControls
                 }
                 .padding(16)
@@ -343,7 +346,9 @@ struct RunWorkoutView: View {
                 calories: calories,
                 duration: elapsed,
                 distanceMeters: tracker.distanceMeters,
-                pace: paceString
+                pace: paceString,
+                points: tracker.points,
+                music: music
             ) {
                 Task {
                     let session = RunSessionRecord(
@@ -479,6 +484,7 @@ struct RunWorkoutView: View {
         elapsed = 0
         tracker.start(mode: mode)
         startTimer()
+        music.play()
         FuelFitHaptics.heavy()
         Task {
             await liveActivityService.start(
@@ -550,9 +556,8 @@ private struct RunCountdownView: View {
                 .ignoresSafeArea()
 
             Text("\(value)")
-                .font(.system(size: 220, weight: .black, design: .rounded))
+                .font(.system(size: 220, weight: .black, design: .default))
                 .foregroundStyle(.black)
-                .monospacedDigit()
                 .contentTransition(reduceMotion ? .identity : .numericText())
                 .minimumScaleFactor(0.65)
                 .padding(24)
@@ -585,27 +590,201 @@ private struct WorkoutSummarySheet: View {
     let duration: TimeInterval
     let distanceMeters: Double
     let pace: String
+    let points: [RunPointRecord]
+    @ObservedObject var music: WorkoutMusicController
     let onSave: () -> Void
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 18) {
-                Text("Your workout burned")
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
-                Text("\(calories) Cals")
-                    .font(.system(size: 52, weight: .black, design: .rounded))
-                RunStat(title: "Distance", value: "\(String(format: "%.2f", distanceMeters / 1000)) km", symbol: "point.topleft.down.curvedto.point.bottomright.up")
-                RunStat(title: "Pace", value: pace, symbol: "speedometer")
-                Button("Save Workout", action: onSave)
-                    .buttonStyle(.borderedProminent)
-                    .tint(.primary)
-                    .clipShape(Capsule())
-                    .frame(minHeight: 54)
+            ScrollView {
+                VStack(spacing: 18) {
+                    summaryMap
+                    HStack(spacing: 8) {
+                        RunSummaryMetric(value: String(format: "%.2f", distanceMeters / 1000), label: "Kilometers")
+                        RunSummaryMetric(value: pace.replacingOccurrences(of: " /km", with: ""), label: "Avg. Pace")
+                        RunSummaryMetric(value: formattedDuration, label: "Time")
+                    }
+                    HStack(spacing: 8) {
+                        RunSummaryMetric(value: "\(calories)", label: "Calories")
+                        RunSummaryMetric(value: "--", label: "BPM")
+                    }
+                    WorkoutMusicBar(music: music)
+                    Button("Save Workout", action: onSave)
+                        .buttonStyle(.borderedProminent)
+                        .tint(FuelFitTheme.accent)
+                        .foregroundStyle(.black)
+                        .clipShape(Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                }
+                .padding(16)
             }
-            .padding(20)
+            .scrollIndicators(.hidden)
+            .background(FuelFitTheme.flutterCanvas)
             .navigationTitle(title)
         }
+    }
+
+    private var summaryMap: some View {
+        let coordinates = points.map {
+            CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)
+        }
+        return Map {
+            if coordinates.count > 1 {
+                MapPolyline(coordinates: coordinates)
+                    .stroke(FuelFitTheme.accent, lineWidth: 6)
+            }
+        }
+        .mapStyle(.standard(elevation: .flat, emphasis: .muted))
+        .frame(height: 280)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .allowsHitTesting(false)
+        .overlay {
+            if coordinates.count < 2 {
+                ContentUnavailableView(
+                    "Route unavailable",
+                    systemImage: "map",
+                    description: Text("A route appears here after GPS points are recorded.")
+                )
+                .background(.regularMaterial)
+            }
+        }
+    }
+
+    private var formattedDuration: String {
+        let total = Int(duration)
+        let hours = total / 3600
+        let minutes = (total / 60) % 60
+        let seconds = total % 60
+        return hours > 0
+            ? String(format: "%d:%02d:%02d", hours, minutes, seconds)
+            : String(format: "%02d:%02d", minutes, seconds)
+    }
+}
+
+private struct RunSummaryMetric: View {
+    let value: String
+    let label: String
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(value)
+                .font(.system(size: 24, weight: .bold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
+            Text(label)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, minHeight: 72)
+    }
+}
+
+private struct WorkoutMusicBar: View {
+    @ObservedObject var music: WorkoutMusicController
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "music.note")
+                .font(.title3.weight(.semibold))
+                .frame(width: 42, height: 42)
+                .background(FuelFitTheme.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(music.trackTitle)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                Text(music.statusText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+
+            Spacer()
+
+            Button {
+                music.togglePlayback()
+            } label: {
+                Image(systemName: music.isPlaying ? "pause.fill" : "play.fill")
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(music.isPlaying ? "Pause Apple Music" : "Play Apple Music")
+
+            Button {
+                music.skipToNext()
+            } label: {
+                Image(systemName: "forward.fill")
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Next Apple Music track")
+        }
+        .padding(12)
+        .background(FuelFitTheme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
+        }
+    }
+}
+
+@MainActor
+final class WorkoutMusicController: ObservableObject {
+    @Published private(set) var isPlaying = false
+    @Published private(set) var trackTitle = "Apple Music"
+    @Published private(set) var statusText = "Tap play or choose a song in Music"
+
+    private let player = MPMusicPlayerController.systemMusicPlayer
+
+    func play() {
+        switch MPMediaLibrary.authorizationStatus() {
+        case .authorized:
+            startPlayback()
+        case .notDetermined:
+            MPMediaLibrary.requestAuthorization { [weak self] status in
+                guard status == .authorized else {
+                    Task { @MainActor in
+                        self?.statusText = "Apple Music access was not allowed"
+                    }
+                    return
+                }
+                Task { @MainActor in
+                    self?.startPlayback()
+                }
+            }
+        case .denied, .restricted:
+            statusText = "Allow Apple Music access in Settings"
+        @unknown default:
+            statusText = "Apple Music is unavailable"
+        }
+    }
+
+    func togglePlayback() {
+        if player.playbackState == .playing {
+            player.pause()
+        } else {
+            play()
+        }
+        refreshState()
+    }
+
+    func skipToNext() {
+        player.skipToNextItem()
+        refreshState()
+    }
+
+    private func startPlayback() {
+        player.play()
+        refreshState()
+    }
+
+    private func refreshState() {
+        isPlaying = player.playbackState == .playing
+        trackTitle = player.nowPlayingItem?.title ?? "Apple Music"
+        statusText = isPlaying
+            ? (player.nowPlayingItem?.artist ?? "Now playing")
+            : "Paused"
     }
 }
 

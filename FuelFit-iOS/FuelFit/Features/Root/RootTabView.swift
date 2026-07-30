@@ -73,6 +73,9 @@ struct RootTabView: View {
                 quickAddDestinationView(destination)
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: ProfileStore.didChangeNotification)) { _ in
+            profile.reload()
+        }
     }
 
     private func openPendingQuickAddDestination() {

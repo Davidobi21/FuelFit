@@ -4,6 +4,7 @@ import Observation
 @Observable
 final class ProfileStore {
     private static let profileKey = "profileDetails"
+    static let didChangeNotification = Notification.Name("FuelFitProfileDidChange")
     private let supabaseBackendSyncService = SupabaseBackendSyncService()
 
     var firstName = ""
@@ -50,6 +51,7 @@ final class ProfileStore {
         )
         guard let data = try? JSONEncoder().encode(record) else { return }
         UserDefaults.standard.set(data, forKey: Self.profileKey)
+        NotificationCenter.default.post(name: Self.didChangeNotification, object: nil)
         let firstName = firstName.isEmpty ? nil : firstName
         let lastName = lastName.isEmpty ? nil : lastName
         let username = username.isEmpty ? nil : username
@@ -117,6 +119,26 @@ final class ProfileStore {
         nutritionGoals = NutritionGoals()
         weightEntries = []
         nutritionEntries = []
+        NotificationCenter.default.post(name: Self.didChangeNotification, object: nil)
+    }
+
+    func reload() {
+        guard UserDefaults.standard.data(forKey: Self.profileKey) != nil else {
+            firstName = ""
+            lastName = ""
+            username = ""
+            avatarData = nil
+            gender = "Not set"
+            goal = "Not set"
+            height = "Not set"
+            weight = "Not set"
+            activityLevel = "Not set"
+            nutritionGoals = NutritionGoals()
+            weightEntries = []
+            nutritionEntries = []
+            return
+        }
+        load()
     }
 
     private func load() {

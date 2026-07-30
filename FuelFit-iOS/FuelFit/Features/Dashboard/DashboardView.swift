@@ -251,6 +251,7 @@ struct DashboardView: View {
                             .scaledToFit()
                             .frame(maxWidth: 170)
                             .frame(maxWidth: .infinity, alignment: .center)
+                            .offset(x: -22)
                             .accessibilityHidden(true)
                         ContentUnavailableView("No meals yet", systemImage: "fork.knife", description: Text("Use the add button to log food, activity, or water."))
                     }
@@ -342,16 +343,17 @@ private struct CalendarDayButton: View {
 }
 
 private struct CalorieRing: View {
+    @Environment(\.colorScheme) private var colorScheme
     let consumed: Int
     let burned: Int
     let goal: Int
 
     var body: some View {
         ZStack {
-            Circle().stroke(Color(red: 0.94, green: 0.94, blue: 0.98), lineWidth: 11)
+            Circle().stroke(FuelFitTheme.progressTrack(colorScheme), lineWidth: 11)
             Circle()
                 .trim(from: 0, to: min(1, Double(consumed) / Double(max(goal, 1))))
-                .stroke(Color.primary, style: StrokeStyle(lineWidth: 11, lineCap: .round))
+                .stroke(FuelFitTheme.progressFill(colorScheme, light: .primary), style: StrokeStyle(lineWidth: 11, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Circle()
                 .trim(from: 0, to: min(1, Double(burned) / Double(max(goal, 1))))
@@ -395,6 +397,7 @@ private struct MetricCard: View {
 }
 
 private struct MacroCard: View {
+    @Environment(\.colorScheme) private var colorScheme
     let title: String
     let amount: Int
     let goal: Int
@@ -410,10 +413,10 @@ private struct MacroCard: View {
                 .foregroundStyle(.secondary)
             Spacer(minLength: 0)
             ZStack {
-                Circle().stroke(Color(red: 0.94, green: 0.94, blue: 0.98), lineWidth: 7)
+                Circle().stroke(FuelFitTheme.progressTrack(colorScheme), lineWidth: 7)
                 Circle()
                     .trim(from: 0, to: min(1, Double(amount) / Double(max(goal, 1))))
-                    .stroke(tint, style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                    .stroke(FuelFitTheme.progressFill(colorScheme, light: tint), style: StrokeStyle(lineWidth: 7, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Image(systemName: macroSymbol)
                     .font(.headline.weight(.medium))
@@ -528,6 +531,7 @@ private struct NutritionPageTwo: View {
 }
 
 private struct NutrientMiniCard: View {
+    @Environment(\.colorScheme) private var colorScheme
     let title: String
     let value: String
     let subtitle: String
@@ -546,7 +550,7 @@ private struct NutrientMiniCard: View {
                 .foregroundStyle(.secondary)
             Spacer(minLength: 0)
             ZStack {
-                Circle().stroke(Color(red: 0.94, green: 0.94, blue: 0.98), lineWidth: 8)
+                Circle().stroke(FuelFitTheme.progressTrack(colorScheme), lineWidth: 8)
                 Image(systemName: symbol)
                     .font(.headline.weight(.medium))
                     .foregroundStyle(tint)

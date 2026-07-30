@@ -36,6 +36,16 @@ enum FuelFitTheme {
     static func selectedSurface(_ colorScheme: ColorScheme) -> Color {
         accent.opacity(colorScheme == .dark ? 0.28 : 0.13)
     }
+
+    static func progressTrack(_ colorScheme: ColorScheme) -> Color {
+        colorScheme == .dark
+            ? accent
+            : Color(red: 0.94, green: 0.94, blue: 0.98)
+    }
+
+    static func progressFill(_ colorScheme: ColorScheme, light: Color) -> Color {
+        colorScheme == .dark ? .black : light
+    }
 }
 
 struct FuelFitGlassCard<Content: View>: View {
@@ -77,6 +87,7 @@ struct FuelFitFlutterScreen<Content: View>: View {
             .padding(.horizontal, FuelFitTheme.screenInset)
             .padding(.bottom, bottomPadding)
         }
+        .scrollIndicators(.hidden)
         .background(
             LinearGradient(
                 colors: [
