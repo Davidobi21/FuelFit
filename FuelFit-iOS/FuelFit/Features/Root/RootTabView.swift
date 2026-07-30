@@ -7,76 +7,20 @@ struct RootTabView: View {
     @State private var profile = ProfileStore()
     @State private var pendingQuickAddDestination: QuickAddDestination?
     @State private var activeQuickAddDestination: QuickAddDestination?
-    @Namespace private var tabGlassNamespace
+
+    private let tabWidth: CGFloat = 70
+    private let tabHeight: CGFloat = 52
 
     var body: some View {
-        @Bindable var appModel = appModel
-
         ZStack(alignment: .bottom) {
-            Group {
-                switch appModel.selectedTab {
-                case .home:
-                    DashboardView()
-                case .diary:
-                    NavigationStack { DiaryView() }
-                case .progress:
-                    ProgressFeatureView()
-                case .profile:
-                    AccountView()
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            selectedContent
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            HStack(alignment: .bottom, spacing: 10) {
-                GlassEffectContainer(spacing: 8) {
-                    HStack(spacing: 0) {
-                        RootNavButton(
-                            tab: .home,
-                            title: "Home",
-                            symbol: "square.grid.2x2.fill",
-                            glassNamespace: tabGlassNamespace,
-                            reduceMotion: reduceMotion
-                        )
-                        RootNavButton(
-                            tab: .diary,
-                            title: "Diary",
-                            symbol: "calendar",
-                            glassNamespace: tabGlassNamespace,
-                            reduceMotion: reduceMotion
-                        )
-                        RootNavButton(
-                            tab: .progress,
-                            title: "Progress",
-                            symbol: "chart.bar.xaxis",
-                            glassNamespace: tabGlassNamespace,
-                            reduceMotion: reduceMotion
-                        )
-                        ProfileRootNavButton(
-                            profile: profile,
-                            glassNamespace: tabGlassNamespace,
-                            reduceMotion: reduceMotion
-                        )
-                    }
-                    .padding(5)
-                    .background(Color.primary.opacity(0.055), in: Capsule())
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .overlay(Capsule().stroke(Color.primary.opacity(0.12), lineWidth: 1.2))
-                    .shadow(color: Color.black.opacity(0.16), radius: 26, x: 0, y: 14)
+            GlassEffectContainer(spacing: 8) {
+                HStack(alignment: .bottom, spacing: 10) {
+                    customTabBar
+                    quickAddButton
                 }
-
-                Button {
-                    appModel.isQuickAddPresented = true
-                    FuelFitHaptics.selection()
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 24, weight: .regular))
-                        .foregroundStyle(.white)
-                        .frame(width: 56, height: 56)
-                        .background(FuelFitTheme.accent, in: Circle())
-                        .shadow(color: FuelFitTheme.accent.opacity(0.28), radius: 18, x: 0, y: 10)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Add")
             }
             .padding(.horizontal, 14)
             .padding(.bottom, 6)
@@ -91,7 +35,6 @@ struct RootTabView: View {
             .presentationDetents([.height(300)])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(30)
-            .presentationBackground(.regularMaterial)
         }
         .fullScreenCover(item: $activeQuickAddDestination) { destination in
             NavigationStack {
@@ -101,6 +44,166 @@ struct RootTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: ProfileStore.didChangeNotification)) { _ in
             profile.reload()
         }
+    }
+
+    @ViewBuilder
+    private var selectedContent: some View {
+        switch appModel.selectedTab {
+        case .home:
+            DashboardView()
+        case .diary:
+            NavigationStack {
+                DiaryView()
+            }
+        case .progress:
+            ProgressFeatureView()
+        case .profile:
+            AccountView()
+        }
+    }
+
+    private var customTabBar: some View {
+        ZStack(alignment: .leading) {
+            selectionLens
+
+            HStack(spacing: 0) {
+                tabButton(.home, title: "Home", symbol: "square.grid.2x2.fill")
+                tabButton(.diary, title: "Diary", symbol: "calendar")
+                tabButton(.progress, title: "Progress", symbol: "chart.bar.xaxis")
+                profileTabButton
+            }
+            .zIndex(1)
+        }
+        .padding(5)
+        .background(Color.primary.opacity(0.055), in: Capsule())
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay {
+            Capsule()
+                .stroke(Color.primary.opacity(0.12), lineWidth: 1.2)
+        }
+        .shadow(color: Color.black.opacity(0.16), radius: 26, x: 0, y: 14)
+    }
+
+    private var selectionLens: some View {
+        Color.clear
+            .frame(width: tabWidth, height: tabHeight)
+            .glassEffect(
+                .regular
+                    .tint(FuelFitTheme.accent.opacity(0.16))
+                    .interactive(),
+                in: Capsule()
+            )
+            .offset(x: CGFloat(selectedTabIndex) * tabWidth)
+            .animation(
+                reduceMotion ? nil : .spring(duration: 0.42, bounce: 0.18),
+                value: appModel.selectedTab
+            )
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private var selectedTabIndex: Int {
+        switch appModel.selectedTab {
+        case .home: return 0
+        case .diary: return 1
+        case .progress: return 2
+        case .profile: return 3
+        }
+    }
+
+    private func tabButton(_ tab: AppTab, title: String, symbol: String) -> some View {
+        let isSelected = appModel.selectedTab == tab
+
+        return Button {
+            select(tab)
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: symbol)
+                    .font(.system(size: 20, weight: .regular))
+                Text(title)
+                    .font(.system(size: 12, weight: .medium))
+            }
+            .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.primary)
+            .frame(width: tabWidth, height: tabHeight)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var profileTabButton: some View {
+        let isSelected = appModel.selectedTab == .profile
+
+        return Button {
+            select(.profile)
+        } label: {
+            VStack(spacing: 3) {
+                profileTabIcon(isSelected: isSelected)
+                    .frame(width: 24, height: 24)
+                Text("Profile")
+                    .font(.system(size: 12, weight: .medium))
+            }
+            .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.primary)
+            .frame(width: tabWidth, height: tabHeight)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Profile")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private func profileTabIcon(isSelected: Bool) -> some View {
+        if let data = profile.avatarData, let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .clipShape(Circle())
+        } else {
+            Text(profileInitials)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(FuelFitTheme.canvas)
+                .frame(width: 24, height: 24)
+                .background(isSelected ? FuelFitTheme.accent : Color.primary, in: Circle())
+        }
+    }
+
+    private var profileInitials: String {
+        let parts = profile.displayName.split(separator: " ")
+        let letters = parts.prefix(2).compactMap(\.first).map(String.init).joined()
+        return letters.isEmpty ? "P" : letters.uppercased()
+    }
+
+    private var quickAddButton: some View {
+        Button {
+            appModel.isQuickAddPresented = true
+            FuelFitHaptics.selection()
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 24, weight: .regular))
+                .foregroundStyle(.white)
+                .frame(width: 56, height: 56)
+                .glassEffect(
+                    .regular
+                        .tint(FuelFitTheme.accent)
+                        .interactive(),
+                    in: Circle()
+                )
+                .shadow(
+                    color: FuelFitTheme.accent.opacity(0.28),
+                    radius: 18,
+                    x: 0,
+                    y: 10
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Add food or activity")
+    }
+
+    private func select(_ tab: AppTab) {
+        guard appModel.selectedTab != tab else { return }
+        appModel.selectedTab = tab
     }
 
     private func openPendingQuickAddDestination() {
@@ -121,111 +224,5 @@ struct RootTabView: View {
         case .mealScan:
             FoodScanView(mealType: .dinner, day: appModel.selectedDay, initialMode: .food)
         }
-    }
-}
-
-private struct ProfileRootNavButton: View {
-    @Environment(AppModel.self) private var appModel
-    let profile: ProfileStore
-    let glassNamespace: Namespace.ID
-    let reduceMotion: Bool
-
-    private var isSelected: Bool { appModel.selectedTab == .profile }
-
-    var body: some View {
-        Button {
-            select(.profile)
-        } label: {
-            VStack(spacing: 3) {
-                avatar
-                    .frame(width: 24, height: 24)
-                Text("Profile")
-                    .font(.system(size: 12, weight: .medium))
-            }
-            .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.primary)
-            .frame(width: 70, height: 52)
-            .background {
-                if isSelected {
-                    RootTabSelectionGlass(namespace: glassNamespace)
-                }
-            }
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private func select(_ tab: AppTab) {
-        withAnimation(reduceMotion ? nil : .spring(duration: 0.38, bounce: 0.16)) {
-            appModel.selectedTab = tab
-        }
-    }
-
-    @ViewBuilder private var avatar: some View {
-        if let data = profile.avatarData, let image = UIImage(data: data) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .clipShape(Circle())
-        } else {
-            Text(profileInitials)
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(FuelFitTheme.canvas)
-                .frame(width: 24, height: 24)
-                .background(isSelected ? FuelFitTheme.accent : Color.primary, in: Circle())
-        }
-    }
-
-    private var profileInitials: String {
-        let parts = profile.displayName.split(separator: " ")
-        let letters = parts.prefix(2).compactMap(\.first).map(String.init).joined()
-        return letters.isEmpty ? "P" : letters.uppercased()
-    }
-}
-
-private struct RootNavButton: View {
-    @Environment(AppModel.self) private var appModel
-    let tab: AppTab
-    let title: String
-    let symbol: String
-    let glassNamespace: Namespace.ID
-    let reduceMotion: Bool
-
-    private var isSelected: Bool { appModel.selectedTab == tab }
-
-    var body: some View {
-        Button {
-            withAnimation(reduceMotion ? nil : .spring(duration: 0.38, bounce: 0.16)) {
-                appModel.selectedTab = tab
-            }
-        } label: {
-            VStack(spacing: 3) {
-                Image(systemName: symbol)
-                .font(.system(size: 20, weight: .regular))
-                Text(title)
-                    .font(.system(size: 12, weight: .medium))
-            }
-            .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.primary)
-            .frame(width: 70, height: 52)
-            .background {
-                if isSelected {
-                    RootTabSelectionGlass(namespace: glassNamespace)
-                }
-            }
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-private struct RootTabSelectionGlass: View {
-    let namespace: Namespace.ID
-
-    var body: some View {
-        Capsule()
-            .fill(FuelFitTheme.accent.opacity(0.08))
-            .glassEffect(.regular.interactive(), in: Capsule())
-            .glassEffectID("selected-root-tab", in: namespace)
     }
 }
