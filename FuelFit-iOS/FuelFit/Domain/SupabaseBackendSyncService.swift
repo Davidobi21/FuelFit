@@ -16,7 +16,7 @@ enum SupabaseBackendSyncError: Error {
     case badResponse(Int, String)
 }
 
-final class SupabaseBackendSyncService {
+actor SupabaseBackendSyncService {
     private let client: SupabaseClient?
     private let configuration: AppConfiguration?
     private let encoder = JSONEncoder()

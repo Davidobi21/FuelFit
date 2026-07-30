@@ -114,6 +114,7 @@ struct SignInView: View {
                         .frame(maxWidth: .infinity)
                         .font(.subheadline.weight(.semibold))
                     }
+                }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 32)
             }

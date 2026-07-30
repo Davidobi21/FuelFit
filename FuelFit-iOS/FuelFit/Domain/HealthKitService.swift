@@ -29,7 +29,7 @@ struct HealthWorkoutSummary: Identifiable, Equatable, Sendable {
     var calories: Int?
 }
 
-final class HealthKitService {
+actor HealthKitService {
     private let store = HKHealthStore()
     private let configuredKey = "healthKitDashboardConfigured"
 

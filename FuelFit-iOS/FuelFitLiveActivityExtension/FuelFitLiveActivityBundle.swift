@@ -42,7 +42,6 @@ struct FuelFitRunLiveActivity: Widget {
             }
             .keylineTint(fuelFitAccent)
         }
-        .widgetURL(URL(string: "com.noble.fuelfit://run-workout"))
     }
 }
 
@@ -64,7 +63,7 @@ private struct FuelFitRunLiveActivityView: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 4) {
-                Text("\(context.state.distanceKilometers, specifier: "%.2f") km")
+                Text(String(format: "%.2f km", context.state.distanceKilometers))
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(.black)
                 Text("\(Self.duration(context.state.elapsedSeconds)) · \(context.state.paceText)")

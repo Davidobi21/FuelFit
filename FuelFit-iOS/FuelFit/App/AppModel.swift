@@ -400,7 +400,11 @@ final class AppModel {
     }
 
     func selectToday() {
-        selectedDay = Date.now.startOfDay
+        selectDay(.now)
+    }
+
+    func selectDay(_ day: Date) {
+        selectedDay = day.startOfDay
         recalculateToday()
     }
 

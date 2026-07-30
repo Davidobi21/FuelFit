@@ -53,8 +53,9 @@ final class ProfileStore {
         let firstName = firstName.isEmpty ? nil : firstName
         let lastName = lastName.isEmpty ? nil : lastName
         let username = username.isEmpty ? nil : username
+        let service = supabaseBackendSyncService
         Task {
-            try? await supabaseBackendSyncService.upsertUserProfile(
+            try? await service.upsertUserProfile(
                 firstName: firstName,
                 lastName: lastName,
                 username: username,

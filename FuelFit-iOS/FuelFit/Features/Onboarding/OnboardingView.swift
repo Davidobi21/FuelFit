@@ -6,7 +6,7 @@ import Observation
 /// added once the profile repository is migrated.
 struct OnboardingView: View {
     @Environment(AppModel.self) private var appModel
-    @State private var draft = OnboardingDraft()
+    @State private var draft = OnboardingViewModel()
     @State private var page = 0
 
     private var steps: [OnboardingStep] {
@@ -150,7 +150,7 @@ struct OnboardingView: View {
 private enum OnboardingStep: Hashable { case welcome, gender, birthday, body, workouts, activity, goal, targetWeight, pace, plan, save }
 
 @Observable
-private final class OnboardingDraft {
+private final class OnboardingViewModel {
     var acceptsDataCollection = false
     var gender: Gender?
     var birthday = Calendar.current.date(byAdding: .year, value: -28, to: .now) ?? .now
@@ -277,7 +277,7 @@ private struct ChoiceRow<Option: ChoiceOption>: View {
 }
 
 private struct PlanOverview: View {
-    let draft: OnboardingDraft
+    let draft: OnboardingViewModel
 
     var body: some View {
         VStack(spacing: 12) {

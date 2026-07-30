@@ -286,7 +286,7 @@ private struct FoodResultCard: View {
             }
             Spacer()
             Image(systemName: isSaved ? "bookmark.fill" : "chevron.right")
-                .foregroundStyle(isSaved ? FuelFitTheme.accent : .tertiary)
+                .foregroundStyle(isSaved ? AnyShapeStyle(FuelFitTheme.accent) : AnyShapeStyle(.tertiary))
         }
         .padding(14)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -817,7 +817,7 @@ struct NutritionFactRow: View {
             if let text {
                 Text(text).foregroundStyle(.secondary)
             } else {
-                Text("\(value ?? 0, specifier: "%.1f")\(unit ?? "")")
+                Text(String(format: "%.1f", value ?? 0) + (unit ?? ""))
                     .font(.headline.monospacedDigit())
             }
         }

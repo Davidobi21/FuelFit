@@ -14,10 +14,9 @@ struct DashboardView: View {
         NavigationStack {
             FuelFitFlutterScreen {
                 header
+                weekCalendarStrip
                 calorieCard
-                dashboardMetrics
                 nutritionPager
-                waterCard
                 mealsSection
             }
             .navigationTitle("Today")
@@ -52,21 +51,73 @@ struct DashboardView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(Date.now, format: .dateTime.weekday(.wide).month().day())
+                Text("FuelFit")
+                    .font(.title2.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
+                Text(appModel.selectedDay, format: .dateTime.weekday(.wide).month().day())
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
-                Text("Make today count")
-                    .font(.largeTitle.bold())
-                    .accessibilityAddTraits(.isHeader)
                 Text("\(localeStore.selectedRegion.title) · \(localeStore.selectedRegion.foodSourceHint)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Spacer()
+            streakPill
             avatar
         }
         .padding(.top, 8)
+    }
+
+    private var streakPill: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "flame.fill")
+                .foregroundStyle(.orange)
+            Text("\(appModel.dailySummary.streakDays)")
+                .font(.subheadline.weight(.bold))
+                .monospacedDigit()
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.regularMaterial, in: Capsule())
+        .overlay(Capsule().stroke(.primary.opacity(0.08)))
+        .accessibilityLabel("\(appModel.dailySummary.streakDays) day streak")
+    }
+
+    private var weekCalendarStrip: some View {
+        let days = (-30...30).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: Date.now.startOfDay) }
+
+        return ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(days, id: \.startOfDay) { day in
+                        CalendarDayButton(
+                            day: day,
+                            isSelected: day.isSameDay(as: appModel.selectedDay),
+                            isToday: day.isSameDay(as: .now),
+                            isLogged: isLogged(day),
+                            isFuture: day.startOfDay > Date.now.startOfDay
+                        ) {
+                            appModel.selectDay(day)
+                        }
+                        .id(day.startOfDay)
+                    }
+                }
+                .padding(.horizontal, FuelFitTheme.screenInset)
+            }
+            .frame(height: 100)
+            .padding(.horizontal, -FuelFitTheme.screenInset)
+            .onAppear {
+                proxy.scrollTo(Date.now.startOfDay, anchor: .center)
+            }
+        }
+    }
+
+    private func isLogged(_ day: Date) -> Bool {
+        appModel.snapshot.trackedDays.contains { $0.day.isSameDay(as: day) && $0.caloriesTracked > 0 }
+        || appModel.snapshot.intakes.contains { $0.dateTime.isSameDay(as: day) }
+        || appModel.snapshot.activities.contains { $0.date.isSameDay(as: day) }
+        || appModel.snapshot.waterIntakes.contains { $0.loggedDate.isSameDay(as: day) }
     }
 
     @ViewBuilder private var avatar: some View {
@@ -124,6 +175,12 @@ struct DashboardView: View {
     private var nutritionPager: some View {
         TabView {
             NutritionPageOne(summary: appModel.dailySummary)
+            WaterDashboardPage(
+                summary: appModel.dailySummary,
+                recentWater: Array(appModel.snapshot.waterIntakes.filter { $0.loggedDate.isSameDay(as: appModel.selectedDay) }.prefix(3)),
+                onLog: { appModel.logWater(millilitres: $0) },
+                onDelete: appModel.deleteWater
+            )
             NutritionPageTwo(summary: appModel.dailySummary)
             HealthPage(
                 summary: appModel.dailySummary,
@@ -134,7 +191,7 @@ struct DashboardView: View {
                 onRefresh: { Task { await appModel.refreshHealthKit() } }
             )
         }
-        .frame(height: 312)
+        .frame(height: 334)
         .tabViewStyle(.page(indexDisplayMode: .automatic))
         .task { await appModel.refreshHealthKit() }
     }
@@ -249,6 +306,61 @@ struct DashboardView: View {
     }
 }
 
+private struct CalendarDayButton: View {
+    let day: Date
+    let isSelected: Bool
+    let isToday: Bool
+    let isLogged: Bool
+    let isFuture: Bool
+    let action: () -> Void
+
+    private var weekday: String {
+        day.formatted(.dateTime.weekday(.abbreviated))
+    }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                Text(weekday)
+                    .font(.caption.weight(isToday ? .bold : .medium))
+                    .foregroundStyle(isToday || isSelected ? .primary : .secondary)
+                    .lineLimit(1)
+                ZStack {
+                    if !isFuture && !isLogged && !isToday {
+                        Circle()
+                            .stroke(.secondary.opacity(0.38), style: StrokeStyle(lineWidth: 2, dash: [3, 4]))
+                    } else {
+                        Circle()
+                            .stroke(ringColor, lineWidth: isToday || isSelected ? 2.5 : 2)
+                    }
+                    Text("\(Calendar.current.component(.day, from: day))")
+                        .font(.title3.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(numberColor)
+                }
+                .frame(width: 52, height: 52)
+                .padding(6)
+                .background(isSelected ? Color.primary.opacity(0.08) : Color.clear, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            }
+            .frame(width: 70)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).month().day()))
+        .accessibilityValue(isLogged ? "Logged" : isFuture ? "Future" : "Not logged")
+    }
+
+    private var ringColor: Color {
+        if isToday || isLogged { return FuelFitTheme.accent }
+        return .secondary.opacity(isFuture ? 0.22 : 0.38)
+    }
+
+    private var numberColor: Color {
+        if isFuture || (!isLogged && !isToday) { return .secondary.opacity(0.45) }
+        return .primary
+    }
+}
+
 private struct CalorieRing: View {
     let consumed: Int
     let burned: Int
@@ -354,6 +466,104 @@ private struct NutritionPageOne: View {
             }
         }
         .padding(.horizontal, 2)
+    }
+}
+
+private struct WaterDashboardPage: View {
+    let summary: DailySummary
+    let recentWater: [WaterIntakeRecord]
+    let onLog: (Double) -> Void
+    let onDelete: (UUID) -> Void
+
+    private var progress: Double {
+        Double(summary.waterMilliliters) / Double(max(summary.waterGoal, 1))
+    }
+
+    private var currentCups: Double {
+        Double(summary.waterMilliliters) / 236.588
+    }
+
+    private var goalCups: Double {
+        Double(summary.waterGoal) / 236.588
+    }
+
+    var body: some View {
+        FuelFitGlassCard {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label("Water Intake", systemImage: "drop.fill")
+                            .font(.headline)
+                        Text("Track your daily hydration")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Text("\(summary.waterMilliliters) / \(summary.waterGoal) ml")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+
+                HStack(spacing: 18) {
+                    ZStack {
+                        Circle().stroke(.primary.opacity(0.10), lineWidth: 12)
+                        Circle()
+                            .trim(from: 0, to: min(1, progress))
+                            .stroke(progress >= 1 ? FuelFitTheme.accent : .blue, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        VStack(spacing: 0) {
+                            Text(currentCups, format: .number.precision(.fractionLength(1)))
+                                .font(.title.bold())
+                                .monospacedDigit()
+                            Text("cups")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(width: 120, height: 120)
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(progress >= 1 ? "Goal reached" : "Goal: \(goalCups.formatted(.number.precision(.fractionLength(1)))) cups")
+                            .font(.subheadline.weight(.semibold))
+                        HStack(spacing: 8) {
+                            waterButton("1 cup", millilitres: 237)
+                            waterButton("2 cups", millilitres: 473)
+                        }
+                        HStack(spacing: 8) {
+                            waterButton("250 ml", millilitres: 250)
+                            waterButton("500 ml", millilitres: 500)
+                        }
+                    }
+                }
+
+                if !recentWater.isEmpty {
+                    HStack(spacing: 8) {
+                        ForEach(recentWater) { item in
+                            Button {
+                                onDelete(item.id)
+                            } label: {
+                                Label("\(Int(item.amountMl.rounded())) ml", systemImage: "trash")
+                                    .labelStyle(.titleAndIcon)
+                                    .font(.caption.weight(.semibold))
+                                    .lineLimit(1)
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(.primary)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 2)
+    }
+
+    private func waterButton(_ title: String, millilitres: Double) -> some View {
+        Button(title) { onLog(millilitres) }
+            .font(.caption.weight(.semibold))
+            .buttonStyle(.bordered)
+            .tint(.primary)
+            .frame(maxWidth: .infinity, minHeight: 36)
     }
 }
 
@@ -504,7 +714,7 @@ private struct HealthPage: View {
 
     private func workoutValue(_ workout: HealthWorkoutSummary) -> String {
         if let distance = workout.distanceMeters, distance > 0 {
-            return "\(distance / 1000, specifier: "%.2f") km"
+            return String(format: "%.2f km", distance / 1000)
         }
         return durationString(workout.duration)
     }

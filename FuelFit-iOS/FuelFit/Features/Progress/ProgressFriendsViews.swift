@@ -73,7 +73,7 @@ struct ProgressFeatureView: View {
                 Text("Current weight")
                     .font(.headline)
                 HStack(alignment: .firstTextBaseline) {
-                    Text("\((profile.currentWeightKilograms ?? appModel.snapshot.user.weightKG), specifier: "%.1f")")
+                    Text(String(format: "%.1f", profile.currentWeightKilograms ?? appModel.snapshot.user.weightKG))
                         .font(.system(size: 52, weight: .black, design: .rounded))
                         .monospacedDigit()
                     Text("kg")
@@ -102,7 +102,7 @@ struct ProgressFeatureView: View {
                         PointMark(x: .value("Date", entry.date), y: .value("Weight", entry.kilograms))
                     }
                     .frame(height: 190)
-                    Text("Latest: \(profile.currentWeightKilograms ?? 0, specifier: "%.1f") kg")
+                    Text("Latest: \(String(format: "%.1f", profile.currentWeightKilograms ?? 0)) kg")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
@@ -124,9 +124,9 @@ struct ProgressFeatureView: View {
                     Capsule().fill(FuelFitTheme.accent).frame(maxWidth: .infinity).scaleEffect(x: progress, y: 1, anchor: .leading).frame(height: 12)
                 }
                 HStack {
-                    Label("\(start, specifier: "%.1f") kg start", systemImage: "flag")
+                    Label(String(format: "%.1f kg start", start), systemImage: "flag")
                     Spacer()
-                    Label("\(current, specifier: "%.1f") kg now", systemImage: "scalemass")
+                    Label(String(format: "%.1f kg now", current), systemImage: "scalemass")
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
@@ -143,7 +143,7 @@ struct ProgressFeatureView: View {
                 Text("Weight changes")
                     .font(.headline)
                 HStack(spacing: 10) {
-                    FuelFitStatTile(title: "Total", value: "\(last - first, specifier: "%+.1f")", caption: "kg", symbol: "arrow.up.arrow.down")
+                    FuelFitStatTile(title: "Total", value: String(format: "%+.1f", last - first), caption: "kg", symbol: "arrow.up.arrow.down")
                     FuelFitStatTile(title: "Records", value: "\(entries.count)", caption: "entries", symbol: "list.bullet.rectangle")
                 }
             }
@@ -217,7 +217,7 @@ struct ProgressFeatureView: View {
                 Text("Your BMI")
                     .font(.headline)
                 HStack(alignment: .firstTextBaseline) {
-                    Text("\(bmi, specifier: "%.1f")")
+                    Text(String(format: "%.1f", bmi))
                         .font(.system(size: 48, weight: .black, design: .rounded))
                     Text(bmiStatus(bmi).title)
                         .font(.title3.bold())
@@ -291,7 +291,7 @@ struct ProgressFeatureView: View {
               entries.count > 1 else {
             return "Add more weight entries to show change."
         }
-        return "\(latest - first, specifier: "%+.1f") kg since first entry"
+        return String(format: "%+.1f kg since first entry", latest - first)
     }
 
     private var weightDeltaColor: Color {

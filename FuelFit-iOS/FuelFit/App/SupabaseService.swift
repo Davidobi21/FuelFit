@@ -1,7 +1,7 @@
 import Foundation
 import Supabase
 
-final class SupabaseService {
+final class SupabaseService: @unchecked Sendable {
     static let shared = SupabaseService()
 
     let client: SupabaseClient?

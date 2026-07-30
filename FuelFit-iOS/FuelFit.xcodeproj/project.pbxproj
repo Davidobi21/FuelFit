@@ -1,0 +1,958 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		02B21C647BBA4E1B71B606E3 /* CalculationParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C664961B386C600F0C0814F /* CalculationParityTests.swift */; };
+		1200300D1718F5A830549703 /* AppearanceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1B2BB579AF580DC4341F2F /* AppearanceStore.swift */; };
+		19ADBBB60B482436EE99276E /* FuelFitRunActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 394EEF1AD25BADC5ADF32C47 /* FuelFitRunActivityAttributes.swift */; };
+		1D5AE90ECE737E04033A12C3 /* ExerciseViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6C0D3AF9B119463AE78C6B0 /* ExerciseViews.swift */; };
+		2449B4FFC926BAB10E4539AA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EB7F99458546A4FC42DB41DA /* Assets.xcassets */; };
+		2892E45425DB3465E9EAFA16 /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9BC355FAC0A74B5E7D338B29 /* CoreLocation.framework */; };
+		2D4A3D03422A7B0C3345203B /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E249DF78D30DC81D34936816 /* SignInView.swift */; };
+		2E1DD1291D756111925B03F3 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = CDE7D3A4C54E06594E3BCC69 /* LaunchScreen.storyboard */; };
+		37D9A49C434275C7270E2540 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C8253761897404C008EC5F /* RootTabView.swift */; };
+		3868FAC4C60273C4123464C1 /* ProgressFriendsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E421CCC37A35377AD779471E /* ProgressFriendsViews.swift */; };
+		38A2354A7EA9810D85BE66D4 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B569803496CA4CB0ABC32D24 /* DashboardView.swift */; };
+		395C1D6EEB916EA6D2BF545A /* FuelFitLiveActivityExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1D71EA1CE24AC2E01CC80E9B /* FuelFitLiveActivityExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		3AE83A835DE676EC83FC8D76 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 4FCC3EBF56506F75F1EFA895 /* Sentry */; };
+		3CAAB94E093F1CC8FE62D1B8 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 106E4E3107980CFB98E668E9 /* AppModel.swift */; };
+		3DBD509D01E0C7F6CC943F75 /* DiaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95ED04D5BE743ACF15AF1577 /* DiaryView.swift */; };
+		4659E76C1A41EC1513CA058C /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B52DE3B9B0CA1EBE2AB2BB2 /* Haptics.swift */; };
+		66F5625969C2D81627AB5F1F /* AppConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCAFF94813CAA6E329DE7967 /* AppConfiguration.swift */; };
+		70EAC89F98F656C41D93F53A /* PDFExportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92DABAF2DEA025FD2A0FFA23 /* PDFExportView.swift */; };
+		72B1B8B3BDC9326C990622B3 /* SupabaseBackendSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FA597D3CA0A564FD17094A4 /* SupabaseBackendSyncService.swift */; };
+		74840EA705B4403FEAC81715 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C515A810D7CF8448CC1CA3EB /* AccountView.swift */; };
+		7B6C80A6BD114F196056FDE7 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C255DA99E7563F2C5D1F7952 /* ProfileStore.swift */; };
+		7EA8842C3C1200D41A96C280 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 8B202FB5D4CB51BC858F2BB0 /* ZIPFoundation */; };
+		7F7D86C6B0B5FC3096123047 /* FuelFitApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A523D2C0F1F6F3E22728C46A /* FuelFitApp.swift */; };
+		80963C5710AFE4B7BE5B1EB5 /* FuelFitRunActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 394EEF1AD25BADC5ADF32C47 /* FuelFitRunActivityAttributes.swift */; };
+		82716B3242D7B88B8FAE43EC /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 621C0E5E275D90221181D2EC /* WidgetKit.framework */; };
+		84041E1C8AE71D1AE9CDC7A4 /* FoodDataSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D498B840E641C03E04981F /* FoodDataSources.swift */; };
+		87A6369E5F9C25186552EB81 /* FuelFitTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CA34F5A60B2B6EC40804C0B /* FuelFitTheme.swift */; };
+		8C83279AA4F0A7E2758AC128 /* FuelFitLiveActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8704B3A6C1100F3985CA7898 /* FuelFitLiveActivityBundle.swift */; };
+		933DC5887B0004F6ED6D2858 /* HealthKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB6672FC0A6A94DA093231CC /* HealthKitService.swift */; };
+		A40A1F9F9DDC68EA2BB416DE /* AppBootstrapStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D19819BAD5BB14395A27280 /* AppBootstrapStore.swift */; };
+		A479A338AF8E06DE77ADB569 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8B2599060F03831EBF943D04 /* ActivityKit.framework */; };
+		A5AC53ED6F927AD808B771FC /* AuthGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27CFD4B27A3251E3ABD40321 /* AuthGateView.swift */; };
+		AB331A931C4C9AC719712B66 /* FlutterMatchedOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA263A949CD1C687CA069259 /* FlutterMatchedOnboardingView.swift */; };
+		AEF655B9C405D9EC44B14508 /* QuickAddView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B79E3A6DAAE4FBE99BA67578 /* QuickAddView.swift */; };
+		AF8151B0DBD1FEAEA0D1A744 /* FriendsSupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7D2959F318E3DCFC82FC449 /* FriendsSupabaseService.swift */; };
+		B09F69B64104A142B7D19CB2 /* ExportImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9484739A8836770B458DF35 /* ExportImportService.swift */; };
+		B43CD02F4FFE9F2AEB7E6461 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 7A52121A08E0B8CD2DD14B09 /* Supabase */; };
+		B52A4E6620298E0E8DA0A67C /* FoodScanningService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A72B64ECA50A7A90754E2208 /* FoodScanningService.swift */; };
+		BA0B0C502BAF6643E148A5B2 /* MapKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BE61571B0B8F2B4B6B944A36 /* MapKit.framework */; };
+		BBD9FDBF3810B3A98E274F61 /* ScannerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB31A147C3449B9CEB1544FF /* ScannerViews.swift */; };
+		BC2B89DF5813BF91C235626D /* RunLiveActivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B219ECF806324223A79D18D9 /* RunLiveActivityService.swift */; };
+		BDA957B23F5937DB0775CB19 /* AppLocaleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9864E5E02BFF06119112E1DA /* AppLocaleStore.swift */; };
+		BE988D028F2A6119F7270896 /* DailySummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52E8CC765962BFED46810FD /* DailySummary.swift */; };
+		C1580D1227D05F324A1A67E8 /* LocalDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4B54EA964CFD53AE1F3D7D4 /* LocalDataStore.swift */; };
+		C4A6AF2C32B316ADE6E66DE8 /* AppStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8402DD3D518208D00670A1 /* AppStates.swift */; };
+		C8C01541CEDDCFCE5B18C4C4 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = EA2C7D87CB5208085D655B0A /* Localizable.xcstrings */; };
+		D1422AAC7F40787CC0C9938E /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D896F4CACFD9D538C0E22599 /* HealthKit.framework */; };
+		D1AF9B33CA5FEBF6A777B34C /* SupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 853B809D2988919A7BFC0DF8 /* SupabaseService.swift */; };
+		DF3E1FBE8E6E56E7A72367B1 /* FoodViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EA8156F7AA37C23A2A18D29 /* FoodViews.swift */; };
+		EC1707B5CBD081D765F2A8EB /* DiagnosticsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4D1EF8372B102F5D4E42CD5 /* DiagnosticsService.swift */; };
+		EF26DD37CBC9EF861B5241FA /* FuelFitCoreModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE371D1C55DA517E2B9AC121 /* FuelFitCoreModels.swift */; };
+		F1A9F478EE2B7A8D8CEC91DD /* AuthenticationStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA68181F1C0DB00344AB84FD /* AuthenticationStore.swift */; };
+		F35F963A800492857F84A7B9 /* FuelFitCalculations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A8F62E29395289C56ECBC26 /* FuelFitCalculations.swift */; };
+		F9E04BDF2F01CB04960844FA /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88B71AF64D298F107A75A930 /* OnboardingView.swift */; };
+		FBD44A7CD36FF9419190ADD1 /* SettingsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95D73C04A0DBD678B8E93CB3 /* SettingsViews.swift */; };
+		FCA90E7813E233909AA012BB /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8B2599060F03831EBF943D04 /* ActivityKit.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0ACBC079AA4DBCB022B4A4C4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E80BF5C7ADAAEC6F2BB92D3D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6A4CEE75F56EDD4D423022D2;
+			remoteInfo = FuelFitLiveActivityExtension;
+		};
+		146EAF2C9A4D42E138BC6479 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E80BF5C7ADAAEC6F2BB92D3D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 183F216763B7D052AD2F80A4;
+			remoteInfo = FuelFit;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E925128E5AE0C976B9E50D1E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				395C1D6EEB916EA6D2BF545A /* FuelFitLiveActivityExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0F84ADC5C9C12A5533882CFC /* FuelFitTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FuelFitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		106E4E3107980CFB98E668E9 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		13E0A602FF91E723971DE18B /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		1D71EA1CE24AC2E01CC80E9B /* FuelFitLiveActivityExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FuelFitLiveActivityExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		1EA92955F8950B5A878A0C9A /* FuelFit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FuelFit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		27CFD4B27A3251E3ABD40321 /* AuthGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthGateView.swift; sourceTree = "<group>"; };
+		36B1C4B783E468C4DB4430B5 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		394EEF1AD25BADC5ADF32C47 /* FuelFitRunActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelFitRunActivityAttributes.swift; sourceTree = "<group>"; };
+		467126E2F91739F820EF4F27 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		4B52DE3B9B0CA1EBE2AB2BB2 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
+		5A8402DD3D518208D00670A1 /* AppStates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStates.swift; sourceTree = "<group>"; };
+		621C0E5E275D90221181D2EC /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		6A8F62E29395289C56ECBC26 /* FuelFitCalculations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelFitCalculations.swift; sourceTree = "<group>"; };
+		6EA8156F7AA37C23A2A18D29 /* FoodViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodViews.swift; sourceTree = "<group>"; };
+		7D19819BAD5BB14395A27280 /* AppBootstrapStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBootstrapStore.swift; sourceTree = "<group>"; };
+		7E1B2BB579AF580DC4341F2F /* AppearanceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceStore.swift; sourceTree = "<group>"; };
+		7FA597D3CA0A564FD17094A4 /* SupabaseBackendSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseBackendSyncService.swift; sourceTree = "<group>"; };
+		853B809D2988919A7BFC0DF8 /* SupabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseService.swift; sourceTree = "<group>"; };
+		8704B3A6C1100F3985CA7898 /* FuelFitLiveActivityBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelFitLiveActivityBundle.swift; sourceTree = "<group>"; };
+		88B71AF64D298F107A75A930 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		89FD7BCDC45881D4676E448D /* FuelFit.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FuelFit.entitlements; sourceTree = "<group>"; };
+		8B2599060F03831EBF943D04 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
+		8CA34F5A60B2B6EC40804C0B /* FuelFitTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelFitTheme.swift; sourceTree = "<group>"; };
+		92DABAF2DEA025FD2A0FFA23 /* PDFExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFExportView.swift; sourceTree = "<group>"; };
+		95D73C04A0DBD678B8E93CB3 /* SettingsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViews.swift; sourceTree = "<group>"; };
+		95ED04D5BE743ACF15AF1577 /* DiaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryView.swift; sourceTree = "<group>"; };
+		9864E5E02BFF06119112E1DA /* AppLocaleStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLocaleStore.swift; sourceTree = "<group>"; };
+		9BC355FAC0A74B5E7D338B29 /* CoreLocation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreLocation.framework; path = System/Library/Frameworks/CoreLocation.framework; sourceTree = SDKROOT; };
+		9C664961B386C600F0C0814F /* CalculationParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculationParityTests.swift; sourceTree = "<group>"; };
+		A4B54EA964CFD53AE1F3D7D4 /* LocalDataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDataStore.swift; sourceTree = "<group>"; };
+		A523D2C0F1F6F3E22728C46A /* FuelFitApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelFitApp.swift; sourceTree = "<group>"; };
+		A72B64ECA50A7A90754E2208 /* FoodScanningService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodScanningService.swift; sourceTree = "<group>"; };
+		A7C8253761897404C008EC5F /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		B219ECF806324223A79D18D9 /* RunLiveActivityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunLiveActivityService.swift; sourceTree = "<group>"; };
+		B569803496CA4CB0ABC32D24 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		B79E3A6DAAE4FBE99BA67578 /* QuickAddView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddView.swift; sourceTree = "<group>"; };
+		BCAFF94813CAA6E329DE7967 /* AppConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfiguration.swift; sourceTree = "<group>"; };
+		BE61571B0B8F2B4B6B944A36 /* MapKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MapKit.framework; path = System/Library/Frameworks/MapKit.framework; sourceTree = SDKROOT; };
+		C255DA99E7563F2C5D1F7952 /* ProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStore.swift; sourceTree = "<group>"; };
+		C515A810D7CF8448CC1CA3EB /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
+		C52E8CC765962BFED46810FD /* DailySummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailySummary.swift; sourceTree = "<group>"; };
+		C6C0D3AF9B119463AE78C6B0 /* ExerciseViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseViews.swift; sourceTree = "<group>"; };
+		C99E1E7C81BBDFFDDD0CE9A6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		CA68181F1C0DB00344AB84FD /* AuthenticationStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationStore.swift; sourceTree = "<group>"; };
+		D4D1EF8372B102F5D4E42CD5 /* DiagnosticsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsService.swift; sourceTree = "<group>"; };
+		D5D498B840E641C03E04981F /* FoodDataSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodDataSources.swift; sourceTree = "<group>"; };
+		D896F4CACFD9D538C0E22599 /* HealthKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HealthKit.framework; path = System/Library/Frameworks/HealthKit.framework; sourceTree = SDKROOT; };
+		DA263A949CD1C687CA069259 /* FlutterMatchedOnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlutterMatchedOnboardingView.swift; sourceTree = "<group>"; };
+		DE371D1C55DA517E2B9AC121 /* FuelFitCoreModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelFitCoreModels.swift; sourceTree = "<group>"; };
+		E249DF78D30DC81D34936816 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
+		E421CCC37A35377AD779471E /* ProgressFriendsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressFriendsViews.swift; sourceTree = "<group>"; };
+		E7D2959F318E3DCFC82FC449 /* FriendsSupabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendsSupabaseService.swift; sourceTree = "<group>"; };
+		E9484739A8836770B458DF35 /* ExportImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportImportService.swift; sourceTree = "<group>"; };
+		EA2C7D87CB5208085D655B0A /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		EB6672FC0A6A94DA093231CC /* HealthKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitService.swift; sourceTree = "<group>"; };
+		EB7F99458546A4FC42DB41DA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		EC115073DF2E2FE379009AF6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		FB31A147C3449B9CEB1544FF /* ScannerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerViews.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		77CB815E462743913855F1E3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FCA90E7813E233909AA012BB /* ActivityKit.framework in Frameworks */,
+				82716B3242D7B88B8FAE43EC /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DDFA120A9E7D2193C4490866 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B43CD02F4FFE9F2AEB7E6461 /* Supabase in Frameworks */,
+				7EA8842C3C1200D41A96C280 /* ZIPFoundation in Frameworks */,
+				3AE83A835DE676EC83FC8D76 /* Sentry in Frameworks */,
+				D1422AAC7F40787CC0C9938E /* HealthKit.framework in Frameworks */,
+				2892E45425DB3465E9EAFA16 /* CoreLocation.framework in Frameworks */,
+				BA0B0C502BAF6643E148A5B2 /* MapKit.framework in Frameworks */,
+				A479A338AF8E06DE77ADB569 /* ActivityKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		07E58C730194B4E363768E3F /* QuickAdd */ = {
+			isa = PBXGroup;
+			children = (
+				B79E3A6DAAE4FBE99BA67578 /* QuickAddView.swift */,
+			);
+			path = QuickAdd;
+			sourceTree = "<group>";
+		};
+		0EBF2747BFCF7B5EDEC63342 /* Progress */ = {
+			isa = PBXGroup;
+			children = (
+				E421CCC37A35377AD779471E /* ProgressFriendsViews.swift */,
+			);
+			path = Progress;
+			sourceTree = "<group>";
+		};
+		14240B212C1FFDFE20F5A6FC /* Food */ = {
+			isa = PBXGroup;
+			children = (
+				6EA8156F7AA37C23A2A18D29 /* FoodViews.swift */,
+			);
+			path = Food;
+			sourceTree = "<group>";
+		};
+		41D1AD2A3EDE8867A22D59F8 = {
+			isa = PBXGroup;
+			children = (
+				FE61C7BBD65E7B30CC775110 /* Config */,
+				C07008D11222453F8802BD98 /* FuelFit */,
+				8864FDBE18EE7594F4F1641B /* FuelFitLiveActivityExtension */,
+				BD870A357477F753537C915D /* FuelFitTests */,
+				B228AE11A61A05A8AB890FE8 /* Frameworks */,
+				76FC1C0DA15D01558E243997 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4BAED5C0EF520F7DF57ED0F8 /* Exercise */ = {
+			isa = PBXGroup;
+			children = (
+				C6C0D3AF9B119463AE78C6B0 /* ExerciseViews.swift */,
+			);
+			path = Exercise;
+			sourceTree = "<group>";
+		};
+		5351326614CBCEF3DEDC4472 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				95D73C04A0DBD678B8E93CB3 /* SettingsViews.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		5F6E7577C5FBD21170464126 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				E5916564560C8661EC93FC72 /* Auth */,
+				ED27ED907F08DED8EEC0899B /* Dashboard */,
+				ECB715328003AA4796D70D1D /* Diary */,
+				4BAED5C0EF520F7DF57ED0F8 /* Exercise */,
+				14240B212C1FFDFE20F5A6FC /* Food */,
+				62FF1B3F1A7A95F2D56215E0 /* Onboarding */,
+				0EBF2747BFCF7B5EDEC63342 /* Progress */,
+				07E58C730194B4E363768E3F /* QuickAdd */,
+				FB8D544E23FA4DDFEF078F3C /* Root */,
+				6234D53C87D930A14FDB3BC2 /* Scanner */,
+				5351326614CBCEF3DEDC4472 /* Settings */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		6234D53C87D930A14FDB3BC2 /* Scanner */ = {
+			isa = PBXGroup;
+			children = (
+				FB31A147C3449B9CEB1544FF /* ScannerViews.swift */,
+			);
+			path = Scanner;
+			sourceTree = "<group>";
+		};
+		62FF1B3F1A7A95F2D56215E0 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				DA263A949CD1C687CA069259 /* FlutterMatchedOnboardingView.swift */,
+				88B71AF64D298F107A75A930 /* OnboardingView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		76FC1C0DA15D01558E243997 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1EA92955F8950B5A878A0C9A /* FuelFit.app */,
+				1D71EA1CE24AC2E01CC80E9B /* FuelFitLiveActivityExtension.appex */,
+				0F84ADC5C9C12A5533882CFC /* FuelFitTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8864FDBE18EE7594F4F1641B /* FuelFitLiveActivityExtension */ = {
+			isa = PBXGroup;
+			children = (
+				8704B3A6C1100F3985CA7898 /* FuelFitLiveActivityBundle.swift */,
+				C99E1E7C81BBDFFDDD0CE9A6 /* Info.plist */,
+			);
+			path = FuelFitLiveActivityExtension;
+			sourceTree = "<group>";
+		};
+		910282CAFF36E01BA5026023 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				5A8402DD3D518208D00670A1 /* AppStates.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		A6AADF002FD8D4306EA74177 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				7D19819BAD5BB14395A27280 /* AppBootstrapStore.swift */,
+				BCAFF94813CAA6E329DE7967 /* AppConfiguration.swift */,
+				7E1B2BB579AF580DC4341F2F /* AppearanceStore.swift */,
+				9864E5E02BFF06119112E1DA /* AppLocaleStore.swift */,
+				106E4E3107980CFB98E668E9 /* AppModel.swift */,
+				A523D2C0F1F6F3E22728C46A /* FuelFitApp.swift */,
+				4B52DE3B9B0CA1EBE2AB2BB2 /* Haptics.swift */,
+				853B809D2988919A7BFC0DF8 /* SupabaseService.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		B228AE11A61A05A8AB890FE8 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				8B2599060F03831EBF943D04 /* ActivityKit.framework */,
+				9BC355FAC0A74B5E7D338B29 /* CoreLocation.framework */,
+				D896F4CACFD9D538C0E22599 /* HealthKit.framework */,
+				BE61571B0B8F2B4B6B944A36 /* MapKit.framework */,
+				621C0E5E275D90221181D2EC /* WidgetKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		BD870A357477F753537C915D /* FuelFitTests */ = {
+			isa = PBXGroup;
+			children = (
+				9C664961B386C600F0C0814F /* CalculationParityTests.swift */,
+			);
+			path = FuelFitTests;
+			sourceTree = "<group>";
+		};
+		C07008D11222453F8802BD98 /* FuelFit */ = {
+			isa = PBXGroup;
+			children = (
+				A6AADF002FD8D4306EA74177 /* App */,
+				D8A5B51819B970F13A7055B7 /* Design */,
+				D43CB78C1CE4BAEFB3456ADE /* Domain */,
+				5F6E7577C5FBD21170464126 /* Features */,
+				DB2E6D0A4599E42078DB808B /* Resources */,
+				910282CAFF36E01BA5026023 /* Shared */,
+			);
+			path = FuelFit;
+			sourceTree = "<group>";
+		};
+		D43CB78C1CE4BAEFB3456ADE /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				C52E8CC765962BFED46810FD /* DailySummary.swift */,
+				D4D1EF8372B102F5D4E42CD5 /* DiagnosticsService.swift */,
+				E9484739A8836770B458DF35 /* ExportImportService.swift */,
+				D5D498B840E641C03E04981F /* FoodDataSources.swift */,
+				A72B64ECA50A7A90754E2208 /* FoodScanningService.swift */,
+				E7D2959F318E3DCFC82FC449 /* FriendsSupabaseService.swift */,
+				6A8F62E29395289C56ECBC26 /* FuelFitCalculations.swift */,
+				DE371D1C55DA517E2B9AC121 /* FuelFitCoreModels.swift */,
+				394EEF1AD25BADC5ADF32C47 /* FuelFitRunActivityAttributes.swift */,
+				EB6672FC0A6A94DA093231CC /* HealthKitService.swift */,
+				A4B54EA964CFD53AE1F3D7D4 /* LocalDataStore.swift */,
+				B219ECF806324223A79D18D9 /* RunLiveActivityService.swift */,
+				7FA597D3CA0A564FD17094A4 /* SupabaseBackendSyncService.swift */,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
+		D8A5B51819B970F13A7055B7 /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				8CA34F5A60B2B6EC40804C0B /* FuelFitTheme.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
+		DB2E6D0A4599E42078DB808B /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				EB7F99458546A4FC42DB41DA /* Assets.xcassets */,
+				89FD7BCDC45881D4676E448D /* FuelFit.entitlements */,
+				EC115073DF2E2FE379009AF6 /* Info.plist */,
+				EA2C7D87CB5208085D655B0A /* Localizable.xcstrings */,
+				CDE7D3A4C54E06594E3BCC69 /* LaunchScreen.storyboard */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		E5916564560C8661EC93FC72 /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				C515A810D7CF8448CC1CA3EB /* AccountView.swift */,
+				CA68181F1C0DB00344AB84FD /* AuthenticationStore.swift */,
+				27CFD4B27A3251E3ABD40321 /* AuthGateView.swift */,
+				92DABAF2DEA025FD2A0FFA23 /* PDFExportView.swift */,
+				C255DA99E7563F2C5D1F7952 /* ProfileStore.swift */,
+				E249DF78D30DC81D34936816 /* SignInView.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+		ECB715328003AA4796D70D1D /* Diary */ = {
+			isa = PBXGroup;
+			children = (
+				95ED04D5BE743ACF15AF1577 /* DiaryView.swift */,
+			);
+			path = Diary;
+			sourceTree = "<group>";
+		};
+		ED27ED907F08DED8EEC0899B /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				B569803496CA4CB0ABC32D24 /* DashboardView.swift */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		FB8D544E23FA4DDFEF078F3C /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				A7C8253761897404C008EC5F /* RootTabView.swift */,
+			);
+			path = Root;
+			sourceTree = "<group>";
+		};
+		FE61C7BBD65E7B30CC775110 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				13E0A602FF91E723971DE18B /* Debug.xcconfig */,
+				36B1C4B783E468C4DB4430B5 /* Release.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		183F216763B7D052AD2F80A4 /* FuelFit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7253936E97540F6D50EE7EF4 /* Build configuration list for PBXNativeTarget "FuelFit" */;
+			buildPhases = (
+				FEF6ACDBDA9F3DAB817E4CFE /* Sources */,
+				3AA7D8DBA635851F0D36F23B /* Resources */,
+				DDFA120A9E7D2193C4490866 /* Frameworks */,
+				E925128E5AE0C976B9E50D1E /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA6628684A2C499881BFCBA1 /* PBXTargetDependency */,
+			);
+			name = FuelFit;
+			packageProductDependencies = (
+				7A52121A08E0B8CD2DD14B09 /* Supabase */,
+				8B202FB5D4CB51BC858F2BB0 /* ZIPFoundation */,
+				4FCC3EBF56506F75F1EFA895 /* Sentry */,
+			);
+			productName = FuelFit;
+			productReference = 1EA92955F8950B5A878A0C9A /* FuelFit.app */;
+			productType = "com.apple.product-type.application";
+		};
+		40B8C701771688F0FA7576F5 /* FuelFitTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C1703165AE4B169D5E6E6133 /* Build configuration list for PBXNativeTarget "FuelFitTests" */;
+			buildPhases = (
+				759A3D5419D655B5403EC3AD /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F478EF90BFB122CCED691F37 /* PBXTargetDependency */,
+			);
+			name = FuelFitTests;
+			packageProductDependencies = (
+			);
+			productName = FuelFitTests;
+			productReference = 0F84ADC5C9C12A5533882CFC /* FuelFitTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		6A4CEE75F56EDD4D423022D2 /* FuelFitLiveActivityExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F77BF85677EEB921DA624F5F /* Build configuration list for PBXNativeTarget "FuelFitLiveActivityExtension" */;
+			buildPhases = (
+				6D7EAF8F9ADB67FDD609454B /* Sources */,
+				77CB815E462743913855F1E3 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FuelFitLiveActivityExtension;
+			packageProductDependencies = (
+			);
+			productName = FuelFitLiveActivityExtension;
+			productReference = 1D71EA1CE24AC2E01CC80E9B /* FuelFitLiveActivityExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E80BF5C7ADAAEC6F2BB92D3D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+			};
+			buildConfigurationList = 753997691C761620FBEC8ED3 /* Build configuration list for PBXProject "FuelFit" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				"en-GB",
+				"en-NG",
+			);
+			mainGroup = 41D1AD2A3EDE8867A22D59F8;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				CFCDCD180CB9C2ABDA0B655A /* XCRemoteSwiftPackageReference "sentry-cocoa" */,
+				FFA9F6A30E74F3709BC19295 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+				2D024FA32DC83D284F879C8B /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 76FC1C0DA15D01558E243997 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				183F216763B7D052AD2F80A4 /* FuelFit */,
+				40B8C701771688F0FA7576F5 /* FuelFitTests */,
+				6A4CEE75F56EDD4D423022D2 /* FuelFitLiveActivityExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3AA7D8DBA635851F0D36F23B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2449B4FFC926BAB10E4539AA /* Assets.xcassets in Resources */,
+				2E1DD1291D756111925B03F3 /* LaunchScreen.storyboard in Resources */,
+				C8C01541CEDDCFCE5B18C4C4 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6D7EAF8F9ADB67FDD609454B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8C83279AA4F0A7E2758AC128 /* FuelFitLiveActivityBundle.swift in Sources */,
+				19ADBBB60B482436EE99276E /* FuelFitRunActivityAttributes.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		759A3D5419D655B5403EC3AD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				02B21C647BBA4E1B71B606E3 /* CalculationParityTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FEF6ACDBDA9F3DAB817E4CFE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				74840EA705B4403FEAC81715 /* AccountView.swift in Sources */,
+				A40A1F9F9DDC68EA2BB416DE /* AppBootstrapStore.swift in Sources */,
+				66F5625969C2D81627AB5F1F /* AppConfiguration.swift in Sources */,
+				BDA957B23F5937DB0775CB19 /* AppLocaleStore.swift in Sources */,
+				3CAAB94E093F1CC8FE62D1B8 /* AppModel.swift in Sources */,
+				C4A6AF2C32B316ADE6E66DE8 /* AppStates.swift in Sources */,
+				1200300D1718F5A830549703 /* AppearanceStore.swift in Sources */,
+				A5AC53ED6F927AD808B771FC /* AuthGateView.swift in Sources */,
+				F1A9F478EE2B7A8D8CEC91DD /* AuthenticationStore.swift in Sources */,
+				BE988D028F2A6119F7270896 /* DailySummary.swift in Sources */,
+				38A2354A7EA9810D85BE66D4 /* DashboardView.swift in Sources */,
+				EC1707B5CBD081D765F2A8EB /* DiagnosticsService.swift in Sources */,
+				3DBD509D01E0C7F6CC943F75 /* DiaryView.swift in Sources */,
+				1D5AE90ECE737E04033A12C3 /* ExerciseViews.swift in Sources */,
+				B09F69B64104A142B7D19CB2 /* ExportImportService.swift in Sources */,
+				AB331A931C4C9AC719712B66 /* FlutterMatchedOnboardingView.swift in Sources */,
+				84041E1C8AE71D1AE9CDC7A4 /* FoodDataSources.swift in Sources */,
+				B52A4E6620298E0E8DA0A67C /* FoodScanningService.swift in Sources */,
+				DF3E1FBE8E6E56E7A72367B1 /* FoodViews.swift in Sources */,
+				AF8151B0DBD1FEAEA0D1A744 /* FriendsSupabaseService.swift in Sources */,
+				7F7D86C6B0B5FC3096123047 /* FuelFitApp.swift in Sources */,
+				F35F963A800492857F84A7B9 /* FuelFitCalculations.swift in Sources */,
+				EF26DD37CBC9EF861B5241FA /* FuelFitCoreModels.swift in Sources */,
+				80963C5710AFE4B7BE5B1EB5 /* FuelFitRunActivityAttributes.swift in Sources */,
+				87A6369E5F9C25186552EB81 /* FuelFitTheme.swift in Sources */,
+				4659E76C1A41EC1513CA058C /* Haptics.swift in Sources */,
+				933DC5887B0004F6ED6D2858 /* HealthKitService.swift in Sources */,
+				C1580D1227D05F324A1A67E8 /* LocalDataStore.swift in Sources */,
+				F9E04BDF2F01CB04960844FA /* OnboardingView.swift in Sources */,
+				70EAC89F98F656C41D93F53A /* PDFExportView.swift in Sources */,
+				7B6C80A6BD114F196056FDE7 /* ProfileStore.swift in Sources */,
+				3868FAC4C60273C4123464C1 /* ProgressFriendsViews.swift in Sources */,
+				AEF655B9C405D9EC44B14508 /* QuickAddView.swift in Sources */,
+				37D9A49C434275C7270E2540 /* RootTabView.swift in Sources */,
+				BC2B89DF5813BF91C235626D /* RunLiveActivityService.swift in Sources */,
+				BBD9FDBF3810B3A98E274F61 /* ScannerViews.swift in Sources */,
+				FBD44A7CD36FF9419190ADD1 /* SettingsViews.swift in Sources */,
+				2D4A3D03422A7B0C3345203B /* SignInView.swift in Sources */,
+				72B1B8B3BDC9326C990622B3 /* SupabaseBackendSyncService.swift in Sources */,
+				D1AF9B33CA5FEBF6A777B34C /* SupabaseService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AA6628684A2C499881BFCBA1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6A4CEE75F56EDD4D423022D2 /* FuelFitLiveActivityExtension */;
+			targetProxy = 0ACBC079AA4DBCB022B4A4C4 /* PBXContainerItemProxy */;
+		};
+		F478EF90BFB122CCED691F37 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 183F216763B7D052AD2F80A4 /* FuelFit */;
+			targetProxy = 146EAF2C9A4D42E138BC6479 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		CDE7D3A4C54E06594E3BCC69 /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				467126E2F91739F820EF4F27 /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		1976F04FE5F3468517AC863C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noble.fuelfit;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		1C3E54E1649D2E2CB55162F8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 13E0A602FF91E723971DE18B /* Debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = FuelFit/Resources/FuelFit.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 8P85HZJZVJ;
+				INFOPLIST_FILE = FuelFit/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		3A51B13D96BFCB11476C55D1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FuelFit.app/FuelFit";
+			};
+			name = Debug;
+		};
+		4FAA0A119F9F5B6F9CA30B11 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FuelFit.app/FuelFit";
+			};
+			name = Release;
+		};
+		620FE3FDB93FB397B3BC5242 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 13E0A602FF91E723971DE18B /* Debug.xcconfig */;
+			buildSettings = {
+				DEVELOPMENT_TEAM = 8P85HZJZVJ;
+				INFOPLIST_FILE = FuelFitLiveActivityExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.noble.fuelfit.liveactivity;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		68118B12D99C980483944191 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noble.fuelfit;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		C2E8FFD3EC62A728EA438B64 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 36B1C4B783E468C4DB4430B5 /* Release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = FuelFit/Resources/FuelFit.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 8P85HZJZVJ;
+				INFOPLIST_FILE = FuelFit/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		DE6C7A4B318BABA074D7CA6C /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 36B1C4B783E468C4DB4430B5 /* Release.xcconfig */;
+			buildSettings = {
+				DEVELOPMENT_TEAM = 8P85HZJZVJ;
+				INFOPLIST_FILE = FuelFitLiveActivityExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.noble.fuelfit.liveactivity;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7253936E97540F6D50EE7EF4 /* Build configuration list for PBXNativeTarget "FuelFit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1C3E54E1649D2E2CB55162F8 /* Debug */,
+				C2E8FFD3EC62A728EA438B64 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		753997691C761620FBEC8ED3 /* Build configuration list for PBXProject "FuelFit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1976F04FE5F3468517AC863C /* Debug */,
+				68118B12D99C980483944191 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C1703165AE4B169D5E6E6133 /* Build configuration list for PBXNativeTarget "FuelFitTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3A51B13D96BFCB11476C55D1 /* Debug */,
+				4FAA0A119F9F5B6F9CA30B11 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F77BF85677EEB921DA624F5F /* Build configuration list for PBXNativeTarget "FuelFitLiveActivityExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				620FE3FDB93FB397B3BC5242 /* Debug */,
+				DE6C7A4B318BABA074D7CA6C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		2D024FA32DC83D284F879C8B /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/weichsel/ZIPFoundation.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.9.19;
+			};
+		};
+		CFCDCD180CB9C2ABDA0B655A /* XCRemoteSwiftPackageReference "sentry-cocoa" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/getsentry/sentry-cocoa.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.23.0;
+			};
+		};
+		FFA9F6A30E74F3709BC19295 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.46.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4FCC3EBF56506F75F1EFA895 /* Sentry */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CFCDCD180CB9C2ABDA0B655A /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
+			productName = Sentry;
+		};
+		7A52121A08E0B8CD2DD14B09 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FFA9F6A30E74F3709BC19295 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+		8B202FB5D4CB51BC858F2BB0 /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2D024FA32DC83D284F879C8B /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = E80BF5C7ADAAEC6F2BB92D3D /* Project object */;
+}

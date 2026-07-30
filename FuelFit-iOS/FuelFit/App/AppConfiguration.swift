@@ -20,23 +20,38 @@ struct AppConfiguration {
     let sentryDSN: String?
 
     init(bundle: Bundle = .main) throws {
-        guard let urlString = bundle.object(forInfoDictionaryKey: "SupabaseURL") as? String,
-              !urlString.isEmpty,
-              !urlString.contains("$("),
-              let supabaseURL = URL(string: urlString) else {
+        guard let urlString = Self.configurationValue(
+            for: ["SupabaseURL", "SupabaseProjectURL"],
+            in: bundle
+        ) else {
+            throw AppConfigurationError.missingValue("SUPABASE_URL")
+        }
+        guard let supabaseURL = URL(string: urlString),
+              let scheme = supabaseURL.scheme,
+              ["http", "https"].contains(scheme),
+              supabaseURL.host != nil else {
             throw AppConfigurationError.invalidURL
         }
-        guard let supabaseKey = bundle.object(forInfoDictionaryKey: "SupabaseAnonKey") as? String,
-              !supabaseKey.isEmpty,
-              !supabaseKey.contains("$(") else {
+        guard let supabaseKey = Self.configurationValue(
+            for: ["SupabaseAnonKey", "SupabaseProjectAnonKey"],
+            in: bundle
+        ) else {
             throw AppConfigurationError.missingValue("SUPABASE_ANON_KEY")
         }
 
-        let sentryDSN = bundle.object(forInfoDictionaryKey: "SentryDSN") as? String
         self.supabaseURL = supabaseURL
         self.supabaseKey = supabaseKey
-        self.sentryDSN = sentryDSN.flatMap { value in
-            value.isEmpty || value.contains("$(") ? nil : value
+        self.sentryDSN = Self.configurationValue(for: ["SentryDSN", "SentryDNS"], in: bundle)
+    }
+
+    private static func configurationValue(for keys: [String], in bundle: Bundle) -> String? {
+        for key in keys {
+            guard let rawValue = bundle.object(forInfoDictionaryKey: key) as? String else { continue }
+            let value = rawValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !value.isEmpty && !value.contains("$(") {
+                return value
+            }
         }
+        return nil
     }
 }

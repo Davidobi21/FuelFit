@@ -31,13 +31,20 @@ struct FlutterMatchedOnboardingView: View {
             VStack(spacing: 0) {
                 chrome
                 TabView(selection: $page) {
-                    ForEach(Array(pages.enumerated()), id: \.element) { index, item in pageContent(item).tag(index) }
+                    ForEach(Array(pages.enumerated()), id: \.element) { index, item in
+                        pageContent(item)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .tag(index)
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .scrollDisabled(true)
                 footer
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .sheet(isPresented: $showLanguage) { languageSheet }
         .sheet(isPresented: $showSignIn) { SignInView(onAuthenticated: saveDraftAndFinish) }
         .sheet(item: $editingMacro) { macro in macroEditor(macro) }
@@ -85,18 +92,97 @@ struct FlutterMatchedOnboardingView: View {
         }
     }
 
-    private var intro: some View { VStack(spacing: 28) { Spacer(); Image("BrandLogo").resizable().scaledToFit().frame(width: 148, height: 148).clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous)).accessibilityLabel("FuelFit logo"); Text("Build a healthier\nyou.").font(.system(size: 48, weight: .black, design: .rounded)).multilineTextAlignment(.center); Toggle("I agree to data collection", isOn: $acceptsDataCollection).font(.footnote).tint(FuelFitTheme.accent).padding(.horizontal, 4); Button("Get Started") { page += 1 }.frame(maxWidth: .infinity,minHeight:56).buttonStyle(.borderedProminent).tint(.primary).clipShape(Capsule()); Button("Already have an account? Sign In") { showSignIn = true }.fontWeight(.semibold).foregroundStyle(.primary); Spacer() }.padding(32) }
+    private var intro: some View {
+        VStack(spacing: 26) {
+            Spacer(minLength: 24)
+
+            Image("BrandLogo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 260, height: 260)
+                .accessibilityLabel("FuelFit logo")
+
+            Text("Build a healthier\nyou.")
+                .font(.system(size: 48, weight: .black, design: .rounded))
+                .minimumScaleFactor(0.72)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+
+            Button("Get Started") { page += 1 }
+                .font(.title3.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .buttonStyle(.borderedProminent)
+                .tint(.primary)
+                .clipShape(Capsule())
+
+            Button("Already have an account? Sign In") { showSignIn = true }
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.primary)
+
+            Spacer(minLength: 24)
+        }
+        .padding(.horizontal, 32)
+        .padding(.vertical, 18)
+    }
     private var birthdayPage: some View { standard("When were you born?") { DatePicker("", selection: $birthday, in: ...Date.now, displayedComponents: .date).datePickerStyle(.wheel).labelsHidden().frame(height:250) } }
     private var bodyPage: some View { standard("Height & weight") { VStack(spacing: 24) { unitToggle; HStack(alignment: .top, spacing: 24) { VStack { Text("Height").font(.headline); if metric { wheel("Height in centimetres", values: Array(100...249), selection: $centimeters, suffix: "cm") } else { HStack(spacing: 0) { wheel("Feet", values: Array(1...8), selection: $feet, suffix: "ft"); wheel("Inches", values: Array(0...11), selection: $inches, suffix: "in") } } }.frame(maxWidth: .infinity); VStack { Text("Weight").font(.headline); wheel("Weight", values: metric ? Array(30...179) : Array(50...399), selection: metric ? $kilograms : $pounds, suffix: metric ? "kg" : "lb") }.frame(maxWidth: .infinity) } } } }
     private var unitToggle: some View { HStack(spacing: 0) { unitToggleButton("Imperial", selected: !metric) { metric = false }; unitToggleButton("Metric", selected: metric) { metric = true } }.padding(4).background(.primary, in: Capsule()) }
-    private func unitToggleButton(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View { Button(title, action: action).font(.subheadline.weight(.semibold)).foregroundStyle(selected ? .primary : .white.opacity(0.62)).padding(.horizontal, 26).padding(.vertical, 9).background(selected ? Color.white : .clear, in: Capsule()) }
+    private func unitToggleButton(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View { Button(title, action: action).font(.subheadline.weight(.semibold)).foregroundStyle(selected ? Color.primary : .white.opacity(0.62)).padding(.horizontal, 26).padding(.vertical, 9).background(selected ? Color.white : .clear, in: Capsule()) }
     private func wheel(_ title:String, values:[Int], selection:Binding<Int>, suffix:String) -> some View { VStack { Text(title).font(.headline); Picker(title,selection:selection) { ForEach(values,id:\.self) { Text("\($0) \(suffix)").tag($0) } }.pickerStyle(.wheel).frame(height:190).clipped() } }
     private var targetPage: some View { standard("What is your\ndesired weight?") { VStack(spacing: 24) { unitToggle; Text(goal == "Gain weight" ? "Gain weight" : "Lose weight").font(.headline); Picker("Desired weight", selection: $targetWeight) { ForEach(metric ? Array(30...179) : Array(50...399), id: \.self) { Text("\($0) \(metric ? "kg" : "lb")") } }.pickerStyle(.wheel).frame(height: 220).clipped() } } }
-    private var pacePage: some View { standard(goal == "Gain weight" ? "How fast do you want\nto gain weight?" : "How fast do you want\nto lose weight?") { VStack(spacing: 20) { Text(goal == "Gain weight" ? "Weight gain speed per week" : "Weight loss speed per week").foregroundStyle(.secondary); Text("\(paceRate, specifier: "%.1f") \(metric ? "kg" : "lbs")").font(.system(size: 44, weight: .black)); HStack { paceMarker("tortoise", "Slow"); Spacer(); paceMarker("hare", "Recommended"); Spacer(); paceMarker("bolt.fill", "Fast") }; Slider(value: $paceRate, in: 0.5...2.0, step: 0.1).tint(.primary).onChange(of: paceRate) { _, value in pace = value <= 0.5 ? "Slow" : value >= 1.5 ? "Fast" : "Recommended" }; paceExplanation } } }
+    private var pacePage: some View { standard(goal == "Gain weight" ? "How fast do you want\nto gain weight?" : "How fast do you want\nto lose weight?") { VStack(spacing: 20) { Text(goal == "Gain weight" ? "Weight gain speed per week" : "Weight loss speed per week").foregroundStyle(.secondary); Text(String(format: "%.1f", paceRate) + " \(metric ? "kg" : "lbs")").font(.system(size: 44, weight: .black)); HStack { paceMarker("tortoise", "Slow"); Spacer(); paceMarker("hare", "Recommended"); Spacer(); paceMarker("bolt.fill", "Fast") }; Slider(value: $paceRate, in: 0.5...2.0, step: 0.1).tint(.primary).onChange(of: paceRate) { _, value in pace = value <= 0.5 ? "Slow" : value >= 1.5 ? "Fast" : "Recommended" }; paceExplanation } } }
     private func paceMarker(_ icon: String, _ title: String) -> some View { VStack(spacing: 6) { Image(systemName: icon).font(.title2); Text(title).font(.caption.weight(.semibold)) } }
-    private var paceExplanation: some View { VStack(alignment: .leading, spacing: 10) { Text("You will reach your goal in \(max(1, Int(Double(targetWeight) / paceRate / 4 + 0.999))) months").font(.headline); Text("This is a balanced pace, designed to be motivating and sustainable.").font(.subheadline).foregroundStyle(.secondary); Text("Daily calorie goal: \(calories) cal").font(.subheadline).foregroundStyle(.secondary) }.frame(maxWidth: .infinity, alignment: .leading).padding(20).background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 16)) }
+    private var monthsToGoal: Int { max(1, Int(Double(targetWeight) / paceRate / 4 + 0.999)) }
+    private var paceExplanation: some View { PaceExplanationView(monthsToGoal: monthsToGoal, calories: calories) }
     private var loadingPage: some View { VStack(alignment: .leading, spacing: 24) { Spacer().frame(height: 56); Text("\(loadingProgress)%").font(.system(size: 72, weight: .black)).frame(maxWidth: .infinity); Text("We're setting\neverything up for you").font(.system(size: 32, weight: .bold)).multilineTextAlignment(.center).frame(maxWidth: .infinity); ProgressView(value: Double(loadingProgress), total: 100).tint(FuelFitTheme.accent); Text("Finalizing results...").font(.headline).frame(maxWidth: .infinity); Spacer().frame(height: 24); Text("Daily recommendation for").font(.title3.bold()); ForEach(Array(["Calories", "Carbs", "Protein", "Fats", "Health Score"].enumerated()), id: \.offset) { index, title in HStack { Text("• \(title)"); Spacer(); if loadingProgress >= (index + 1) * 20 { Image(systemName: "checkmark.circle.fill").foregroundStyle(FuelFitTheme.accent) } } .font(.body) }; Spacer() }.padding(24) }
-    private var overview: some View { ScrollView { VStack(spacing: 24) { Image(systemName: "checkmark").font(.system(size: 32, weight: .bold)).foregroundStyle(.white).frame(width: 64, height: 64).background(.primary, in: Circle()); Text("Congratulations\nyour custom plan\nis ready!").font(.system(size: 42, weight: .black)).multilineTextAlignment(.center); Text(goalStatement).font(.title3.bold); VStack(alignment: .leading, spacing: 5) { Text("Daily recommendation").font(.title2.bold()); Text("You can edit this anytime").foregroundStyle(.secondary).font(.subheadline) }; LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 24) { macroCircle(.calories); macroCircle(.carbs); macroCircle(.protein); macroCircle(.fats) } }.padding(24) } }
+    private var overview: some View {
+        ScrollView {
+            VStack(spacing: 24) {
+                overviewHeader
+                dailyRecommendationHeader
+                macroGrid
+            }
+            .padding(24)
+        }
+    }
+
+    private var overviewHeader: some View {
+        VStack(spacing: 24) {
+            Image(systemName: "checkmark")
+                .font(.system(size: 32, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 64, height: 64)
+                .background(.primary, in: Circle())
+
+            Text("Congratulations\nyour custom plan\nis ready!")
+                .font(.system(size: 42, weight: .black))
+                .multilineTextAlignment(.center)
+
+            Text(goalStatement)
+                .font(.title3.bold())
+        }
+    }
+
+    private var dailyRecommendationHeader: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text("Daily recommendation")
+                .font(.title2.bold())
+            Text("You can edit this anytime")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var macroGrid: some View {
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 24) {
+            macroCircle(.calories)
+            macroCircle(.carbs)
+            macroCircle(.protein)
+            macroCircle(.fats)
+        }
+    }
     private var savePage: some View { VStack(alignment: .leading, spacing: 16) { HStack { Spacer(); Button("Skip") { saveDraftAndFinish() }.fontWeight(.semibold).foregroundStyle(.primary) }.padding(.top, 12); Spacer().frame(height: 28); Text("Save your progress").font(.system(size: 48, weight: .black)).fixedSize(horizontal: false, vertical: true); Spacer(); saveButton("Sign up with Email", symbol: "envelope.fill", tint: FuelFitTheme.accent) { saveDraftThenPresentSignIn() }; saveButton("Sign in with Apple", symbol: "apple.logo", tint: .primary) { persistDraft(); Task { await authStore.signInWithOAuth(provider: .apple) } }; Button { persistDraft(); Task { await authStore.signInWithOAuth(provider: .google) } } label: { Label("Sign in with Google", systemImage: "globe").frame(maxWidth: .infinity, minHeight: 56) }.buttonStyle(.bordered).tint(.primary).clipShape(Capsule()); Spacer().frame(height: 36) }.padding(.horizontal, 24) }
     private func saveButton(_ title: String, symbol: String, tint: Color, action: @escaping () -> Void) -> some View { Button(action: action) { Label(title, systemImage: symbol).frame(maxWidth: .infinity, minHeight: 56) }.buttonStyle(.borderedProminent).tint(tint).clipShape(Capsule()) }
     private var goalStatement: String { if goal == "Maintain" { return "Maintain your current weight" }; let action = goal == "Gain weight" ? "Gain" : "Lose"; return "\(action) \(targetWeight) \(metric ? "kg" : "lbs") at a \(pace?.lowercased() ?? "steady") pace" }
@@ -107,9 +193,29 @@ struct FlutterMatchedOnboardingView: View {
     private func standard<Content:View>(_ title:String,@ViewBuilder content:()->Content)->some View { VStack(alignment:.leading,spacing:16) { Spacer().frame(height:45); Text(title).font(.system(size:48,weight:.black)).fixedSize(horizontal:false,vertical:true); Text("This will be used to calibrate your custom plan.").foregroundStyle(.secondary); Spacer().frame(height:20); content(); Spacer() }.padding(.horizontal,24) }
     private func centerPage(_ title:String,subtitle:String,symbol:String)->some View { VStack(spacing:22) { Spacer(); Image(systemName:symbol).font(.system(size:74)).foregroundStyle(FuelFitTheme.accent); Text(title).font(.system(size:42,weight:.black)).multilineTextAlignment(.center); Text(subtitle).multilineTextAlignment(.center).foregroundStyle(.secondary); Spacer() }.padding(24) }
     private func centerPage(_ title:String,subtitle:String,imageName:String)->some View { VStack(spacing:22) { Spacer(); Image(imageName).resizable().scaledToFit().frame(maxWidth: 230).accessibilityHidden(true); Text(title).font(.system(size:42,weight:.black)).multilineTextAlignment(.center); Text(subtitle).multilineTextAlignment(.center).foregroundStyle(.secondary); Spacer() }.padding(24) }
-    private func choicePage(_ title:String,_ subtitle:String,choices:[String],selection:Binding<String?>)->some View { standard(title) { VStack(spacing:16) { ForEach(choices,id:\.self) { value in Button(value) { selection.wrappedValue=value }.frame(maxWidth:.infinity,minHeight:64).foregroundStyle(selection.wrappedValue == value ? .white : .primary).background(selection.wrappedValue == value ? Color.primary : .clear,in:RoundedRectangle(cornerRadius:12)).overlay(RoundedRectangle(cornerRadius:12).stroke(.primary,lineWidth:2)) } } } }
+    private func choicePage(_ title: String, _ subtitle: String, choices: [String], selection: Binding<String?>) -> some View {
+        standard(title) {
+            VStack(spacing: 16) {
+                ForEach(choices, id: \.self) { value in
+                    Button {
+                        selection.wrappedValue = value
+                    } label: {
+                        Text(value)
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 64)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(selection.wrappedValue == value ? .white : .primary)
+                    .background(selection.wrappedValue == value ? Color.primary : .clear, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(.primary, lineWidth: 2))
+                    .accessibilityAddTraits(selection.wrappedValue == value ? .isSelected : [])
+                }
+            }
+        }
+    }
     private func detailedChoices(_ title:String,choices:[(String,String,String)],selection:Binding<String?>)->some View { standard(title) { VStack(spacing:16) { ForEach(choices,id:\.0) { value in Button { selection.wrappedValue=value.0 } label: { HStack(spacing:20) { Image(systemName:value.2).font(.title2); VStack(alignment:.leading) { Text(value.0).font(.title2.bold()); Text(value.1).font(.subheadline) }; Spacer() }.padding(20).foregroundStyle(selection.wrappedValue == value.0 ? .white : .primary).background(selection.wrappedValue == value.0 ? Color.primary : .clear,in:RoundedRectangle(cornerRadius:16)).overlay(RoundedRectangle(cornerRadius:16).stroke(.primary,lineWidth:2)) } } } } }
-    private var footer: some View { HStack(spacing:8) { if current != "intro" && current != "save" && current != "loading" { HStack(spacing:6) { ForEach(pages.indices,id:\.self) { index in Capsule().fill(index == page ? FuelFitTheme.accent : .primary.opacity(.16)).frame(width:index == page ? 22:10,height:10) } }.frame(maxWidth:.infinity); Button("Continue") { page += 1 }.disabled(!valid).buttonStyle(.borderedProminent).tint(.primary).clipShape(Capsule()) } }.padding(20) }
+    private var footer: some View { HStack(spacing:8) { if current != "intro" && current != "save" && current != "loading" { HStack(spacing:6) { ForEach(pages.indices,id:\.self) { index in Capsule().fill(index == page ? FuelFitTheme.accent : .primary.opacity(0.16)).frame(width:index == page ? 22:10,height:10) } }.frame(maxWidth:.infinity); Button("Continue") { page += 1 }.disabled(!valid).buttonStyle(.borderedProminent).tint(.primary).clipShape(Capsule()) } }.padding(20) }
     private var valid:Bool { switch current { case "gender": gender != nil; case "workouts": workouts != nil; case "activity": activity != nil; case "goal": goal != nil; case "pace": pace != nil; default:true } }
     private var languageCode: String {
         switch localeStore.selectedRegion {
@@ -175,6 +281,27 @@ struct FlutterMatchedOnboardingView: View {
     private func saveDraftThenPresentSignIn() {
         persistDraft()
         showSignIn = true
+    }
+}
+
+private struct PaceExplanationView: View {
+    let monthsToGoal: Int
+    let calories: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("You will reach your goal in \(monthsToGoal) months")
+                .font(.headline)
+            Text("This is a balanced pace, designed to be motivating and sustainable.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Text("Daily calorie goal: \(calories) cal")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
     }
 }
 

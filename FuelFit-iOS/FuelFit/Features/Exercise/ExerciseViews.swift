@@ -104,7 +104,7 @@ private struct ActivityCard: View {
     var body: some View {
         FuelFitCardRow(
             title: activity.name,
-            subtitle: "\(activity.category) · MET \(activity.met, specifier: "%.1f")",
+            subtitle: "\(activity.category) · MET \(String(format: "%.1f", activity.met))",
             symbol: activity.symbol
         )
     }
@@ -133,7 +133,7 @@ struct ActivityDetailView: View {
                             .font(.largeTitle.bold())
                         Text(activity.description)
                             .foregroundStyle(.secondary)
-                        Text("MET \(activity.met, specifier: "%.1f")")
+                        Text("MET \(String(format: "%.1f", activity.met))")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(FuelFitTheme.accent)
                     }
@@ -362,7 +362,7 @@ struct RunWorkoutView: View {
     private var statsGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
             RunStat(title: "Duration", value: formatDuration(elapsed), symbol: "timer")
-            RunStat(title: "Distance", value: "\(tracker.distanceMeters / 1000, specifier: "%.2f") km", symbol: "point.topleft.down.curvedto.point.bottomright.up")
+            RunStat(title: "Distance", value: "\(String(format: "%.2f", tracker.distanceMeters / 1000)) km", symbol: "point.topleft.down.curvedto.point.bottomright.up")
             RunStat(title: "Pace", value: paceString, symbol: "speedometer")
             RunStat(title: "Calories", value: "\(calories)", symbol: "flame")
         }
@@ -443,8 +443,10 @@ struct RunWorkoutView: View {
     private func startTimer() {
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
-            elapsed += 1
-            updateLiveActivity()
+            Task { @MainActor in
+                elapsed += 1
+                updateLiveActivity()
+            }
         }
     }
 
@@ -503,7 +505,7 @@ private struct WorkoutSummarySheet: View {
                     .foregroundStyle(.secondary)
                 Text("\(calories) Cals")
                     .font(.system(size: 52, weight: .black, design: .rounded))
-                RunStat(title: "Distance", value: "\(distanceMeters / 1000, specifier: "%.2f") km", symbol: "point.topleft.down.curvedto.point.bottomright.up")
+                RunStat(title: "Distance", value: "\(String(format: "%.2f", distanceMeters / 1000)) km", symbol: "point.topleft.down.curvedto.point.bottomright.up")
                 RunStat(title: "Pace", value: pace, symbol: "speedometer")
                 Button("Save Workout", action: onSave)
                     .buttonStyle(.borderedProminent)
@@ -517,6 +519,7 @@ private struct WorkoutSummarySheet: View {
     }
 }
 
+@MainActor
 private func workoutSaveButton(title: String, disabled: Bool = false, action: @escaping () -> Void) -> some View {
     Button(action: action) {
         Text(title)
@@ -547,7 +550,6 @@ final class RunLocationTracker: NSObject, ObservableObject, CLLocationManagerDel
         manager.delegate = self
         manager.activityType = .fitness
         manager.desiredAccuracy = kCLLocationAccuracyBest
-        manager.allowsBackgroundLocationUpdates = true
         manager.pausesLocationUpdatesAutomatically = false
     }
 
@@ -562,6 +564,7 @@ final class RunLocationTracker: NSObject, ObservableObject, CLLocationManagerDel
             locationError = nil
             locationReady = true
             isTracking = true
+            manager.allowsBackgroundLocationUpdates = manager.authorizationStatus == .authorizedAlways
             if manager.authorizationStatus == .authorizedWhenInUse {
                 manager.requestAlwaysAuthorization()
             }
@@ -586,6 +589,7 @@ final class RunLocationTracker: NSObject, ObservableObject, CLLocationManagerDel
         if manager.authorizationStatus == .authorizedAlways || manager.authorizationStatus == .authorizedWhenInUse {
             locationReady = true
             locationError = nil
+            manager.allowsBackgroundLocationUpdates = manager.authorizationStatus == .authorizedAlways
             if manager.authorizationStatus == .authorizedWhenInUse {
                 manager.requestAlwaysAuthorization()
             }

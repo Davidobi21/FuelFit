@@ -7,12 +7,12 @@ import ActivityKit
 @MainActor
 final class RunLiveActivityService {
     #if canImport(ActivityKit)
-    private var activity: Activity<FuelFitRunActivityAttributes>?
+    private var activityID: String?
     #endif
 
     var isActive: Bool {
         #if canImport(ActivityKit)
-        return activity != nil
+        return activityID != nil
         #else
         return false
         #endif
@@ -35,11 +35,12 @@ final class RunLiveActivityService {
             isPaused: false
         )
         do {
-            activity = try Activity.request(
+            let activity = try Activity.request(
                 attributes: attributes,
                 content: ActivityContent(state: state, staleDate: Date.now.addingTimeInterval(30)),
                 pushType: nil
             )
+            activityID = activity.id
         } catch {
             DiagnosticsService.capture(error, context: "Start run Live Activity")
         }
@@ -48,7 +49,7 @@ final class RunLiveActivityService {
 
     func update(mode: RunTrackingMode, distanceMeters: Double, elapsed: TimeInterval, pace: String, calories: Int, isPaused: Bool) async {
         #if canImport(ActivityKit)
-        guard let activity else { return }
+        guard let activityID else { return }
         let state = FuelFitRunActivityAttributes.ContentState(
             distanceKilometers: distanceMeters / 1000,
             elapsedSeconds: Int(elapsed.rounded()),
@@ -57,15 +58,35 @@ final class RunLiveActivityService {
             status: "\(mode.rawValue.capitalized) · \(calories) kcal" + (isPaused ? " (Paused)" : ""),
             isPaused: isPaused
         )
-        await activity.update(ActivityContent(state: state, staleDate: Date.now.addingTimeInterval(30)))
+        let content = ActivityContent(state: state, staleDate: Date.now.addingTimeInterval(30))
+        await Self.updateActivity(id: activityID, content: content)
         #endif
     }
 
     func end(dismissImmediately: Bool = false) async {
         #if canImport(ActivityKit)
-        guard let activity else { return }
-        await activity.end(nil, dismissalPolicy: dismissImmediately ? .immediate : .default)
-        self.activity = nil
+        guard let activityID else { return }
+        let dismissalPolicy: ActivityUIDismissalPolicy = dismissImmediately ? .immediate : .default
+        await Self.endActivity(id: activityID, dismissalPolicy: dismissalPolicy)
+        self.activityID = nil
         #endif
     }
+
+    #if canImport(ActivityKit)
+    nonisolated private static func updateActivity(
+        id: String,
+        content: ActivityContent<FuelFitRunActivityAttributes.ContentState>
+    ) async {
+        guard let activity = Activity<FuelFitRunActivityAttributes>.activities.first(where: { $0.id == id }) else { return }
+        await activity.update(content)
+    }
+
+    nonisolated private static func endActivity(
+        id: String,
+        dismissalPolicy: ActivityUIDismissalPolicy
+    ) async {
+        guard let activity = Activity<FuelFitRunActivityAttributes>.activities.first(where: { $0.id == id }) else { return }
+        await activity.end(nil, dismissalPolicy: dismissalPolicy)
+    }
+    #endif
 }

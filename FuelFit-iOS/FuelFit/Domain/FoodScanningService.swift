@@ -8,7 +8,7 @@ enum FoodScanningLookupState: Equatable {
     case failed(String)
 }
 
-final class FoodScanningService {
+actor FoodScanningService {
     private let configuration: AppConfiguration?
 
     init(configuration: AppConfiguration? = try? AppConfiguration()) {

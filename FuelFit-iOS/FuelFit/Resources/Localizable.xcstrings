@@ -1,7 +1,192 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "@%@" : {
+
+    },
+    "@%@ · %@ day streak" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "@%1$@ · %2$@ day streak"
+          }
+        }
+      }
+    },
+    "/ %@ kcal" : {
+
+    },
+    "%@" : {
+
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ / %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ / %2$@"
+          }
+        }
+      }
+    },
+    "%@ / %@ kcal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ / %2$@ kcal"
+          }
+        }
+      }
+    },
+    "%@ / %@ ml" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ / %2$@ ml"
+          }
+        }
+      }
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "%@ Cals" : {
+
+    },
+    "%@ days" : {
+
+    },
+    "%@ eaten · %@ burned" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ eaten · %2$@ burned"
+          }
+        }
+      }
+    },
+    "%@ kcal" : {
+
+    },
+    "%@ kcal / %@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ kcal / %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "%@ kcal / 100g" : {
+
+    },
+    "%@ kg" : {
+
+    },
+    "%@ left" : {
+
+    },
+    "%@ min · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ min · %2$@"
+          }
+        }
+      }
+    },
+    "%@ ml" : {
+
+    },
+    "%@ of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "%@ of %@ days inside your calorie target range." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@ days inside your calorie target range."
+          }
+        }
+      }
+    },
+    "%@/%@g" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@/%2$@g"
+          }
+        }
+      }
+    },
+    "%@%%" : {
+
+    },
+    "%@g" : {
+
+    },
+    "• %@" : {
+
+    },
+    "Add a food-summary record to include it in progress and PDF exports." : {
+
+    },
+    "Add a weight entry to start tracking your trend." : {
+
+    },
+    "Add weight entries from Profile to see your trend." : {
+
+    },
+    "Allow camera access in Settings to scan food, labels, and barcodes." : {
+
+    },
+    "App version %@" : {
+
+    },
     "app.name" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -22,8 +207,69 @@
           }
         }
       }
+    },
+    "Apple Health" : {
+
+    },
+    "Apple Sign In and Google Sign In will be added here during the authentication parity phase." : {
+
+    },
+    "Barcode %@ was not found. Try again or add manually." : {
+
+    },
+    "BMI is a screening measure, not medical advice. Use it as one signal alongside how you feel, your goals, and professional guidance." : {
+
+    },
+    "Build a healthier\nyou." : {
+
+    },
+    "Calories" : {
+
+    },
+    "Calories remaining" : {
+
+    },
+    "Congratulations\nyour custom plan\nis ready!" : {
+
+    },
+    "Connect Apple Health to read recent runs and walks from other apps, then save FuelFit workouts back when you finish." : {
+
+    },
+    "Copy Config/Secrets.xcconfig.example to Config/Secrets.xcconfig, then add the existing project URL and anon key." : {
+
+    },
+    "cups" : {
+
+    },
+    "Current recorded weight" : {
+
+    },
+    "Current weight" : {
+
+    },
+    "Daily calorie goal: %@ cal" : {
+
+    },
+    "Daily calories" : {
+
+    },
+    "Daily kcal adjustment" : {
+
+    },
+    "Daily kcal adjustment: %@ kcal" : {
+
+    },
+    "Daily recommendation" : {
+
+    },
+    "Daily recommendation for" : {
+
+    },
+    "Dark" : {
+
     },
     "dashboard.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -45,27 +291,32 @@
         }
       }
     },
-    "food.search.hint.us" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "USDA/FDC, Open Food Facts, saved foods, and barcode lookup."
-          }
-        }
-      }
+    "Detected label text: %@" : {
+
     },
-    "food.search.hint.uk" : {
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Food Facts, UK label conventions, saved foods, and barcode lookup."
-          }
-        }
-      }
+    "Duration" : {
+
+    },
+    "Enter calories burned" : {
+
+    },
+    "Enter exactly how many calories you burned during your workout." : {
+
+    },
+    "Enter height in cm and weight in kg in Personal Details to calculate BMI." : {
+
+    },
+    "Expenditure changes" : {
+
+    },
+    "Finalizing results..." : {
+
+    },
+    "Flutter considers a day on-track when it is not more than 500 kcal over goal and not more than 1000 kcal under goal." : {
+
     },
     "food.search.hint.ng" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en-NG" : {
           "stringUnit" : {
@@ -75,7 +326,124 @@
         }
       }
     },
+    "food.search.hint.uk" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Food Facts, UK label conventions, saved foods, and barcode lookup."
+          }
+        }
+      }
+    },
+    "food.search.hint.us" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USDA/FDC, Open Food Facts, saved foods, and barcode lookup."
+          }
+        }
+      }
+    },
+    "Found %@." : {
+
+    },
+    "FuelFit" : {
+
+    },
+    "FuelFit provides nutrition and activity estimates for general wellness. It is not medical advice. Verify food labels and consult a qualified professional for health decisions." : {
+
+    },
+    "FuelFit uses the Flutter-matched TDEE pipeline: BMR, PAL/activity level, activity calories, then user adjustment." : {
+
+    },
+    "FuelFit will crop this to a centered square for your circular profile photo." : {
+
+    },
+    "Goal" : {
+
+    },
+    "Goal insight" : {
+
+    },
+    "Height" : {
+
+    },
+    "History" : {
+
+    },
+    "kcal" : {
+
+    },
+    "kg" : {
+
+    },
+    "Latest: %@ kg" : {
+
+    },
+    "Light" : {
+
+    },
+    "Log" : {
+
+    },
+    "Log Activity" : {
+
+    },
+    "Looking up barcode %@..." : {
+
+    },
+    "MET %@" : {
+
+    },
+    "No water logged yet today." : {
+
+    },
+    "Nutrition" : {
+
+    },
+    "of %@g" : {
+
+    },
+    "Other nutrition facts" : {
+
+    },
+    "P %@g  C %@g  F %@g" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "P %1$@g  C %2$@g  F %3$@g"
+          }
+        }
+      }
+    },
+    "Popular in %@" : {
+
+    },
+    "Portion Size" : {
+
+    },
+    "Save" : {
+
+    },
+    "Save and log" : {
+
+    },
+    "Save meal" : {
+
+    },
+    "Save your progress" : {
+
+    },
+    "Search for friends and send a request." : {
+
+    },
     "settings.region.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -96,6 +464,84 @@
           }
         }
       }
+    },
+    "Streak" : {
+
+    },
+    "Synced from Apple Health" : {
+
+    },
+    "System" : {
+
+    },
+    "The final legal content will be supplied before release." : {
+
+    },
+    "The report is created on this device. You can then save or send it using the iOS share sheet." : {
+
+    },
+    "This device cannot open a capture session." : {
+
+    },
+    "This is a balanced pace, designed to be motivating and sustainable." : {
+
+    },
+    "This permanently deletes your FuelFit account using the secure Supabase server endpoint." : {
+
+    },
+    "This removes local meals, activities, tracked days, water, and run sessions. Account data is not deleted." : {
+
+    },
+    "This will be used to calibrate your custom plan." : {
+
+    },
+    "Total: %@%%" : {
+
+    },
+    "Track your daily hydration" : {
+
+    },
+    "Use the add button to log food, activity, or water." : {
+
+    },
+    "Water" : {
+
+    },
+    "We're setting\neverything up for you" : {
+
+    },
+    "Weekly energy" : {
+
+    },
+    "Weight" : {
+
+    },
+    "Weight changes" : {
+
+    },
+    "Weight Progress" : {
+
+    },
+    "Weight trend" : {
+
+    },
+    "You can edit this anytime" : {
+
+    },
+    "You will reach your goal in %@ months" : {
+
+    },
+    "Your BMI" : {
+
+    },
+    "Your report includes the profile goal, macro targets, nutrition records, and weight progress saved on this device for the selected period." : {
+
+    },
+    "Your saved data will remain available when you sign in again." : {
+
+    },
+    "Your workout burned" : {
+
     }
   },
   "version" : "1.0"

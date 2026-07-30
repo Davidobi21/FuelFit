@@ -265,6 +265,7 @@ enum CameraPermissionState {
     case unavailable
 }
 
+@MainActor
 final class ScannerCameraModel: NSObject, ObservableObject, AVCaptureMetadataOutputObjectsDelegate, AVCapturePhotoCaptureDelegate {
     @Published var permission: CameraPermissionState = .unknown
     @Published var detectedBarcode: String?
@@ -327,24 +328,25 @@ final class ScannerCameraModel: NSObject, ObservableObject, AVCaptureMetadataOut
         photoOutput.capturePhoto(with: settings, delegate: self)
     }
 
-    func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
-        guard detectedBarcode == nil else { return }
+    nonisolated func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
         let barcode = metadataObjects
             .compactMap { $0 as? AVMetadataMachineReadableCodeObject }
             .first(where: { $0.stringValue?.isEmpty == false })?
             .stringValue
-        guard let barcode else { return }
         DispatchQueue.main.async {
+            guard self.detectedBarcode == nil else { return }
+            guard let barcode else { return }
             self.detectedBarcode = barcode
         }
     }
 
-    func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
-        guard error == nil, let data = photo.fileDataRepresentation() else {
-            completion?(nil)
-            return
+    nonisolated func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
+        let image = (error == nil) ? photo.fileDataRepresentation().flatMap(UIImage.init(data:)) : nil
+        Task {
+            await MainActor.run {
+                self.completion?(image)
+            }
         }
-        completion?(UIImage(data: data))
     }
 
     private func configure(position: AVCaptureDevice.Position, mode: ScanMode) {

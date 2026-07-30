@@ -125,7 +125,7 @@ struct FuelFitCardRow: View {
 
             Image(systemName: isSelected ? "checkmark.circle.fill" : "chevron.right")
                 .font(.subheadline.weight(.bold))
-                .foregroundStyle(isSelected ? FuelFitTheme.accent : .tertiary)
+                .foregroundStyle(isSelected ? FuelFitTheme.accent : FuelFitTheme.flutterMuted)
         }
         .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
         .padding(FuelFitTheme.compactCardPadding)

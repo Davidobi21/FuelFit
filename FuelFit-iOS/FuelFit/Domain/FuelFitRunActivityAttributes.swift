@@ -4,7 +4,7 @@ import Foundation
 import ActivityKit
 
 struct FuelFitRunActivityAttributes: ActivityAttributes {
-    public struct ContentState: Codable, Hashable {
+    public struct ContentState: Codable, Hashable, Sendable {
         var distanceKilometers: Double
         var elapsedSeconds: Int
         var paceText: String

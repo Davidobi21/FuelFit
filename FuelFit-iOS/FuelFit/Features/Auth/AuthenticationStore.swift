@@ -36,10 +36,6 @@ final class AuthenticationStore {
         }
     }
 
-    deinit {
-        authEventsTask?.cancel()
-    }
-
     func signIn(email: String, password: String) async {
         await performAuthAction {
             guard let client = self.client else { return }

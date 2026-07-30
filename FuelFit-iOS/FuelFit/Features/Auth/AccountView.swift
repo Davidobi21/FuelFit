@@ -593,7 +593,7 @@ private struct BMIOverviewView: View {
                 if let bmi {
                     FuelFitGlassCard {
                         VStack(spacing: 16) {
-                            Text("\(bmi, specifier: "%.1f")")
+                            Text(String(format: "%.1f", bmi))
                                 .font(.system(size: 64, weight: .bold))
                                 .monospacedDigit()
                             Text(bmi < 18.5 ? "Below the usual range" : bmi < 25 ? "Within the usual range" : bmi < 30 ? "Above the usual range" : "High range")

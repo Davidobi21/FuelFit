@@ -6,7 +6,7 @@ struct PDFExportView: View {
     @State private var startDate = Calendar.current.date(byAdding: .month, value: -1, to: .now) ?? .now
     @State private var endDate = Date.now
     @State private var email = ""
-    @State private var shareSheet: URLShareSheet?
+    @State private var shareURL: URL?
     @State private var isGenerating = false
 
     var body: some View {
@@ -47,7 +47,9 @@ struct PDFExportView: View {
             }
         }
         .navigationTitle("Export PDF")
-        .sheet(item: $shareSheet) { $0 }
+        .sheet(item: $shareURL) { url in
+            URLShareSheet(url: url)
+        }
     }
 
     private func generate() {
@@ -56,8 +58,10 @@ struct PDFExportView: View {
         let request = PDFReportRequest(startDate: startDate, endDate: endDate, email: email, reportData: reportData)
         Task {
             let url = PDFReportGenerator.make(request: request)
-            if let url { shareSheet = URLShareSheet(url: url) }
-            isGenerating = false
+            await MainActor.run {
+                if let url { shareURL = url }
+                isGenerating = false
+            }
         }
     }
 }
@@ -146,13 +150,16 @@ private enum PDFReportGenerator {
     }
 }
 
-private struct URLShareSheet: UIViewControllerRepresentable, Identifiable {
+private struct URLShareSheet: UIViewControllerRepresentable {
     let url: URL
-    var id: URL { url }
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
         UIActivityViewController(activityItems: [url], applicationActivities: nil)
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) { }
+}
+
+extension URL: Identifiable {
+    public var id: String { absoluteString }
 }
