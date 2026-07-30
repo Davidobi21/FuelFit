@@ -45,7 +45,7 @@ struct SignInView: View {
     private var sheetHeader: some View {
         ZStack {
             Text(isEmailFormVisible ? (isCreatingAccount ? "Create account" : "Sign In") : "Sign In")
-                .font(.system(size: 32, weight: .black))
+                .font(.system(size: 24, weight: .black))
                 .foregroundStyle(.black)
 
             HStack {
@@ -56,9 +56,9 @@ struct SignInView: View {
                         }
                     } label: {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 17, weight: .black))
+                            .font(.system(size: 16, weight: .black))
                             .foregroundStyle(.black.opacity(0.72))
-                            .frame(width: 56, height: 56)
+                            .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Back to sign in options")
@@ -70,35 +70,35 @@ struct SignInView: View {
                     dismiss()
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 20, weight: .black))
+                        .font(.system(size: 17, weight: .black))
                         .foregroundStyle(.black.opacity(0.56))
-                        .frame(width: 56, height: 56)
+                        .frame(width: 44, height: 44)
                         .background(Color.white, in: Circle())
                 }
                 .buttonStyle(.plain)
                 .shadow(color: .black.opacity(0.04), radius: 8, x: 0, y: 4)
                 .accessibilityLabel("Close sign in")
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, 22)
         }
-        .frame(height: 118)
+        .frame(height: 76)
     }
 
     private func authChoiceContent(authStore: AuthenticationStore) -> some View {
-        VStack(spacing: 22) {
-            Spacer(minLength: 38)
+        VStack(spacing: 14) {
+            Spacer(minLength: 20)
 
             Button {
                 Task { await authStore.signInWithOAuth(provider: .apple) }
             } label: {
-                HStack(spacing: 22) {
+                HStack(spacing: 14) {
                     Image(systemName: "apple.logo")
-                        .font(.system(size: 38, weight: .semibold))
+                        .font(.system(size: 28, weight: .semibold))
                     Text("Sign in with Apple")
-                        .font(.system(size: 25, weight: .black))
+                        .font(.system(size: 18, weight: .black))
                 }
                 .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 74)
+                .frame(maxWidth: .infinity, minHeight: 56)
                 .background(Color.black, in: Capsule())
             }
             .buttonStyle(.plain)
@@ -107,14 +107,14 @@ struct SignInView: View {
             Button {
                 Task { await authStore.signInWithOAuth(provider: .google) }
             } label: {
-                HStack(spacing: 24) {
+                HStack(spacing: 14) {
                     GoogleGlyph()
-                        .frame(width: 42, height: 42)
+                        .frame(width: 30, height: 30)
                     Text("Sign in with Google")
-                        .font(.system(size: 25, weight: .black))
+                        .font(.system(size: 18, weight: .black))
                 }
                 .foregroundStyle(Color.black.opacity(0.86))
-                .frame(maxWidth: .infinity, minHeight: 72)
+                .frame(maxWidth: .infinity, minHeight: 54)
                 .background(Color.white, in: Capsule())
                 .overlay(Capsule().stroke(Color.black.opacity(0.14), lineWidth: 1.4))
             }
@@ -127,15 +127,15 @@ struct SignInView: View {
                 }
                 focusedField = .email
             } label: {
-                HStack(spacing: 24) {
+                HStack(spacing: 14) {
                     Image(systemName: "envelope")
-                        .font(.system(size: 34, weight: .regular))
-                        .frame(width: 42, height: 42)
+                        .font(.system(size: 25, weight: .regular))
+                        .frame(width: 30, height: 30)
                     Text("Continue with email")
-                        .font(.system(size: 25, weight: .black))
+                        .font(.system(size: 18, weight: .black))
                 }
                 .foregroundStyle(Color.black.opacity(0.86))
-                .frame(maxWidth: .infinity, minHeight: 72)
+                .frame(maxWidth: .infinity, minHeight: 54)
                 .background(Color.white, in: Capsule())
                 .overlay(Capsule().stroke(Color.black.opacity(0.14), lineWidth: 1.4))
             }
@@ -153,9 +153,9 @@ struct SignInView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
 
-            Spacer(minLength: 20)
+            Spacer(minLength: 14)
         }
-        .padding(.horizontal, 42)
+        .padding(.horizontal, 28)
     }
 
     private func emailForm(authStore: AuthenticationStore) -> some View {
@@ -259,14 +259,16 @@ struct SignInView: View {
         }
     }
 
-    private var privacyCopy: Text {
-        Text("We will collect personal information from and about you and use it for various purposes, including to customize your experience. Read more in our ")
-            .font(.system(size: 17, weight: .semibold))
-            .foregroundColor(Color.black.opacity(0.45))
-        + Text("Privacy Policy")
-            .font(.system(size: 17, weight: .black))
-            .foregroundColor(Color.black.opacity(0.55))
-            .underline()
+    private var privacyCopy: some View {
+        VStack(spacing: 2) {
+            Text("We will collect personal information from and about you and use it for various purposes, including to customize your experience.")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(Color.black.opacity(0.45))
+            Text("Privacy Policy")
+                .font(.system(size: 13, weight: .black))
+                .foregroundColor(Color.black.opacity(0.55))
+                .underline()
+        }
     }
 
     private func submit() {
@@ -285,7 +287,7 @@ private struct GoogleGlyph: View {
     var body: some View {
         ZStack {
             Text("G")
-                .font(.system(size: 38, weight: .black))
+                .font(.system(size: 27, weight: .black))
                 .foregroundStyle(
                     LinearGradient(
                         colors: [

@@ -54,7 +54,7 @@ struct FlutterMatchedOnboardingView: View {
         .sheet(isPresented: $showLanguage) { languageSheet }
         .sheet(isPresented: $showSignIn) {
             SignInView(onAuthenticated: saveDraftAndFinish)
-                .presentationDetents([.height(430), .large])
+                .presentationDetents([.height(360), .medium])
                 .presentationDragIndicator(.hidden)
         }
         .sheet(item: $editingMacro) { macro in macroEditor(macro) }
@@ -122,21 +122,18 @@ struct FlutterMatchedOnboardingView: View {
     private var intro: some View {
         GeometryReader { proxy in
             VStack(spacing: 0) {
-                Spacer(minLength: proxy.size.height * 0.30)
+                Spacer(minLength: proxy.size.height * 0.23)
 
-                HStack {
-                    Spacer()
-                    IntroScannerPhoneMock()
-                        .frame(width: min(proxy.size.width * 0.54, 230), height: min(proxy.size.height * 0.42, 360))
-                        .offset(x: 34)
-                }
-                .frame(height: proxy.size.height * 0.43)
-                .clipped()
+                Image("BrandLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: min(proxy.size.width * 0.48, 190), height: min(proxy.size.width * 0.48, 190))
+                    .accessibilityLabel("FuelFit")
 
-                Spacer(minLength: 10)
+                Spacer(minLength: 26)
 
                 Text("Calorie tracking\nmade easy")
-                    .font(.system(size: 36, weight: .black))
+                    .font(.system(size: 31, weight: .black))
                     .foregroundStyle(.black)
                     .minimumScaleFactor(0.75)
                     .lineLimit(2)
@@ -149,9 +146,9 @@ struct FlutterMatchedOnboardingView: View {
                     page += 1
                 } label: {
                     Text("Get Started")
-                        .font(.system(size: 19, weight: .black))
+                        .font(.system(size: 17, weight: .black))
                         .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 74)
+                        .frame(maxWidth: .infinity, minHeight: 58)
                         .background(Color.black, in: Capsule())
                 }
                 .buttonStyle(.plain)
@@ -160,21 +157,21 @@ struct FlutterMatchedOnboardingView: View {
                 Button {
                     showSignIn = true
                 } label: {
-                    (
-                        Text("Already have an account? ")
+                    HStack(spacing: 4) {
+                        Text("Already have an account?")
                             .fontWeight(.semibold)
-                        + Text("Sign In")
+                        Text("Sign In")
                             .fontWeight(.black)
-                    )
-                    .font(.system(size: 17))
+                    }
+                    .font(.system(size: 16))
                     .foregroundStyle(.black)
-                    .frame(maxWidth: .infinity, minHeight: 60)
+                    .frame(maxWidth: .infinity, minHeight: 52)
                 }
                 .buttonStyle(.plain)
 
                 Spacer(minLength: 18)
             }
-            .padding(.horizontal, 30)
+            .padding(.horizontal, 28)
         }
     }
 
@@ -288,9 +285,9 @@ struct FlutterMatchedOnboardingView: View {
     private func macroEditor(_ macro: Macro) -> some View { NavigationStack { Form { TextField(macro.title, value: macroBinding(macro), format: .number).keyboardType(.numberPad) } .navigationTitle("Edit \(macro.title)").toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { editingMacro = nil } } } } }
     private func macroBinding(_ macro: Macro) -> Binding<Int> { switch macro { case .calories: return $calories; case .carbs: return $carbs; case .protein: return $protein; case .fats: return $fats } }
     private func macroValue(_ macro: Macro) -> String { switch macro { case .calories: return "\(calories)"; case .carbs: return "\(carbs)g"; case .protein: return "\(protein)g"; case .fats: return "\(fats)g" } }
-    private func standard<Content:View>(_ title:String,@ViewBuilder content:()->Content)->some View { VStack(alignment:.leading,spacing:13) { Spacer().frame(height:18); Text(title).font(.system(size:34,weight:.black)).fixedSize(horizontal:false,vertical:true); Text("This will be used to calibrate your custom plan.").font(.subheadline).foregroundStyle(.secondary); Spacer().frame(height:10); content(); Spacer(minLength: 18) }.padding(.horizontal,22) }
-    private func centerPage(_ title:String,subtitle:String,symbol:String)->some View { VStack(spacing:18) { Spacer(minLength: 20); Image(systemName:symbol).font(.system(size:58)).foregroundStyle(FuelFitTheme.accent); Text(title).font(.system(size:32,weight:.black)).multilineTextAlignment(.center); Text(subtitle).font(.subheadline).multilineTextAlignment(.center).foregroundStyle(.secondary); Spacer(minLength: 20) }.padding(22) }
-    private func centerPage(_ title:String,subtitle:String,imageName:String)->some View { VStack(spacing:18) { Spacer(minLength: 20); Image(imageName).resizable().scaledToFit().frame(maxWidth: 205).accessibilityHidden(true); Text(title).font(.system(size:32,weight:.black)).multilineTextAlignment(.center); Text(subtitle).font(.subheadline).multilineTextAlignment(.center).foregroundStyle(.secondary); Spacer(minLength: 20) }.padding(22) }
+    private func standard<Content:View>(_ title:String,@ViewBuilder content:()->Content)->some View { VStack(alignment:.leading,spacing:13) { Spacer().frame(height:18); Text(title).font(.system(size:29,weight:.black)).fixedSize(horizontal:false,vertical:true); Text("This will be used to calibrate your custom plan.").font(.subheadline).foregroundStyle(.secondary); Spacer().frame(height:10); content(); Spacer(minLength: 18) }.padding(.horizontal,22) }
+    private func centerPage(_ title:String,subtitle:String,symbol:String)->some View { VStack(spacing:18) { Spacer(minLength: 20); Image(systemName:symbol).font(.system(size:52)).foregroundStyle(FuelFitTheme.accent); Text(title).font(.system(size:29,weight:.black)).multilineTextAlignment(.center); Text(subtitle).font(.subheadline).multilineTextAlignment(.center).foregroundStyle(.secondary); Spacer(minLength: 20) }.padding(22) }
+    private func centerPage(_ title:String,subtitle:String,imageName:String)->some View { VStack(spacing:18) { Spacer(minLength: 20); Image(imageName).resizable().scaledToFit().frame(maxWidth: 185).accessibilityHidden(true); Text(title).font(.system(size:29,weight:.black)).multilineTextAlignment(.center); Text(subtitle).font(.subheadline).multilineTextAlignment(.center).foregroundStyle(.secondary); Spacer(minLength: 20) }.padding(22) }
     private func choicePage(_ title: String, _ subtitle: String, choices: [String], selection: Binding<String?>) -> some View {
         standard(title) {
             VStack(spacing: 16) {
@@ -300,20 +297,20 @@ struct FlutterMatchedOnboardingView: View {
                     } label: {
                         Text(value)
                             .font(.body.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .frame(maxWidth: .infinity, minHeight: 52)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(selection.wrappedValue == value ? .white : .primary)
                     .background(selection.wrappedValue == value ? Color.primary : .clear, in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(.primary, lineWidth: 2))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(FuelFitTheme.accent, lineWidth: 2))
                     .accessibilityAddTraits(selection.wrappedValue == value ? .isSelected : [])
                 }
             }
         }
     }
-    private func detailedChoices(_ title:String,choices:[(String,String,String)],selection:Binding<String?>)->some View { standard(title) { VStack(spacing:12) { ForEach(choices,id:\.0) { value in Button { selection.wrappedValue=value.0 } label: { HStack(spacing:16) { Image(systemName:value.2).font(.title3); VStack(alignment:.leading) { Text(value.0).font(.headline.bold()); Text(value.1).font(.subheadline) }; Spacer() }.padding(16).foregroundStyle(selection.wrappedValue == value.0 ? .white : .primary).background(selection.wrappedValue == value.0 ? Color.primary : .clear,in:RoundedRectangle(cornerRadius:16)).overlay(RoundedRectangle(cornerRadius:16).stroke(.primary,lineWidth:2)) } } } } }
-    private var footer: some View { HStack(spacing:8) { if current != "intro" && current != "save" && current != "loading" { HStack(spacing:6) { ForEach(pages.indices,id:\.self) { index in Capsule().fill(index == page ? FuelFitTheme.accent : .primary.opacity(0.16)).frame(width:index == page ? 22:10,height:10) } }.frame(maxWidth:.infinity); Button("Continue") { page += 1 }.disabled(!valid).buttonStyle(.borderedProminent).tint(.primary).clipShape(Capsule()) } }.padding(20) }
+    private func detailedChoices(_ title:String,choices:[(String,String,String)],selection:Binding<String?>)->some View { standard(title) { VStack(spacing:12) { ForEach(choices,id:\.0) { value in Button { selection.wrappedValue=value.0 } label: { HStack(spacing:14) { Image(systemName:value.2).font(.title3); VStack(alignment:.leading) { Text(value.0).font(.headline.bold()); Text(value.1).font(.subheadline) }; Spacer() }.padding(14).foregroundStyle(selection.wrappedValue == value.0 ? .white : .primary).background(selection.wrappedValue == value.0 ? Color.primary : .clear,in:RoundedRectangle(cornerRadius:16)).overlay(RoundedRectangle(cornerRadius:16).stroke(FuelFitTheme.accent,lineWidth:2)) } } } } }
+    private var footer: some View { Group { if current != "intro" && current != "save" && current != "loading" { Button("Continue") { page += 1 }.font(.system(size:17,weight:.black)).foregroundStyle(.white).frame(maxWidth:.infinity,minHeight:58).background(valid ? Color.black : Color.black.opacity(0.35),in:Capsule()).disabled(!valid).buttonStyle(.plain).padding(.horizontal,24).padding(.vertical,18) } } }
     private var valid:Bool { switch current { case "gender": gender != nil; case "workouts": workouts != nil; case "activity": activity != nil; case "goal": goal != nil; case "pace": pace != nil; default:true } }
     private func saveDraftAndFinish() {
         persistDraft()

@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "?" : {
+
+    },
     "@%@" : {
 
     },
@@ -17,6 +20,9 @@
     "/ %@ kcal" : {
 
     },
+    "/10,000" : {
+
+    },
     "%@" : {
 
     },
@@ -26,16 +32,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "%@ / %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ / %2$@"
           }
         }
       }
@@ -79,6 +75,9 @@
           }
         }
       }
+    },
+    "%@ cal" : {
+
     },
     "%@ Cals" : {
 
@@ -170,6 +169,9 @@
     "• %@" : {
 
     },
+    "2:10" : {
+
+    },
     "Add a food-summary record to include it in progress and PDF exports." : {
 
     },
@@ -180,6 +182,9 @@
 
     },
     "Allow camera access in Settings to scan food, labels, and barcodes." : {
+
+    },
+    "Already have an account?" : {
 
     },
     "App version %@" : {
@@ -208,9 +213,6 @@
         }
       }
     },
-    "Apple Health" : {
-
-    },
     "Apple Sign In and Google Sign In will be added here during the authentication parity phase." : {
 
     },
@@ -220,10 +222,19 @@
     "BMI is a screening measure, not medical advice. Use it as one signal alongside how you feel, your goals, and professional guidance." : {
 
     },
-    "Build a healthier\nyou." : {
+    "cal" : {
+
+    },
+    "Calorie tracking\nmade easy" : {
 
     },
     "Calories" : {
+
+    },
+    "Calories burned" : {
+
+    },
+    "Calories left⌄" : {
 
     },
     "Calories remaining" : {
@@ -232,7 +243,16 @@
     "Congratulations\nyour custom plan\nis ready!" : {
 
     },
+    "Connect" : {
+
+    },
+    "Connect Apple Health" : {
+
+    },
     "Connect Apple Health to read recent runs and walks from other apps, then save FuelFit workouts back when you finish." : {
+
+    },
+    "Continue with email" : {
 
     },
     "Copy Config/Secrets.xcconfig.example to Config/Secrets.xcconfig, then add the existing project URL and anon key." : {
@@ -295,6 +315,9 @@
 
     },
     "Duration" : {
+
+    },
+    "EN" : {
 
     },
     "Enter calories burned" : {
@@ -360,7 +383,16 @@
     "FuelFit uses the Flutter-matched TDEE pipeline: BMR, PAL/activity level, activity calories, then user adjustment." : {
 
     },
+    "FuelFit will ask iOS for notification permission before scheduling reminders." : {
+
+    },
     "FuelFit will crop this to a centered square for your circular profile photo." : {
+
+    },
+    "G" : {
+
+    },
+    "Get Started" : {
 
     },
     "Goal" : {
@@ -369,13 +401,13 @@
     "Goal insight" : {
 
     },
+    "Health Score" : {
+
+    },
     "Height" : {
 
     },
     "History" : {
-
-    },
-    "kcal" : {
 
     },
     "kg" : {
@@ -393,19 +425,22 @@
     "Log Activity" : {
 
     },
+    "Log Water" : {
+
+    },
+    "logged today" : {
+
+    },
     "Looking up barcode %@..." : {
 
     },
     "MET %@" : {
 
     },
+    "No outgoing friend requests." : {
+
+    },
     "No water logged yet today." : {
-
-    },
-    "Nutrition" : {
-
-    },
-    "of %@g" : {
 
     },
     "Other nutrition facts" : {
@@ -421,10 +456,19 @@
         }
       }
     },
+    "Pending" : {
+
+    },
     "Popular in %@" : {
 
     },
     "Portion Size" : {
+
+    },
+    "Privacy Policy" : {
+
+    },
+    "Profile" : {
 
     },
     "Save" : {
@@ -465,7 +509,25 @@
         }
       }
     },
+    "Sign In" : {
+
+    },
+    "Sign in with Apple" : {
+
+    },
+    "Sign in with Google" : {
+
+    },
+    "Steps" : {
+
+    },
     "Streak" : {
+
+    },
+    "Sync calories, macros and daily activity from FuelFit to Apple Health." : {
+
+    },
+    "Sync to Apple Health" : {
 
     },
     "Synced from Apple Health" : {
@@ -498,13 +560,28 @@
     "Total: %@%%" : {
 
     },
+    "Track a few foods to generate your health score for today. Your score reflects nutritional content and how processed your meals are." : {
+
+    },
     "Track your daily hydration" : {
+
+    },
+    "Track your steps" : {
+
+    },
+    "Try another username." : {
+
+    },
+    "Type a username or name to find people on FuelFit." : {
 
     },
     "Use the add button to log food, activity, or water." : {
 
     },
     "Water" : {
+
+    },
+    "We will collect personal information from and about you and use it for various purposes, including to customize your experience." : {
 
     },
     "We're setting\neverything up for you" : {

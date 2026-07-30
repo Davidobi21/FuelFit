@@ -1,6 +1,6 @@
 import Foundation
 
-final class FriendsSupabaseService {
+actor FriendsSupabaseService {
     private let configuration: AppConfiguration?
     private let decoder = JSONDecoder()
 

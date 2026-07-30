@@ -24,7 +24,7 @@ struct RootTabView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             HStack(alignment: .bottom, spacing: 10) {
-                HStack(spacing: 0) {
+                HStack(spacing: 4) {
                     RootNavButton(tab: .home, title: "Home", symbol: "square.grid.2x2.fill")
                     RootNavButton(tab: .diary, title: "Diary", symbol: "book.pages")
                     RootNavButton(tab: .progress, title: "Progress", symbol: "chart.bar.xaxis")
@@ -34,6 +34,7 @@ struct RootTabView: View {
                 .background(Color.white.opacity(0.18), in: Capsule())
                 .background(.ultraThinMaterial, in: Capsule())
                 .overlay(Capsule().stroke(Color.white.opacity(0.72), lineWidth: 1.4))
+                .glassEffect(.regular, in: Capsule())
                 .shadow(color: Color.black.opacity(0.16), radius: 26, x: 0, y: 14)
 
                 Button {
@@ -41,17 +42,17 @@ struct RootTabView: View {
                     FuelFitHaptics.selection()
                 } label: {
                     Image(systemName: "plus")
-                        .font(.system(size: 32, weight: .medium))
+                        .font(.system(size: 28, weight: .regular))
                         .foregroundStyle(.white)
-                        .frame(width: 64, height: 64)
+                        .frame(width: 60, height: 60)
                         .background(FuelFitTheme.accent, in: Circle())
                         .shadow(color: FuelFitTheme.accent.opacity(0.28), radius: 18, x: 0, y: 10)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Add")
             }
-            .padding(.horizontal, 14)
-            .padding(.bottom, 18)
+            .padding(.horizontal, 10)
+            .padding(.bottom, 16)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .sensoryFeedback(.selection, trigger: appModel.selectedTab)
@@ -73,12 +74,12 @@ private struct ProfileRootNavButton: View {
         } label: {
             VStack(spacing: 5) {
                 avatar
-                    .frame(width: 27, height: 27)
+                    .frame(width: 25, height: 25)
                 Text("Profile")
-                    .font(.system(size: 13, weight: .black))
+                    .font(.system(size: 12, weight: .semibold))
             }
             .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.black)
-            .frame(width: 65, height: 62)
+            .frame(width: 62, height: 56)
             .background(isSelected ? Color.white.opacity(0.44) : Color.clear, in: Capsule())
         }
         .buttonStyle(.plain)
@@ -93,9 +94,9 @@ private struct ProfileRootNavButton: View {
                 .clipShape(Circle())
         } else {
             Text(profileInitials)
-                .font(.system(size: 10, weight: .black))
+                .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 27, height: 27)
+                .frame(width: 25, height: 25)
                 .background(isSelected ? FuelFitTheme.accent : Color.black, in: Circle())
         }
     }
@@ -121,12 +122,12 @@ private struct RootNavButton: View {
         } label: {
             VStack(spacing: 5) {
                 Image(systemName: symbol)
-                .font(.system(size: 24, weight: .black))
+                .font(.system(size: 22, weight: .semibold))
                 Text(title)
-                    .font(.system(size: 13, weight: .black))
+                    .font(.system(size: 12, weight: .semibold))
             }
             .foregroundStyle(isSelected ? FuelFitTheme.accent : Color.black)
-            .frame(width: 65, height: 62)
+            .frame(width: 62, height: 56)
             .background(isSelected ? Color.white.opacity(0.44) : Color.clear, in: Capsule())
         }
         .buttonStyle(.plain)
