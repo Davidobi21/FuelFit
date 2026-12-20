@@ -1,4 +1,4 @@
-package com.opennutritracker.ont.opennutritracker
+package com.davidobi.fuelfit
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine

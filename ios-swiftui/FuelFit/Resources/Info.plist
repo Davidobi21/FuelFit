@@ -23,7 +23,7 @@
 			<string>FuelFit Auth Callback</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.noble.fuelfit</string>
+				<string>com.davidobi.fuelfit</string>
 			</array>
 		</dict>
 	</array>

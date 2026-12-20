@@ -311,7 +311,7 @@ struct ReleaseGateView: View {
     private let gates: [(String, String, ReleaseGateStatus)] = [
         ("App Icon", "Flutter AppIcon asset set copied into native Assets.xcassets; verify rendered sizes in Xcode.", .needsXcode),
         ("Launch Screen", "Verify native launch screen on iPhone and iPad.", .needsXcode),
-        ("Signing", "Select Apple Team and validate bundle ID com.noble.fuelfit.", .needsXcode),
+        ("Signing", "Select Apple Team and validate bundle ID com.davidobi.fuelfit.", .needsXcode),
         ("Capabilities", "HealthKit, camera, background location and associated auth callbacks.", .needsXcode),
         ("Liquid Glass", "Run Instruments on iOS 26 and avoid glass on every row.", .needsXcode),
         ("Accessibility", "VoiceOver, Dynamic Type largest size, Reduce Motion, keyboard, safe areas.", .needsXcode),

@@ -39,7 +39,7 @@ final class AppModel {
     }
 
     func handleDeepLink(_ url: URL) {
-        guard url.scheme == "com.noble.fuelfit" else { return }
+        guard url.scheme == "com.davidobi.fuelfit" else { return }
         if url.host == "run-workout" || url.path == "/run-workout" {
             selectedTab = .home
             shouldOpenRunWorkoutFromLink = true

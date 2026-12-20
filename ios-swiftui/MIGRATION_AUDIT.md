@@ -6,7 +6,7 @@ Inventory snapshot:
 
 - Flutter Dart files reviewed by inventory: 328
 - Native Swift files present: 37
-- Native target: iOS 26+, bundle ID `com.noble.fuelfit`
+- Native target: iOS 26+, bundle ID `com.davidobi.fuelfit`
 
 Latest Windows-side pass:
 
@@ -251,7 +251,7 @@ Needs Xcode/device:
 
 - Location permission/background mode behavior.
 - Real GPS route updates.
-- Add/verify the WidgetKit Live Activity extension in Xcode the same way HealthKit was added: target type `Widget Extension`, Live Activity enabled, bundle ID `com.noble.fuelfit.liveactivity`, embedded in the main `com.noble.fuelfit` app target.
+- Add/verify the WidgetKit Live Activity extension in Xcode the same way HealthKit was added: target type `Widget Extension`, Live Activity enabled, bundle ID `com.davidobi.fuelfit.liveactivity`, embedded in the main `com.davidobi.fuelfit` app target.
 - Lock Screen/Dynamic Island Live Activity rendering and update cadence.
 - Restore active run state after app kill/relaunch to match Flutter `run_tracking_service.dart` SharedPreferences behavior.
 - Apple Health read/write authorization edge cases.

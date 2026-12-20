@@ -6,7 +6,7 @@ import Supabase
 @MainActor
 @Observable
 final class AuthenticationStore {
-    private static let logger = Logger(subsystem: "com.noble.fuelfit", category: "Auth")
+    private static let logger = Logger(subsystem: "com.davidobi.fuelfit", category: "Auth")
 
     enum State: Equatable {
         case loading
@@ -73,7 +73,7 @@ final class AuthenticationStore {
             guard let client = self.client else { return }
             try await client.auth.resetPasswordForEmail(
                 email,
-                redirectTo: URL(string: "com.noble.fuelfit://reset-password")
+                redirectTo: URL(string: "com.davidobi.fuelfit://reset-password")
             )
             self.confirmationMessage = "Check your inbox for a password-reset link."
         }
@@ -84,7 +84,7 @@ final class AuthenticationStore {
             guard let client = self.client else { return }
             try await client.auth.signInWithOAuth(
                 provider: provider,
-                redirectTo: URL(string: "com.noble.fuelfit://login-callback")
+                redirectTo: URL(string: "com.davidobi.fuelfit://login-callback")
             )
         }
     }

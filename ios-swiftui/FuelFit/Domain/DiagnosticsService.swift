@@ -3,7 +3,7 @@ import Sentry
 import os
 
 enum DiagnosticsService {
-    private static let logger = Logger(subsystem: "com.noble.fuelfit", category: "FuelFit")
+    private static let logger = Logger(subsystem: "com.davidobi.fuelfit", category: "FuelFit")
     private static let enabledKey = "diagnosticsEnabled"
 
     static var isEnabled: Bool {

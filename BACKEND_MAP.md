@@ -5,7 +5,7 @@ This file tracks every native iOS backend connection so we can stop guessing wha
 ## Configuration
 
 - Supabase URL and anon key load from `ios-swiftui/Config/Secrets.xcconfig`.
-- iOS bundle/callback target is `com.noble.fuelfit`.
+- iOS bundle/callback target is `com.davidobi.fuelfit`.
 - Do not commit real keys; the config file is local/ignored.
 
 ## Wired in iOS now

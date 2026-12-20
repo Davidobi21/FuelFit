@@ -117,7 +117,7 @@ class _EmailSignInDialogState extends State<EmailSignInDialog> {
         OAuthProvider.apple,
         redirectTo: kIsWeb
             ? null
-            : 'com.opennutritracker.ont.opennutritracker://login-callback',
+            : 'com.davidobi.fuelfit://login-callback',
       );
 
       if (kIsWeb) {

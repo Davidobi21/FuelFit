@@ -65,7 +65,7 @@ final class LocalDataStore {
     private func readKeyData() -> Data? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Bundle.main.bundleIdentifier ?? "com.noble.fuelfit",
+            kSecAttrService as String: Bundle.main.bundleIdentifier ?? "com.davidobi.fuelfit",
             kSecAttrAccount as String: keychainAccount,
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne,
@@ -79,7 +79,7 @@ final class LocalDataStore {
     private func saveKeyData(_ data: Data) throws {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Bundle.main.bundleIdentifier ?? "com.noble.fuelfit",
+            kSecAttrService as String: Bundle.main.bundleIdentifier ?? "com.davidobi.fuelfit",
             kSecAttrAccount as String: keychainAccount,
             kSecValueData as String: data,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,

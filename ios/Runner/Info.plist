@@ -34,7 +34,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.opennutritracker.ont.opennutritracker</string>
+				<string>com.davidobi.fuelfit</string>
 			</array>
 		</dict>
 		<dict>

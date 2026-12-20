@@ -19,7 +19,7 @@ struct SupabaseAuthConfigurationCheck: Sendable {
 
 final class SupabaseService: @unchecked Sendable {
     static let shared = SupabaseService()
-    private static let logger = Logger(subsystem: "com.noble.fuelfit", category: "Supabase")
+    private static let logger = Logger(subsystem: "com.davidobi.fuelfit", category: "Supabase")
 
     let client: SupabaseClient?
     let configurationError: Error?
