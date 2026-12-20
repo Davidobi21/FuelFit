@@ -5,7 +5,7 @@ This is the working map from the Flutter app and `FuelFit-Backend/supabase` into
 ## Supabase project config
 
 - Flutter reads `SUPABASE_PROJECT_URL` and `SUPABASE_PROJECT_ANON_KEY` from the root `.env`.
-- Native iOS reads the same values through ignored Xcode config: `FuelFit-iOS/Config/Secrets.xcconfig`.
+- Native iOS reads the same values through ignored Xcode config: `ios-swiftui/Config/Secrets.xcconfig`.
 - `Debug.xcconfig` and `Release.xcconfig` include `Secrets.xcconfig`.
 - Supabase Auth uses this same native config for email sign-up/sign-in, Google, Apple, and password reset. If auth says `invalid API key`, treat it as the same config failure as failed table access.
 
@@ -67,7 +67,7 @@ These should be accessed with Supabase `apikey` plus `Authorization: Bearer <ses
   - Auth: separate `x-api-key`.
   - Flutter app’s normal food flow uses direct Supabase tables instead.
 - `delete-account`
-  - Native iOS scaffold under `FuelFit-iOS/Supabase/functions`.
+  - Native iOS scaffold under `ios-swiftui/Supabase/functions`.
   - Auth: Supabase user JWT; function uses service role server-side.
 
 ## Backend migrations present locally

@@ -1,6 +1,8 @@
 # FuelFit iOS
 
-The native iOS app is a SwiftUI-only migration of FuelFit. It intentionally lives beside the Flutter app so Android can continue to ship from the existing codebase.
+This is **the main FuelFit iOS app**, built natively in SwiftUI. It replaces the earlier Flutter iOS build in `../ios`; the Flutter app in the repository root continues to ship on Android.
+
+Licensed under the [MIT License](LICENSE).
 
 ## Requirements
 
@@ -11,7 +13,7 @@ The native iOS app is a SwiftUI-only migration of FuelFit. It intentionally live
 ## Open in Xcode
 
 ```sh
-cd FuelFit-iOS
+cd ios-swiftui
 cp Config/Secrets.xcconfig.example Config/Secrets.xcconfig
 xcodegen generate
 open FuelFit.xcodeproj
@@ -24,7 +26,7 @@ Add the values already present in the Flutter `.env` file to the newly copied `C
 The profile/account area includes a secure account-deletion client call. Deploy `Supabase/functions/delete-account` before testing the destructive delete flow:
 
 ```sh
-cd FuelFit-iOS/Supabase
+cd ios-swiftui/Supabase
 supabase functions deploy delete-account --no-verify-jwt=false
 ```
 

@@ -7,7 +7,7 @@ The iOS app calls `delete-account` with the user's normal Supabase session token
 Deploy from a machine with the Supabase CLI:
 
 ```sh
-cd FuelFit-iOS/Supabase
+cd ios-swiftui/Supabase
 supabase link --project-ref YOUR_PROJECT_REF
 supabase functions deploy delete-account --no-verify-jwt=false
 ```

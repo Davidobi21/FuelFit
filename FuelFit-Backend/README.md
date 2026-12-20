@@ -1,6 +1,8 @@
 # 🍲 Nigerian Foods API - FuelFit Backend
 
-A comprehensive, monetizable API providing detailed nutritional information about Nigerian foods. Built with Supabase Edge Functions for serverless, globally distributed API endpoints.
+The backend for FuelFit and a hosted API for the **FuelFit Nigerian Food Database**, built with Supabase Edge Functions.
+
+**The data is open.** The Nigerian food database is published under [CC BY 4.0](../LICENSE-DATA.md): download [`nigerian_foods_production.json`](../nigerian_foods_production.json) and use it for anything, including commercial apps, as long as you credit FuelFit. The hosted API is a convenience on top: a fast, always-updated way to query the data without hosting it yourself, with a free tier and paid tiers for heavier use.
 
 ## 🌟 Features
 
@@ -26,10 +28,11 @@ FuelFit-Backend/
 │   │   ├── _shared/
 │   │   │   └── cors.ts           # Shared CORS configuration
 │   │   └── README.md             # API documentation
+│   ├── migrations/               # Database schema
 │   └── config.toml               # Supabase configuration
-├── fuel_fit_onefile_db_v1_final.json  # Food database
-├── DEPLOYMENT.md                 # Deployment guide
 └── README.md                     # This file
+
+The food database itself lives at the repository root: ../nigerian_foods_production.json
 ```
 
 ## 🚀 Quick Start
@@ -44,8 +47,8 @@ FuelFit-Backend/
 
 1. **Clone the repository:**
    ```bash
-   git clone <your-repo-url>
-   cd FuelFit-Backend
+   git clone https://github.com/Davidobi21/FuelFit
+   cd FuelFit/FuelFit-Backend
    ```
 
 2. **Install Supabase CLI:**
@@ -67,8 +70,6 @@ FuelFit-Backend/
    ```bash
    supabase functions deploy
    ```
-
-For detailed deployment instructions, see [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 ## 📖 API Documentation
 
@@ -203,9 +204,9 @@ For complete API documentation, see [`supabase/functions/README.md`](supabase/fu
 - updated_at (TIMESTAMP)
 ```
 
-## 💰 Monetization Strategy
+## 💰 Hosted API Plans
 
-### API Tiers
+The data is free to download and use under CC BY 4.0. The plans below are for the **hosted API**: you pay for the convenience, uptime, updates and higher limits, not for the data itself.
 
 | Tier | Requests/Month | Price | Features |
 |------|----------------|-------|----------|
@@ -313,8 +314,6 @@ Supabase Edge Functions automatically scale based on demand:
    - Verify Supabase CLI is up to date
    - Review function logs
 
-For detailed troubleshooting, see [`DEPLOYMENT.md`](DEPLOYMENT.md).
-
 ## 📚 Resources
 
 - [Supabase Documentation](https://supabase.com/docs)
@@ -332,7 +331,9 @@ Contributions are welcome! Please:
 
 ## 📄 License
 
-This project is licensed under the MIT License.
+- **Backend code** (this folder): [MIT License](LICENSE).
+- **Nigerian food database**: [CC BY 4.0](../LICENSE-DATA.md).
+- Data the API serves from other sources keeps its own license: USDA FoodData Central data is public domain; Open Food Facts data is under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/).
 
 ## 🎯 Roadmap
 
@@ -356,7 +357,8 @@ For support:
 
 ## 🙏 Acknowledgments
 
-- Nigerian food data compiled from various nutritional databases
+- Nigerian food database: original work for FuelFit
+- Packaged-food data: [USDA FoodData Central](https://fdc.nal.usda.gov) and [Open Food Facts](https://world.openfoodfacts.org)
 - Built with [Supabase](https://supabase.com)
 - Powered by [Deno](https://deno.land)
 

@@ -36,7 +36,7 @@ migrate_working_dir/
 
 # API Keys
 *.env
-FuelFit-iOS/Config/Secrets.xcconfig
+ios-swiftui/Config/Secrets.xcconfig
 
 # Symbolication related
 app.*.symbols

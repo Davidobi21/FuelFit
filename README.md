@@ -4,39 +4,41 @@
 </p>
 
 <p align="center">
-  <a href="https://www.gnu.org/licenses/gpl-3.0"><img alt="License: GPLv3" src="https://img.shields.io/badge/license-GPLv3-blue" /></a>
-  <img alt="Flutter 3.27.1" src="https://img.shields.io/badge/flutter-3.27.1-02569B" />
+  <a href="#license"><img alt="License: MIT, GPLv3 and CC BY 4.0" src="https://img.shields.io/badge/license-MIT%20%7C%20GPLv3%20%7C%20CC%20BY%204.0-blue" /></a>
+  <img alt="SwiftUI" src="https://img.shields.io/badge/iOS-SwiftUI-F05138" />
+  <img alt="Flutter 3.27.1" src="https://img.shields.io/badge/Android-Flutter%203.27.1-02569B" />
 </p>
 
 FuelFit is a nutrition and fitness tracker built for people who eat Nigerian and West African food.
 
-Most calorie trackers rely on Western food databases, where staples such as jollof rice, egusi soup, pounded yam, moi moi and suya are missing or poorly described. FuelFit ships with a structured database of **266 Nigerian foods** with nutrition data, so these meals can be logged as accurately as anything else.
+Most calorie trackers rely on Western food databases, where staples such as jollof rice, egusi soup, pounded yam, moi moi and suya are missing or poorly described. FuelFit is built around an original database of **266 Nigerian foods** with nutrition data, so these meals can be logged as accurately as anything else. The database is open: anyone can use it under [CC BY 4.0](#license).
 
-> FuelFit is built on [OpenNutriTracker](https://github.com/simonoppowa/OpenNutriTracker) by Simon Oppowa and is licensed under the GNU GPLv3, like the original. See [Credits](#credits).
+## What's in this repository
+
+| Path | What it is | License |
+| --- | --- | --- |
+| `ios-swiftui/` | **The FuelFit iOS app.** Native SwiftUI, designed and built from scratch. See its [README](ios-swiftui/README.md). | MIT |
+| `FuelFit-Backend/` | Supabase backend and the hosted Nigerian Foods API. See its [README](FuelFit-Backend/README.md). | MIT |
+| `nigerian_foods_production.json` | The Nigerian food database | CC BY 4.0 |
+| `lib/`, `android/`, `ios/`, `test/` and other root files | The FuelFit **Android** app, built with Flutter. The Flutter iOS build in `ios/` was the first version of the iOS app and is superseded by `ios-swiftui/`. Based on OpenNutriTracker. | GPLv3 |
+| `BACKEND_MAP.md` | Which iOS screens are wired to the real backend | MIT |
 
 ## Features
 
-- **Nigerian food database:** 266 Nigerian foods with calories and macronutrients, searchable in the app.
+- **Nigerian food database:** 266 Nigerian foods with calories and macronutrients.
 - **Food diary:** log meals and snacks and track daily calorie and macro goals.
 - **Barcode scanner:** look up packaged foods by barcode.
-- **Activity tracking:** log exercise and activities alongside your nutrition.
-- **Water tracking:** track daily water intake.
-- **Progress:** see trends over time.
+- **Activity and water tracking**, plus progress over time.
 - **Friends:** connect with friends and share progress.
-- **Accounts and sync:** Supabase authentication and cloud backend.
+- **Accounts and sync** through Supabase.
+- **iOS:** native SwiftUI app with HealthKit and Live Activities.
 
-## Repository layout
+## Getting started
 
-| Path | What it is |
-| --- | --- |
-| `lib/` | Flutter app (Android, and iOS until the native app replaces it) |
-| `FuelFit-iOS/` | Native SwiftUI iOS app, in progress (see its [README](FuelFit-iOS/README.md)) |
-| `FuelFit-Backend/` | Supabase Edge Functions serving the Nigerian foods API (see its [README](FuelFit-Backend/README.md)) |
-| `nigerian_foods_production.json` | The Nigerian food database |
-| `BACKEND_MAP.md` | Which iOS screens are wired to the real backend |
-| `test/` | Unit and widget tests |
+- **iOS app:** see [`ios-swiftui/README.md`](ios-swiftui/README.md).
+- **Backend and API:** see [`FuelFit-Backend/README.md`](FuelFit-Backend/README.md).
 
-## Getting started (Flutter app)
+### Android app (Flutter)
 
 Requirements: Flutter **3.27.1** (pinned in `.fvmrc`; [FVM](https://fvm.app) recommended) and a [Supabase](https://supabase.com) project.
 
@@ -62,9 +64,7 @@ Requirements: Flutter **3.27.1** (pinned in `.fvmrc`; [FVM](https://fvm.app) rec
    flutter run
    ```
 
-Only public client keys belong in the app. Keep the Supabase service-role key on the server.
-
-### Release signing (Android)
+Only public client keys belong in the apps. Keep the Supabase service-role key on the server.
 
 Release builds read their signing settings from `android/key.properties`. That file and the keystore it points to must stay out of the repository; both are git-ignored. Keep the keystore in a password manager or as a CI secret.
 
@@ -73,16 +73,20 @@ Release builds read their signing settings from `android/key.properties`. That f
 Contributions are welcome, especially:
 
 - **Nigerian and West African foods:** new foods, corrections to nutrition values, local names and portion sizes. Please cite the source of any nutrition data.
-- Bug reports and fixes in the Flutter or iOS apps.
+- Bug reports and fixes in the iOS app, the Android app or the backend.
 
-Open an issue to discuss larger changes before starting on them. By contributing, you agree that your contributions are licensed under the GPLv3.
+Open an issue to discuss larger changes before starting on them. Contributions are accepted under the license of the part of the repository they change.
 
 ## Credits
 
-FuelFit is a fork of [OpenNutriTracker](https://github.com/simonoppowa/OpenNutriTracker), created by Simon Oppowa and its contributors. Its food diary, tracking, scanner and much of the app's architecture come from that project.
+The **Android (Flutter) app** is based on [OpenNutriTracker](https://github.com/simonoppowa/OpenNutriTracker) by Simon Oppowa and its contributors, and keeps its GPLv3 license.
 
-FuelFit adds the Nigerian food database, a Supabase backend and accounts, social features, water tracking and a native iOS app.
+The **SwiftUI iOS app**, the **Supabase backend and API**, and the **Nigerian food database** are original work for FuelFit and do not come from OpenNutriTracker.
 
 ## License
 
-FuelFit is free software, licensed under the [GNU General Public License v3.0](LICENSE), as is OpenNutriTracker. You may use, modify and redistribute it under the same terms.
+This repository contains parts under different licenses:
+
+- **SwiftUI iOS app** (`ios-swiftui/`) and **backend** (`FuelFit-Backend/`): [MIT License](LICENSE-MIT).
+- **Nigerian food database** (`nigerian_foods_production.json`): [Creative Commons Attribution 4.0](LICENSE-DATA.md). You may use it for any purpose, including commercially, as long as you credit FuelFit.
+- **Android app** (Flutter: `lib/`, `android/`, `ios/`, `test/` and related build files): [GNU GPL v3.0](LICENSE), as required by OpenNutriTracker.

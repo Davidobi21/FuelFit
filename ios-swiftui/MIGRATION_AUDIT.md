@@ -1,6 +1,6 @@
 # FuelFit native iOS migration audit
 
-Generated from a broad read of the Flutter `lib/` tree and the current native `FuelFit-iOS/FuelFit` tree.
+Generated from a broad read of the Flutter `lib/` tree and the current native `ios-swiftui/FuelFit` tree.
 
 Inventory snapshot:
 
