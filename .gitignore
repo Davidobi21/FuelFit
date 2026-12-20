@@ -60,3 +60,6 @@ result
 *.jks
 *.keystore
 key.properties
+
+# Hive files created by running tests
+*.hive
