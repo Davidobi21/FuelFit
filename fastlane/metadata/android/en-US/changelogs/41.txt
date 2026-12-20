@@ -1,0 +1,1 @@
+First release of FuelFit: calorie and nutrition tracking with built-in Nigerian foods, barcode scanning, workouts, water tracking and Health Connect sync.

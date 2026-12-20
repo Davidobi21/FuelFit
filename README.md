@@ -11,7 +11,7 @@
 
 FuelFit is a nutrition and fitness tracker built for people who eat Nigerian and West African food.
 
-Most calorie trackers rely on Western food databases, where staples such as jollof rice, egusi soup, pounded yam, moi moi and suya are missing or poorly described. FuelFit is built around an original database of **266 Nigerian foods** with nutrition data, so these meals can be logged as accurately as anything else. The database is open: anyone can use it under [CC BY 4.0](#license).
+Most calorie trackers rely on Western food databases, where staples such as jollof rice, egusi soup, pounded yam, moi moi and suya are missing or poorly described. FuelFit is built around an original, growing database of Nigerian foods: **266 foods catalogued, 121 with full nutrition data so far** (calories and macros per 100 g, with gram-based portions). The database is open: anyone can use it under [CC BY 4.0](#license).
 
 ## What's in this repository
 
@@ -25,7 +25,7 @@ Most calorie trackers rely on Western food databases, where staples such as joll
 
 ## Features
 
-- **Nigerian food database:** 266 Nigerian foods with calories and macronutrients.
+- **Nigerian food database:** 266 Nigerian foods catalogued, 121 with calories and macronutrients so far.
 - **Food diary:** log meals and snacks and track daily calorie and macro goals.
 - **Barcode scanner:** look up packaged foods by barcode.
 - **Activity and water tracking**, plus progress over time.
@@ -72,7 +72,7 @@ Release builds read their signing settings from `android/key.properties`. That f
 
 Contributions are welcome, especially:
 
-- **Nigerian and West African foods:** new foods, corrections to nutrition values, local names and portion sizes. Please cite the source of any nutrition data.
+- **Nigerian and West African foods:** nutrition data for the 145 foods that don't have it yet, new foods, corrections to nutrition values, local names and portion sizes. Please cite the source of any nutrition data.
 - Bug reports and fixes in the iOS app, the Android app or the backend.
 
 Open an issue to discuss larger changes before starting on them. Contributions are accepted under the license of the part of the repository they change.

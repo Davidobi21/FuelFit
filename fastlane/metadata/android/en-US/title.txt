@@ -1,1 +1,1 @@
-OpenNutriTracker
+FuelFit: Nigerian Food Tracker
