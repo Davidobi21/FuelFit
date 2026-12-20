@@ -5,7 +5,7 @@ class AppConst {
   static const userAgentAppName = "FuelFit";
   static const platformNameAndroid = "Android";
   static const platformNameIOS = "iOS";
-  static const reportErrorEmail = "opennutritracker-dev@pm.me";
+  static const reportErrorEmail = "obiorahdave@gmail.com";
   static const sourceCodeUrl =
       "https://github.com/Davidobi21/FuelFit";
 

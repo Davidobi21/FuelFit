@@ -351,9 +351,8 @@ Contributions are welcome! Please:
 ## 📞 Support
 
 For support:
-- 📧 Email: support@fuelfit.com
-- 📖 Documentation: [Link to docs]
-- 💬 Discord: [Link to community]
+- 📧 Email: obiorahdave@gmail.com
+- 🐛 Issues: https://github.com/Davidobi21/FuelFit/issues
 
 ## 🙏 Acknowledgments
 

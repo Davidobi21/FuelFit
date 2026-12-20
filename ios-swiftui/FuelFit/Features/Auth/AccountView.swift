@@ -39,7 +39,7 @@ struct AccountView: View {
                     profileRow("Export PDF Summary Report", symbol: "doc.richtext") { PDFExportView(profile: profile) }
                 }
                 profileSection("Support & Legal") {
-                    Link(destination: URL(string: "mailto:support@fuelfit.app")!) { menuRowLabel("Support Email", symbol: "envelope") }
+                    Link(destination: URL(string: "mailto:obiorahdave@gmail.com")!) { menuRowLabel("Support Email", symbol: "envelope") }
                     profileRow("Terms and Conditions", symbol: "doc.text") { LegalView(title: "Terms and Conditions") }
                     profileRow("Privacy Policy", symbol: "hand.raised") { LegalView(title: "Privacy Policy") }
                 }

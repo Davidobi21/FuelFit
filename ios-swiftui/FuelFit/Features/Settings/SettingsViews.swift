@@ -6,7 +6,7 @@ enum FuelFitLinks {
     static let privacyPolicyEn = URL(string: "https://www.iubenda.com/privacy-policy/53501884")!
     static let privacyPolicyDe = URL(string: "https://www.iubenda.com/privacy-policy/53922100")!
     static let sourceCode = URL(string: "https://github.com/open-nutrition-tracker/open_nutri_tracker")!
-    static let support = URL(string: "mailto:support@fuelfit.app")!
+    static let support = URL(string: "mailto:obiorahdave@gmail.com")!
 }
 
 struct SettingsCenterView: View {
