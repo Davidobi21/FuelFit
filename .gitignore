@@ -55,3 +55,8 @@ result
 
 # FVM Version Cache
 .fvm/
+
+# Signing keys (never commit)
+*.jks
+*.keystore
+key.properties
